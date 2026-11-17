@@ -159,7 +159,7 @@
         {
           "name": "Strike and Vanish",
           "client_key": "TALENT_STRIKEANDVANISH_DYNAMIC_DESCRIPTION",
-          "exact_client_text": "<style=\"Inline_Underline\">Start of Rounds 1 and 6</style>: {effect_group=1:trigger_chance} chance to grant 2 stacks of <style=\"Inline_Buff\">Advantage</style> to the 2 Ally Dragons deployed in the <style=\"Inline_LeftFlank\">Left</style> and <style=\"Inline_RightFlank\">Right</style> Flanks for {effect_group=1:duration_rounds} round(s). This chance is increased by 2x ({effect_group=3:trigger_chance}) if your army contains a <style=\"InlineSprite_DragonTrait_Dominant\">Dominant</style> Dragon.\nEach stack of <style=\"Inline_Buff\">Advantage</style> increases the target's Damage Dealt by <style=\"Inline_Positive\">+5%</style>. Max 10 stacks.\n\n<style=\"Inline_Underline\">Start of Rounds 3 and 8</style>: Grant <style=\"Inline_Buff\">Evade</style> ({effect_group=5:effect=1:chance}) to the 2 Ally Dragons deployed in the <style=\"Inline_LeftFlank\">Left</style> and <style=\"Inline_RightFlank\">Right</style> Flanks for {effect_group=1:duration_rounds} round(s). The <style=\"Inline_Buff\">Evade</style> chance is increased by 2x ({effect_group=6:effect=1:chance}) if your army contains a <style=\"InlineSprite_DragonTrait_Stalwart\">Stalwart</style> Dragon.\n\n<style=\"Inline_Bold\">Bonus:</style> This effect only progresses at Ranks 1, 10, and 20.\n<style=\"Inline_Underline\">Start of Rounds 1 and 6</style>: If your army contains a <style=\"InlineSprite_DragonTrait_Stalwart\">Stalwart</style> Dragon, reduce the <style=\"Inline_Buff\"></style></style><style=\"Inline_Damage_Physical\">Physical</style> & <style=\"Inline_Damage_Fire\">Fire</style> Damage Received by {effect_group=9:effect=1:base_mod} of the 2 Ally Dragons deployed in the <style=\"Inline_LeftFlank\">Left</style> and <style=\"Inline_RightFlank\">Right</style> Flanks for {effect_group=1:duration_rounds} round(s).",
+          "exact_client_text": "<style=\"Inline_Underline\">Start of Rounds 1 and 6</style>: {effect_group=1:trigger_chance} chance to grant 2 stacks of <style=\"Inline_Buff\">Advantage</style> to the 2 Ally Dragons deployed in the <style=\"Inline_LeftFlank\">Left</style> and <style=\"Inline_RightFlank\">Right</style> Flanks for {effect_group=1:duration_rounds} round(s). This chance is increased by 2x ({effect_group=3:trigger_chance}) if your army contains a <style=\"InlineSprite_DragonTrait_Dominant\">Dominant</style> Dragon.\nEach stack of <style=\"Inline_Buff\">Advantage</style> increases the target's Damage Dealt by <style=\"Inline_Positive\">+5%</style>. Max 10 stacks.\n\n<style=\"Inline_Underline\">Start of Rounds 3 and 8</style>: Grant <style=\"Inline_Buff\">Evade</style> ({effect_group=5:effect=1:chance}) to the 2 Ally Dragons deployed in the <style=\"Inline_LeftFlank\">Left</style> and <style=\"Inline_RightFlank\">Right</style> Flanks for {effect_group=1:duration_rounds} round(s). The <style=\"Inline_Buff\">Evade</style> chance is increased by 2x ({effect_group=6:effect=1:chance}) if your army contains a <style=\"InlineSprite_DragonTrait_Stalwart\">Stalwart</style> Dragon.\n\n<style=\"Inline_Bold\">Bonus:</style> This effect only progresses at Ranks 1, 10, and 20.\n<style=\"Inline_Underline\">Start of Rounds 1 and 6</style>: If your army contains a <style=\"InlineSprite_DragonTrait_Stalwart\">Stalwart</style> Dragon, reduce the <style=\"Inline_Buff\"></style><style=\"Inline_Damage_Physical\">Physical</style> & <style=\"Inline_Damage_Fire\">Fire</style> Damage Received by {effect_group=9:effect=1:base_mod} of the 2 Ally Dragons deployed in the <style=\"Inline_LeftFlank\">Left</style> and <style=\"Inline_RightFlank\">Right</style> Flanks for {effect_group=1:duration_rounds} round(s).",
           "reviewed_tracks": [
             {
               "label": "Advantage chance",
@@ -187,7 +187,9 @@
               "unit": "fraction"
             }
           ],
-          "comparison_source": "https://westeroscommand.com/patch-notes/26.9.57184"
+          "comparison_source": "https://westeroscommand.com/patch-notes/26.9.57184",
+          "text_source_date": "2026-11-17",
+          "text_client_version": "26.11.58533 / 347"
         }
       ]
     },
@@ -240,7 +242,7 @@
         {
           "name": "No Quarter",
           "client_key": "TALENT_NOQUARTER_DYNAMIC_DESCRIPTION",
-          "exact_client_text": "<style=\"Inline_Underline\">Start of Combat</style>: Increase the <style=\"Inline_Buff\"></style><style=\"Inline_Damage_Fire\">Fire</style> Damage Dealt by {effect_group=1:effect=1:base_mod} of the Allied Dragon deployed in the <style=\"Inline_RightFlank\">Right Flank</style> until the end of Combat. Additionally, if your army contains a <style=\"InlineSprite_DragonTrait_Ruthless\">Ruthless</style> Dragon, increase the <style=\"Inline_Debuff\"></style>Damage Received by {effect_group=2:effect=1:base_mod} of {effect_group=2:number_of_targets} Enemy Dragons {effect_group=2:target_range} until the end of Combat.\n\n<style=\"Inline_Bold\">Bonus:</style> This effect only progresses at Ranks 1, 10, and 20.\n<style=\"Inline_Underline\">Start of Combat</style>: When <style=\"Inline_Bold\">attacking other players</style>, if your army contains a <style=\"InlineSprite_DragonTrait_Ruthless\">Ruthless</style> Dragon, increase the <style=\"Inline_Buff\"></style>Damage Dealt by {effect_group=3:effect=1:base_mod} of {effect_group=3:number_of_targets} Ally Dragons {effect_group=3:target_range} until the end of Combat.",
+          "exact_client_text": "<style=\"Inline_Underline\">Start of Combat</style>: Increase the <style=\"Inline_Buff\"></style><style=\"Inline_Damage_Fire\">Fire</style> Damage Dealt by {effect_group=1:effect=1:base_mod} of the Ally Dragon deployed in the <style=\"Inline_RightFlank\">Right Flank</style> until the end of Combat. Additionally, if your army contains a <style=\"InlineSprite_DragonTrait_Ruthless\">Ruthless</style> Dragon, increase the <style=\"Inline_Debuff\"></style>Damage Received by {effect_group=2:effect=1:base_mod} of {effect_group=2:number_of_targets} Enemy Dragons {effect_group=2:target_range} until the end of Combat.\n\n<style=\"Inline_Bold\">Bonus:</style> This effect only progresses at Ranks 1, 10, and 20.\n<style=\"Inline_Underline\">Start of Combat</style>: When <style=\"Inline_Bold\">attacking other players</style>, if your army contains a <style=\"InlineSprite_DragonTrait_Ruthless\">Ruthless</style> Dragon, increase the <style=\"Inline_Buff\"></style>Damage Dealt by {effect_group=3:effect=1:base_mod} of {effect_group=3:number_of_targets} Ally Dragons {effect_group=3:target_range} until the end of Combat.",
           "reviewed_tracks": [
             {
               "label": "Right-flank Fire damage dealt increase",
@@ -253,7 +255,9 @@
               "unit": "fraction"
             }
           ],
-          "comparison_source": "https://westeroscommand.com/patch-notes/26.10.58019"
+          "comparison_source": "https://westeroscommand.com/patch-notes/26.10.58019",
+          "text_source_date": "2026-11-17",
+          "text_client_version": "26.11.58533 / 347"
         }
       ]
     },
@@ -303,7 +307,7 @@
         {
           "name": "Steel Beneath Silk",
           "client_key": "TALENT_STEELBENEATHSILK_DYNAMIC_DESCRIPTION",
-          "exact_client_text": "<style=\"Inline_Underline\">Start of Round 1</style>: {effect_group=1:trigger_chance} chance to grant 3 stacks of <style=\"Inline_Buff\">Resistance</style> to {effect_group=1:number_of_targets} Ally Dragons {effect_group=1:target_range} for {effect_group=1:duration_rounds} round(s). Apply 3 additional stacks (6 total) if your army contains a <style=\"InlineSprite_DragonTrait_Cunning\">Cunning</style> Dragon.\nEach stack of <style=\"Inline_Buff\">Resistance</style> decreases the target's Damage Received by <style=\"Inline_Positive\">+5%</style>. Max 10 stacks.\n\n<style=\"Inline_Bold\">Bonus:</style> This effect only progresses at Ranks 1, 10, and 20.\n<style=\"Inline_Underline\">Start of Combat</style>: If your army contains a <style=\"InlineSprite_DragonTrait_Cunning\">Cunning</style> Dragon, increase the <style=\"Inline_Dragon_Intelligence\">Intelligence</style> and <style=\"Inline_Dragon_Instinct\">Instinct</style> by {effect_group=3:effect=1:base_mod} of {effect_group=3:number_of_targets} Ally Dragons {effect_group=3:target_range} until the end of Combat.",
+          "exact_client_text": "<style=\"Inline_Underline\">Start of Round 1</style>: {effect_group=1:trigger_chance} chance to grant 3 stacks of <style=\"Inline_Buff\">Resistance</style> to {effect_group=1:number_of_targets} Ally Dragons {effect_group=1:target_range} for {effect_group=1:duration_rounds} round(s). Apply 3 additional stacks (6 total) if your army contains a <style=\"InlineSprite_DragonTrait_Cunning\">Cunning</style> Dragon.\nEach stack of <style=\"Inline_Buff\">Resistance</style> reduces the target's Damage Received by <style=\"Inline_Positive\">-5%</style>. Max 10 stacks.\n\n<style=\"Inline_Bold\">Bonus:</style> This effect only progresses at Ranks 1, 10, and 20.\n<style=\"Inline_Underline\">Start of Combat</style>: If your army contains a <style=\"InlineSprite_DragonTrait_Cunning\">Cunning</style> Dragon, increase the <style=\"Inline_Dragon_Intelligence\">Intelligence</style> and <style=\"Inline_Dragon_Instinct\">Instinct</style> by {effect_group=3:effect=1:base_mod} of {effect_group=3:number_of_targets} Ally Dragons {effect_group=3:target_range} until the end of Combat.",
           "reviewed_tracks": [
             {
               "label": "Resistance chance",
@@ -316,7 +320,9 @@
               "unit": "fraction"
             }
           ],
-          "comparison_source": "https://westeroscommand.com/patch-notes/24861"
+          "comparison_source": "https://westeroscommand.com/patch-notes/24861",
+          "text_source_date": "2026-11-17",
+          "text_client_version": "26.11.58533 / 347"
         },
         {
           "name": "Hightower's Beacon",

@@ -67,5 +67,16 @@
         "POI locations and values are server- and season-specific; verify them in your game."
       ]
     }
+  ],
+  "other_client_descriptions": [
+    {
+      "name": "Dragonlord Citadel",
+      "source_date": "2026-11-17",
+      "client_version": "26.11.58533 / 347",
+      "locale_key": "POI_DRAGONCITADEL_DESC",
+      "lifecycle": "installed_unverified",
+      "summary": "The installed description says alliance-held citadels generate Dragonlord Scrolls for members, describes multiple defender armies and one Durability, and says earned scrolls persist across Reign transitions.",
+      "limitations": "This is client text, not confirmation of activation, coordinates, ownership, rewards, rates, server rules or actual combat behavior. POI locations and values are server- and season-specific."
+    }
   ]
 }

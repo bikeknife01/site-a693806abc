@@ -71,6 +71,10 @@ class EncyclopediaDataTests(unittest.TestCase):
 
     def test_staged_poi_references_are_not_placements(self) -> None:
         reference = json.loads((ROOT / "data/staged_poi_references.json").read_text(encoding="utf-8"))
+        citadel = next(item for item in reference["other_client_descriptions"] if item["name"] == "Dragonlord Citadel")
+        self.assertEqual(citadel["lifecycle"], "installed_unverified")
+        self.assertIn("not confirmation of activation", citadel["limitations"])
+        self.assertNotIn("coordinates", set(citadel))
         self.assertEqual({item["name"] for item in reference["references"]}, {"Coldmoat", "Standfast"})
         for item in reference["references"]:
             self.assertEqual(item["lifecycle"], "staged")
