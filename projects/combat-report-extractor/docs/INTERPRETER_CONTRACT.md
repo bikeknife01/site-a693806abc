@@ -30,11 +30,15 @@ action root and are limited to the vocabulary in `validate_combat_report_rules.p
 (currently the decoded outcome type, lifecycle, and the `statModifier_` additive flag and
 instinct value of an `android-mem-collector` row); operators are `equals`, `less_than` and
 `greater_than`, and ordering operators need a numeric field. A clause is allowed only on
-`explicit` and `ui_alias` rules and is evaluated on the row that is both source and result,
+`explicit` and `ui_alias` rules whose `source.dragon` and `source.ability` are both non-null
+(the interpreter treats a null source field as a wildcard, so without them the clause would
+annotate any row carrying those fields); the rules schema restricts `field` and `operator` to
+the validator's vocabulary. A clause is evaluated on the row that is both source and result,
 so another row of the same dragon and round never supplies its fields. An absent or null
 field fails the clause; it is never read as zero. Report phrases and patterns are unchanged
 and a rule that has both matches on either; `match_basis` begins "structured fields" for the
-decoded form, and each added clause raises specificity by one. Introduced with tool version
+decoded form, and each added clause raises specificity by one only when the structured
+fields are what matched; a link matched on report text ranks exactly as before clauses existed. Introduced with tool version
 1.2.0; the evidence standard for a clause is the rule's reviewed observation plus the
 collector pairing named in the rule's `limitations`. Regression: `tests/fixtures/collector_rows_v1.json`
 and `FieldClauseTests` in `tests/test_interpreter.py`.

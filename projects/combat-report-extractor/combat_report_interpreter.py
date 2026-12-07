@@ -127,11 +127,14 @@ def field_clause_holds(action: dict[str, Any], clause: dict[str, Any]) -> bool:
     return actual < expected if operator == "less_than" else actual > expected
 
 
+STRUCTURED_BASIS_PREFIX = "structured fields "
+
+
 def field_clauses_basis(rule: dict[str, Any], result_action: dict[str, Any]) -> str | None:
     clauses = rule["match"].get("fields") or []
     if not clauses or not all(field_clause_holds(result_action, clause) for clause in clauses):
         return None
-    return "structured fields " + "; ".join(
+    return STRUCTURED_BASIS_PREFIX + "; ".join(
         f"{clause['field']} {clause['operator']} {clause['value']!r}" for clause in clauses
     )
 
@@ -179,12 +182,14 @@ def result_matches(
     return True, "exact structured result identity"
 
 
-def rule_specificity(rule: dict[str, Any]) -> tuple[int, int, int]:
+def rule_specificity(rule: dict[str, Any], structured_basis: bool = False) -> tuple[int, int, int]:
+    """Field clauses add to specificity only when the structured basis is what matched, so a rule
+    that matched on report text ranks exactly as it did before clauses existed."""
     source, match = rule["source"], rule["match"]
     structured = sum(value is not None for value in (
         source["dragon"], source["ability"], source["ability_type"],
         match["event_kind"], match["result_event_kind"],
-    )) + len(match.get("fields") or [])
+    )) + (len(match.get("fields") or []) if structured_basis else 0)
     phrase_weight = 2 if match["report_phrases"] else 1 if match["report_patterns"] else 0
     context = (1 if match["owner_scope"] != "any" else 0) - (
         match["round_offset"]["maximum"] - match["round_offset"]["minimum"]
@@ -227,7 +232,8 @@ def match_rules(
                     continue
                 proposed[result_event["event_id"]].append({
                     "rule": rule, "source_event_id": source_event["event_id"],
-                    "basis": basis, "specificity": rule_specificity(rule),
+                    "basis": basis,
+                    "specificity": rule_specificity(rule, basis.startswith(STRUCTURED_BASIS_PREFIX)),
                 })
 
     links: list[dict[str, Any]] = []

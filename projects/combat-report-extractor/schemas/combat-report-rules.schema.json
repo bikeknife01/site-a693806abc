@@ -55,8 +55,16 @@
                   "type": "object", "additionalProperties": false,
                   "required": ["field", "operator", "value"],
                   "properties": {
-                    "field": {"type": "string", "minLength": 1},
-                    "operator": {"type": "string", "minLength": 1},
+                    "field": {
+                      "type": "string",
+                      "enum": [
+                        "evidence.action_outcome_type_name",
+                        "evidence.lifecycle_event_type_name",
+                        "evidence.modifiers.statModifier_.is_additive",
+                        "evidence.modifiers.statModifier_.instinct"
+                      ]
+                    },
+                    "operator": {"type": "string", "enum": ["equals", "less_than", "greater_than"]},
                     "value": {"type": ["string", "number", "boolean"]}
                   }
                 }

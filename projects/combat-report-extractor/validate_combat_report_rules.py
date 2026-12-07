@@ -228,6 +228,12 @@ def validate_stores(
                 f"{rule_id}: match.fields requires an explicit or ui_alias relationship, "
                 f"not {rule['relationship']}"
             )
+        if clauses:
+            # source_matches reads a null source dragon or ability as a wildcard; a field clause on
+            # such a rule would annotate any row that carries those fields.
+            for key in ("dragon", "ability"):
+                if rule["source"].get(key) is None:
+                    errors.append(f"{rule_id}: match.fields requires a non-null source.{key}")
         for clause in clauses:
             field, operator, value = clause["field"], clause["operator"], clause["value"]
             if field not in FIELD_CLAUSE_FIELDS:

@@ -501,14 +501,40 @@ class FieldClauseTests(unittest.TestCase):
             )
         )
 
-    def test_clause_raises_specificity_by_its_clause_count(self) -> None:
+    def test_clause_raises_specificity_by_its_clause_count_only_on_the_structured_basis(self) -> None:
         rule = next(item for item in self.rules["rules"] if item["id"] == FEARSOME_RULE_ID)
         plain = copy.deepcopy(rule)
         del plain["match"]["fields"]
         self.assertEqual(
-            MODULE.rule_specificity(plain)[0] + 4, MODULE.rule_specificity(rule)[0],
+            MODULE.rule_specificity(plain)[0] + 4, MODULE.rule_specificity(rule, True)[0],
         )
+        # Matched on report text (the OCR form): the clauses are not counted.
+        self.assertEqual(MODULE.rule_specificity(plain), MODULE.rule_specificity(rule, False))
+        self.assertEqual(MODULE.rule_specificity(plain), MODULE.rule_specificity(rule))
         self.assertEqual("1.2.0", MODULE.TOOL_VERSION)
+
+    def test_ocr_matched_link_ranks_as_before_clauses_existed(self) -> None:
+        """A rule matched on report text must not outrank a competitor because of its clauses.
+
+        The competitor (no clauses, an exact phrase) is (5, 2, ...) against the clause rule's
+        (5, 1, ...) on text; counting the four clauses on the text match would make the clause
+        rule (9, 1, ...) and win wrongly."""
+        report = with_instinct_phrases(self.report)
+        index = self.FIXTURE_POSITION[70]
+        report["actions"][index]["evidence"]["modifiers"] = {}
+        phrase = report["actions"][index]["evidence"]["head_text"]
+        rules = copy.deepcopy(self.rules)
+        competitor = copy.deepcopy(next(item for item in rules["rules"] if item["id"] == FEARSOME_RULE_ID))
+        competitor["id"] = "rule.test.fearsome-reach.exact-phrase.v1"
+        del competitor["match"]["fields"]
+        competitor["match"]["report_patterns"] = []
+        competitor["match"]["report_phrases"] = [phrase]
+        rules["rules"].append(competitor)
+        model = self.model(report, rules)
+        annotation = model["events"][index]["annotations"][0]
+        self.assertEqual(competitor["id"], annotation["rule_id"])
+        self.assertTrue(annotation["match_basis"].startswith("exact report phrase "), annotation["match_basis"])
+        self.assertEqual([FEARSOME_RULE_ID], annotation["suppressed_rule_ids"])
 
     @unittest.skipUnless(PLACED_REPORT.is_file(), "placed collector export is not in this checkout")
     def test_full_placed_export_counts(self) -> None:
@@ -521,6 +547,38 @@ class FieldClauseTests(unittest.TestCase):
         }.items():
             with self.subTest(matcher=name):
                 self.assertEqual(count, len(annotated_positions(self.model(phrased, faulty_rule_set(name)))))
+
+
+class FieldClauseHoldsTests(unittest.TestCase):
+    """field_clause_holds directly: absent and null are never read as zero."""
+
+    def holds(self, action, operator, value, field="evidence.modifiers.statModifier_.instinct"):
+        return MODULE.field_clause_holds(action, {"field": field, "operator": operator, "value": value})
+
+    def action(self, instinct):
+        return {"evidence": {"modifiers": {"statModifier_": {"instinct": instinct}}}}
+
+    def test_absent_field_is_false_for_every_operator(self) -> None:
+        for action in ({}, {"evidence": {}}, {"evidence": {"modifiers": {}}},
+                       {"evidence": {"modifiers": {"statModifier_": {}}}}, {"evidence": None}):
+            with self.subTest(action=action):
+                self.assertFalse(self.holds(action, "less_than", 1))
+                self.assertFalse(self.holds(action, "equals", 0))
+                self.assertFalse(self.holds(action, "greater_than", -1))
+
+    def test_null_field_is_false_for_every_operator(self) -> None:
+        action = self.action(None)
+        self.assertFalse(self.holds(action, "less_than", 1))
+        self.assertFalse(self.holds(action, "equals", 0))
+        self.assertFalse(self.holds(action, "greater_than", -1))
+
+    def test_observed_values_hold_so_the_false_results_are_not_vacuous(self) -> None:
+        self.assertTrue(self.holds(self.action(0), "equals", 0))
+        self.assertTrue(self.holds(self.action(0.0), "equals", 0))
+        self.assertTrue(self.holds(self.action(0.5), "less_than", 1))
+        self.assertTrue(self.holds(self.action(-0.165912), "less_than", 0))
+        self.assertFalse(self.holds(self.action(0), "less_than", 0))
+        self.assertTrue(self.holds(self.action(2), "greater_than", 1))
 
 
 if __name__ == "__main__":
