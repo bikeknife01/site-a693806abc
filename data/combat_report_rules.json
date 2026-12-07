@@ -195,7 +195,13 @@
         "result_event_kind": "affect",
         "round_offset": {"minimum": 0, "maximum": 0},
         "report_phrases": [],
-        "report_patterns": ["(?:^|\\.)\\s*[0-9]+(?:\\.[0-9]+)?%\\s*Instinct\\.$"]
+        "report_patterns": ["(?:^|\\.)\\s*[0-9]+(?:\\.[0-9]+)?%\\s*Instinct\\.$"],
+        "fields": [
+          {"field": "evidence.action_outcome_type_name", "operator": "equals", "value": "Statmod"},
+          {"field": "evidence.lifecycle_event_type_name", "operator": "equals", "value": "Apply"},
+          {"field": "evidence.modifiers.statModifier_.is_additive", "operator": "equals", "value": false},
+          {"field": "evidence.modifiers.statModifier_.instinct", "operator": "less_than", "value": 0}
+        ]
       },
       "interpretation": {
         "effect": "Instinct reduction",
@@ -209,7 +215,8 @@
         "canonical_sources": ["data/dragons/zivern.json -> habits[2].verbatim"]
       },
       "limitations": [
-        "The displayed 19.632% value is specific to the observed progression and Intelligence enhancement; it is not a universal Fearsome Reach value or a proc-rate estimate."
+        "The displayed 19.632% value is specific to the observed progression and Intelligence enhancement; it is not a universal Fearsome Reach value or a proc-rate estimate.",
+        "The match.fields clause reads decoded collector rows (android-mem-collector, build 59110) and rides on this rule's existing screen observation. Its collector pairing is one fight: decoded instinct -0.165912 (statModifier_, not additive, Apply) against the screen line '16.591% Instinct'. The clause tests the row itself, so only Fearsome Reach rows that apply a negative non-additive Instinct modifier match; Expire rows, label rows and other abilities' Instinct rows do not."
       ],
       "review": {
         "created": "2026-10-08",

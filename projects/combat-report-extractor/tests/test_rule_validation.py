@@ -96,5 +96,57 @@ class CombatReportRuleValidationTests(unittest.TestCase):
         self.assertIn("uses causal wording", "\n".join(self.validate()))
 
 
+    def fields_rule(self, relationship: str = "explicit", **clause):
+        rule = self.rules["rules"][0]
+        rule["relationship"] = relationship
+        rule["match"]["fields"] = [{
+            "field": "evidence.modifiers.statModifier_.instinct", "operator": "less_than", "value": 0,
+            **clause,
+        }]
+        return rule
+
+    def test_field_clause_on_explicit_and_ui_alias_rules_is_valid(self) -> None:
+        for relationship in ("explicit", "ui_alias"):
+            with self.subTest(relationship=relationship):
+                self.rules = fixture("rules_valid.json")
+                self.fields_rule(relationship)
+                self.assertEqual([], self.validate())
+        production = json.loads((ROOT / "data" / "combat_report_rules.json").read_text(encoding="utf-8"))
+        self.assertTrue(any(rule["match"].get("fields") for rule in production["rules"]))
+
+    def test_field_clause_rejects_unknown_field_operator_and_value_type(self) -> None:
+        cases = [
+            ({"field": "evidence.modifiers.statModifier_.speed"}, "unknown match.fields field"),
+            ({"field": "actor"}, "unknown match.fields field"),
+            ({"operator": "contains"}, "unknown match.fields operator"),
+            ({"operator": "less_than", "field": "evidence.action_outcome_type_name", "value": "Statmod"},
+             "needs a numeric field"),
+            ({"value": "negative"}, "value for 'evidence.modifiers.statModifier_.instinct' must be number"),
+            ({"field": "evidence.modifiers.statModifier_.is_additive", "operator": "equals", "value": 0},
+             "must be boolean"),
+        ]
+        for clause, message in cases:
+            with self.subTest(clause=clause):
+                self.rules = fixture("rules_valid.json")
+                self.fields_rule(**clause)
+                self.assertIn(message, "\n".join(self.validate()))
+
+    def test_field_clause_rejects_unknown_keys_and_empty_lists(self) -> None:
+        rule = self.fields_rule()
+        rule["match"]["fields"][0]["note"] = "extra"
+        self.assertIn("additional property is not allowed", "\n".join(self.validate()))
+        rule["match"]["fields"] = []
+        self.assertIn("requires at least 1 item", "\n".join(self.validate()))
+
+    def test_field_clause_requires_explicit_or_ui_alias_relationship(self) -> None:
+        for relationship in ("emitted_effect", "unnamed_result", "inferred_exclusive_mapping",
+                             "timing_correlation", "unresolved"):
+            with self.subTest(relationship=relationship):
+                self.rules = fixture("rules_valid.json")
+                self.fields_rule(relationship)
+                self.assertIn("match.fields requires an explicit or ui_alias relationship",
+                              "\n".join(self.validate()))
+
+
 if __name__ == "__main__":
     unittest.main()

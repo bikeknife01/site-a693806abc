@@ -46,6 +46,19 @@ Evade, Redirect and Split (see [client review](client-updates/2026-11-07.md)).
 They are discovery leads, not observed report cards or accepted mappings. Preserve
 unrecognized report text and corroborate it with cited frames before adding rules.
 
+## Rules for decoded collector rows
+
+A rule can also match rows exported by the android-mem-collector, which carry decoded
+values and no card text. Its optional `match.fields` lists conditions on the row itself
+(the outcome type, the Apply or Expire lifecycle, and the sign of a decoded modifier such as
+Instinct). The clause applies only to the row that names the rule's own dragon and ability,
+and only to `explicit` and `ui_alias` rules, so another ability's row cannot be attributed
+to it. A clause rides on the rule's reviewed screen observation, and the decoded-versus-screen
+pairing it relies on is stated in the rule's `limitations`. In an enriched report the
+annotation's `match_basis` begins "structured fields" for this form and "exact report phrase"
+or "constrained report pattern" for card text, so the two kinds of evidence stay
+distinguishable.
+
 ## Run and review
 
 Before recording new evidence, follow the

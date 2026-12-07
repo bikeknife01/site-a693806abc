@@ -1,0 +1,244 @@
+{
+  "schema_version": "1.0.0",
+  "source": {
+    "path": "collector-rows-v1",
+    "sha256": "collector-rows-v1-minimized"
+  },
+  "ownership_rule": {
+    "attacker": "user",
+    "authority": "export assumption: the captured attacker is the player; side comes from report identity",
+    "defender": "enemy"
+  },
+  "coverage": {
+    "rounds_with_actions": [
+      1,
+      3,
+      5
+    ],
+    "action_count": 5,
+    "rejected_action_count": 0,
+    "warnings": [
+      "Minimized rows from an android-mem-collector export of a build 59110 PvE fight; evidence.collector_position is each row's position in that export. Fixture order is 70, 71, 139, 234, 48."
+    ]
+  },
+  "actions": [
+    {
+      "round": 1,
+      "section": "ROUND 1",
+      "owner": "enemy",
+      "kind": "affect",
+      "actor": "Zivern",
+      "ability": "Fearsome Reach",
+      "target": "Caraxes",
+      "target_lane": "RightFlank",
+      "damage": null,
+      "losses": null,
+      "remaining": null,
+      "recovery": null,
+      "modifiers": [],
+      "evidence": {
+        "ability_key": "ability_habit_epic_fearsomereach_01",
+        "action_outcome_type_name": "Statmod",
+        "lifecycle_event_type_name": "Apply",
+        "phase": "action",
+        "round_index": 0,
+        "head_text": null,
+        "detail_text": null,
+        "modifiers": {
+          "statModifier_": {
+            "basic_attacks": 0.0,
+            "basic_attacks_raw": "00000000",
+            "instinct": -0.16591200232505798,
+            "instinct_raw": "d6e429be",
+            "intelligence": 0.0,
+            "intelligence_raw": "00000000",
+            "is_additive": false,
+            "speed": 0.0,
+            "speed_raw": "00000000",
+            "state_change_source": null,
+            "strength": 0.0,
+            "strength_raw": "00000000"
+          }
+        },
+        "timestamp_seconds": null,
+        "frame": null,
+        "ocr_confidence": null,
+        "source": "android-mem-collector",
+        "collector_position": 70
+      }
+    },
+    {
+      "round": 1,
+      "section": "ROUND 1",
+      "owner": "enemy",
+      "kind": "affect",
+      "actor": "Zivern",
+      "ability": "Fearsome Reach",
+      "target": "Caraxes",
+      "target_lane": "RightFlank",
+      "damage": null,
+      "losses": null,
+      "remaining": null,
+      "recovery": null,
+      "modifiers": [],
+      "evidence": {
+        "ability_key": "ability_habit_epic_fearsomereach_01",
+        "action_outcome_type_name": "LabelsMod",
+        "lifecycle_event_type_name": "Apply",
+        "phase": "action",
+        "round_index": 0,
+        "head_text": null,
+        "detail_text": null,
+        "modifiers": {
+          "labelsModifier_": {
+            "label_defs": [
+              "-5011508960518991696"
+            ],
+            "state_change_source": null
+          }
+        },
+        "timestamp_seconds": null,
+        "frame": null,
+        "ocr_confidence": null,
+        "source": "android-mem-collector",
+        "collector_position": 71
+      }
+    },
+    {
+      "round": 3,
+      "section": "ROUND 3",
+      "owner": "enemy",
+      "kind": "affect",
+      "actor": "Zivern",
+      "ability": "Fearsome Reach",
+      "target": "Syrax",
+      "target_lane": "LeftFlank",
+      "damage": null,
+      "losses": null,
+      "remaining": null,
+      "recovery": null,
+      "modifiers": [],
+      "evidence": {
+        "ability_key": "ability_habit_epic_fearsomereach_01",
+        "action_outcome_type_name": "Statmod",
+        "lifecycle_event_type_name": "Expire",
+        "phase": "action",
+        "round_index": 2,
+        "head_text": null,
+        "detail_text": null,
+        "modifiers": {
+          "statModifier_": {
+            "basic_attacks": 0.0,
+            "basic_attacks_raw": "00000000",
+            "instinct": -0.16591200232505798,
+            "instinct_raw": "d6e429be",
+            "intelligence": 0.0,
+            "intelligence_raw": "00000000",
+            "is_additive": false,
+            "speed": 0.0,
+            "speed_raw": "00000000",
+            "state_change_source": null,
+            "strength": 0.0,
+            "strength_raw": "00000000"
+          }
+        },
+        "timestamp_seconds": null,
+        "frame": null,
+        "ocr_confidence": null,
+        "source": "android-mem-collector",
+        "collector_position": 139
+      }
+    },
+    {
+      "round": 5,
+      "section": "ROUND 5",
+      "owner": "enemy",
+      "kind": "affect",
+      "actor": "Zivern",
+      "ability": "Fearsome Reach",
+      "target": "Caraxes",
+      "target_lane": "RightFlank",
+      "damage": null,
+      "losses": null,
+      "remaining": null,
+      "recovery": null,
+      "modifiers": [],
+      "evidence": {
+        "ability_key": "ability_habit_epic_fearsomereach_01",
+        "action_outcome_type_name": "Statmod",
+        "lifecycle_event_type_name": "Apply",
+        "phase": "action",
+        "round_index": 4,
+        "head_text": null,
+        "detail_text": null,
+        "modifiers": {
+          "statModifier_": {
+            "basic_attacks": 0.0,
+            "basic_attacks_raw": "00000000",
+            "instinct": -0.16591200232505798,
+            "instinct_raw": "d6e429be",
+            "intelligence": 0.0,
+            "intelligence_raw": "00000000",
+            "is_additive": false,
+            "speed": 0.0,
+            "speed_raw": "00000000",
+            "state_change_source": null,
+            "strength": 0.0,
+            "strength_raw": "00000000"
+          }
+        },
+        "timestamp_seconds": null,
+        "frame": null,
+        "ocr_confidence": null,
+        "source": "android-mem-collector",
+        "collector_position": 234
+      }
+    },
+    {
+      "round": 1,
+      "section": null,
+      "owner": "enemy",
+      "kind": "affect",
+      "actor": "Zivern",
+      "ability": "Battle Mastery",
+      "target": "Rhysarion",
+      "target_lane": "Vanguard",
+      "damage": null,
+      "losses": null,
+      "remaining": null,
+      "recovery": null,
+      "modifiers": [],
+      "evidence": {
+        "ability_key": "ability_habit_epic_battlemastery_01",
+        "action_outcome_type_name": "Statmod",
+        "lifecycle_event_type_name": "Apply",
+        "phase": "round_preparation",
+        "round_index": 0,
+        "head_text": null,
+        "detail_text": null,
+        "modifiers": {
+          "statModifier_": {
+            "basic_attacks": 0.0,
+            "basic_attacks_raw": "00000000",
+            "instinct": -0.054680000990629196,
+            "instinct_raw": "23f85fbd",
+            "intelligence": 0.0,
+            "intelligence_raw": "00000000",
+            "is_additive": false,
+            "speed": 0.0,
+            "speed_raw": "00000000",
+            "state_change_source": null,
+            "strength": 0.0,
+            "strength_raw": "00000000"
+          }
+        },
+        "timestamp_seconds": null,
+        "frame": null,
+        "ocr_confidence": null,
+        "source": "android-mem-collector",
+        "collector_position": 48
+      }
+    }
+  ],
+  "rejected_actions": []
+}

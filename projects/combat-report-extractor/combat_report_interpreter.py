@@ -15,7 +15,7 @@ from typing import Any, Iterable
 
 
 ANALYSIS_SCHEMA_VERSION = "1.0.0"
-TOOL_VERSION = "1.1.0"
+TOOL_VERSION = "1.2.0"
 SUPPORTED_REPORT_MAJOR = 1
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
@@ -100,8 +100,45 @@ def source_matches(
     )
 
 
+_MISSING = object()
+
+
+def field_value(action: dict[str, Any], path: str) -> Any:
+    """Read a dotted path from an action; absent is _MISSING, never zero or null."""
+    value: Any = action
+    for key in path.split("."):
+        if not isinstance(value, dict) or key not in value:
+            return _MISSING
+        value = value[key]
+    return value
+
+
+def field_clause_holds(action: dict[str, Any], clause: dict[str, Any]) -> bool:
+    actual, expected, operator = field_value(action, clause["field"]), clause["value"], clause["operator"]
+    if actual is _MISSING or actual is None:
+        return False
+    if isinstance(actual, bool) or isinstance(expected, bool):
+        return operator == "equals" and actual is expected
+    numeric = isinstance(actual, (int, float)) and isinstance(expected, (int, float))
+    if operator == "equals":
+        return actual == expected if numeric or type(actual) is type(expected) else False
+    if not numeric:
+        return False
+    return actual < expected if operator == "less_than" else actual > expected
+
+
+def field_clauses_basis(rule: dict[str, Any], result_action: dict[str, Any]) -> str | None:
+    clauses = rule["match"].get("fields") or []
+    if not clauses or not all(field_clause_holds(result_action, clause) for clause in clauses):
+        return None
+    return "structured fields " + "; ".join(
+        f"{clause['field']} {clause['operator']} {clause['value']!r}" for clause in clauses
+    )
+
+
 def result_matches(
     rule: dict[str, Any], source_action: dict[str, Any], result_action: dict[str, Any],
+    same_event: bool = False,
 ) -> tuple[bool, str | None]:
     match = rule["match"]
     if not owner_matches(source_action.get("owner", "unknown"), result_action.get("owner", "unknown"), match["owner_scope"]):
@@ -115,23 +152,27 @@ def result_matches(
     if not match["round_offset"]["minimum"] <= offset <= match["round_offset"]["maximum"]:
         return False, None
     normalized_fields = {normalize_text(value) for value in event_text(result_action)}
+    # match.fields applies to the row itself (it is its own result), so another row of the same
+    # dragon and round cannot lend its fields to a result. A rule with report text and fields
+    # matches on either form; the basis names which one held.
+    structured_basis = field_clauses_basis(rule, result_action) if same_event else None
     phrases = match["report_phrases"]
     if phrases:
         matching_phrase = next(
             (phrase for phrase in phrases if normalize_text(phrase) in normalized_fields), None,
         )
-        if matching_phrase is None:
-            return False, None
-        return True, f"exact report phrase {matching_phrase!r}"
+        if matching_phrase is not None:
+            return True, f"exact report phrase {matching_phrase!r}"
     patterns = match["report_patterns"]
-    if patterns:
+    if patterns and not phrases:
         matching_pattern = next(
             (pattern for pattern in patterns if any(re.search(pattern, value, re.I) for value in event_text(result_action))),
             None,
         )
-        if matching_pattern is None:
-            return False, None
-        return True, f"constrained report pattern {matching_pattern!r}"
+        if matching_pattern is not None:
+            return True, f"constrained report pattern {matching_pattern!r}"
+    if phrases or patterns or match.get("fields"):
+        return (True, structured_basis) if structured_basis else (False, None)
     effect = rule["interpretation"]["effect"]
     if effect is not None and result_action.get("ability") != effect:
         return False, None
@@ -143,7 +184,7 @@ def rule_specificity(rule: dict[str, Any]) -> tuple[int, int, int]:
     structured = sum(value is not None for value in (
         source["dragon"], source["ability"], source["ability_type"],
         match["event_kind"], match["result_event_kind"],
-    ))
+    )) + len(match.get("fields") or [])
     phrase_weight = 2 if match["report_phrases"] else 1 if match["report_patterns"] else 0
     context = (1 if match["owner_scope"] != "any" else 0) - (
         match["round_offset"]["maximum"] - match["round_offset"]["minimum"]
@@ -178,7 +219,10 @@ def match_rules(
             for result_event in events:
                 if result_event is source_event and rule["relationship"] not in {"explicit", "ui_alias"}:
                     continue
-                matched, basis = result_matches(rule, source_action, result_event["source_action"])
+                matched, basis = result_matches(
+                    rule, source_action, result_event["source_action"],
+                    same_event=result_event is source_event,
+                )
                 if not matched:
                     continue
                 proposed[result_event["event_id"]].append({

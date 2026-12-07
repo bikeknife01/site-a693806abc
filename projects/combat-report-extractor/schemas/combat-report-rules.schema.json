@@ -48,7 +48,19 @@
                 "properties": {"minimum": {"type": "integer"}, "maximum": {"type": "integer"}}
               },
               "report_phrases": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
-              "report_patterns": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+              "report_patterns": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+              "fields": {
+                "type": "array", "minItems": 1, "uniqueItems": true,
+                "items": {
+                  "type": "object", "additionalProperties": false,
+                  "required": ["field", "operator", "value"],
+                  "properties": {
+                    "field": {"type": "string", "minLength": 1},
+                    "operator": {"type": "string", "minLength": 1},
+                    "value": {"type": ["string", "number", "boolean"]}
+                  }
+                }
+              }
             }
           },
           "interpretation": {

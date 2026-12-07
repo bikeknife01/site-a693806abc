@@ -15,6 +15,16 @@ INFERRED_RELATIONSHIPS = {
     "emitted_effect", "unnamed_result", "inferred_exclusive_mapping",
     "timing_correlation", "unresolved",
 }
+FIELD_CLAUSE_RELATIONSHIPS = {"explicit", "ui_alias"}
+# Field clauses read decoded collector rows (match.fields). Each field is a dotted path from the
+# action root with the JSON value type it carries; the interpreter reads the same table.
+FIELD_CLAUSE_FIELDS = {
+    "evidence.action_outcome_type_name": "string",
+    "evidence.lifecycle_event_type_name": "string",
+    "evidence.modifiers.statModifier_.is_additive": "boolean",
+    "evidence.modifiers.statModifier_.instinct": "number",
+}
+FIELD_CLAUSE_OPERATORS = {"equals", "less_than", "greater_than"}
 CAUSAL_WORDS = re.compile(r"\b(causes?|triggers?|comes? from|produces?)\b", re.I)
 WINDOWS_ABSOLUTE = re.compile(r"^(?:[A-Za-z]:[\\/]|\\\\)")
 ACCOUNT_KEYS = {"account", "account_id", "account_name", "player", "player_id", "player_name"}
@@ -212,6 +222,25 @@ def validate_stores(
                 errors.append(
                     f"{rule_id}: corroborated confidence requires confirmed support and an independent canonical source"
                 )
+        clauses = rule["match"].get("fields", [])
+        if clauses and rule["relationship"] not in FIELD_CLAUSE_RELATIONSHIPS:
+            errors.append(
+                f"{rule_id}: match.fields requires an explicit or ui_alias relationship, "
+                f"not {rule['relationship']}"
+            )
+        for clause in clauses:
+            field, operator, value = clause["field"], clause["operator"], clause["value"]
+            if field not in FIELD_CLAUSE_FIELDS:
+                errors.append(f"{rule_id}: unknown match.fields field {field!r}")
+                continue
+            if operator not in FIELD_CLAUSE_OPERATORS:
+                errors.append(f"{rule_id}: unknown match.fields operator {operator!r}")
+                continue
+            expected = FIELD_CLAUSE_FIELDS[field]
+            if operator != "equals" and expected != "number":
+                errors.append(f"{rule_id}: operator {operator!r} needs a numeric field, {field!r} is {expected}")
+            if not _type_matches(value, expected):
+                errors.append(f"{rule_id}: match.fields value for {field!r} must be {expected}")
         for pattern in rule["match"]["report_patterns"]:
             try:
                 re.compile(pattern)

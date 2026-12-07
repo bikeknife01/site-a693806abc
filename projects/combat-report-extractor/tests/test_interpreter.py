@@ -348,5 +348,180 @@ class CombatReportInterpreterTests(unittest.TestCase):
             )
 
 
+FEARSOME_RULE_ID = "rule.zivern.fearsome-reach.instinct-reduction.v1"
+PLACED_REPORT = (
+    ROOT / "Game_Details" / "Resources" / "_snapshots" / "2026-12-02" / "analysis"
+    / "combat-report-59110-0629885f" / "combat-report.json"
+)
+
+
+def production_rules():
+    return json.loads((ROOT / "data" / "combat_report_rules.json").read_text(encoding="utf-8"))
+
+
+def production_observations():
+    return json.loads((ROOT / "data" / "combat_report_observations.json").read_text(encoding="utf-8"))
+
+
+def annotated_positions(model, rule_id: str = FEARSOME_RULE_ID) -> list[int]:
+    """Positions of events carrying an annotation by the rule (not unmatched_events: that list
+    also drops the source of every link)."""
+    return [
+        event["position"] for event in model["events"]
+        if any(item["rule_id"] == rule_id for item in event["annotations"])
+    ]
+
+
+def faulty_rule_set(name: str):
+    """The production rule with its structured clause replaced by a known-faulty matcher."""
+    rules = production_rules()
+    rule = next(item for item in rules["rules"] if item["id"] == FEARSOME_RULE_ID)
+    match = rule["match"]
+    del match["fields"]
+    if name != "phrase_without_ability":
+        match["report_patterns"] = []
+    clause = {
+        "outcome_only": ("evidence.action_outcome_type_name", "Statmod"),
+        "lifecycle_only": ("evidence.lifecycle_event_type_name", "Apply"),
+    }.get(name)
+    if clause:
+        match["fields"] = [{"field": clause[0], "operator": "equals", "value": clause[1]}]
+    if name == "any_same_owner_affect":
+        rule["interpretation"]["effect"] = None
+    elif name == "any_row_of_ability":
+        rule["interpretation"]["effect"] = "Fearsome Reach"
+    return rules
+
+
+def with_instinct_phrases(report):
+    """Synthetic card text on every decoded negative non-additive Instinct Apply row."""
+    report = copy.deepcopy(report)
+    for action in report["actions"]:
+        stat = (action["evidence"].get("modifiers") or {}).get("statModifier_")
+        if (
+            action["evidence"].get("lifecycle_event_type_name") == "Apply"
+            and stat and not stat["is_additive"] and stat["instinct"] < 0
+        ):
+            action["evidence"]["head_text"] = f"{abs(stat['instinct']) * 100:.3f}% Instinct."
+    return report
+
+
+class FieldClauseTests(unittest.TestCase):
+    """Rule `match.fields` on decoded collector rows (A5 first slice).
+
+    collector_rows_v1.json holds five rows of build 59110 export combat-report-0629885f in the
+    order of their export positions 70, 71, 139, 234, 48 (fixture positions 0 to 4).
+    """
+
+    FIXTURE_POSITION = {70: 0, 71: 1, 139: 2, 234: 3, 48: 4}
+
+    def setUp(self) -> None:
+        self.report = fixture("collector_rows_v1.json")
+        self.rules = production_rules()
+        self.observations = production_observations()
+
+    def model(self, report=None, rules=None):
+        return MODULE.build_analysis_model(
+            report or self.report, rules or self.rules, self.observations, ROOT,
+        )
+
+    def test_fixture_rows_are_the_named_export_rows(self) -> None:
+        positions = [action["evidence"]["collector_position"] for action in self.report["actions"]]
+        self.assertEqual(sorted(self.FIXTURE_POSITION), sorted(positions))
+        for position, index in self.FIXTURE_POSITION.items():
+            self.assertEqual(position, positions[index])
+        self.assertEqual("Battle Mastery", self.report["actions"][self.FIXTURE_POSITION[48]]["ability"])
+
+    def test_only_apply_rows_with_negative_instinct_are_annotated(self) -> None:
+        model = self.model()
+        expected = [self.FIXTURE_POSITION[70], self.FIXTURE_POSITION[234]]
+        self.assertEqual(expected, annotated_positions(model))
+        for position in (71, 139, 48):
+            self.assertFalse(model["events"][self.FIXTURE_POSITION[position]]["annotations"], position)
+        self.assertEqual(2, len(model["links"]))
+        for link in model["links"]:
+            self.assertEqual(FEARSOME_RULE_ID, link["rule_id"])
+            self.assertEqual(link["source_event_id"], link["result_event_id"])
+        for index in expected:
+            annotation = model["events"][index]["annotations"][0]
+            self.assertTrue(annotation["match_basis"].startswith("structured fields "), annotation["match_basis"])
+            for name in ("action_outcome_type_name", "lifecycle_event_type_name", "is_additive", "instinct"):
+                self.assertIn(name, annotation["match_basis"])
+            self.assertEqual("Instinct reduction", annotation["effect"])
+
+    def test_faulty_matchers_give_counts_the_check_rejects(self) -> None:
+        wanted = [self.FIXTURE_POSITION[70], self.FIXTURE_POSITION[234]]
+        report = with_instinct_phrases(self.report)
+        faulty = {
+            "any_same_owner_affect": 5, "any_row_of_ability": 4, "outcome_only": 3,
+            "lifecycle_only": 3, "phrase_without_ability": 3,
+        }
+        for name, count in faulty.items():
+            with self.subTest(matcher=name):
+                model = self.model(report, faulty_rule_set(name))
+                positions = annotated_positions(model)
+                self.assertEqual(count, len(positions))
+                self.assertNotEqual(wanted, positions)
+        # The unbound phrase matcher is the only one that also claims Battle Mastery (export 48).
+        phrase_model = self.model(report, faulty_rule_set("phrase_without_ability"))
+        self.assertIn(self.FIXTURE_POSITION[48], annotated_positions(phrase_model))
+
+    def test_clause_needs_the_row_itself_and_never_borrows_another_rows_fields(self) -> None:
+        report = copy.deepcopy(self.report)
+        report["actions"] = [report["actions"][self.FIXTURE_POSITION[71]], report["actions"][self.FIXTURE_POSITION[48]]]
+        report["coverage"]["action_count"] = 2
+        model = self.model(report)
+        self.assertEqual([], annotated_positions(model))
+        self.assertEqual([], model["links"])
+
+    def test_absent_null_and_zero_do_not_satisfy_a_negative_clause(self) -> None:
+        for mutate in (
+            lambda stat, evidence: stat.update(instinct=0.0),
+            lambda stat, evidence: stat.update(instinct=None),
+            lambda stat, evidence: stat.pop("instinct"),
+            lambda stat, evidence: stat.update(is_additive=True),
+            lambda stat, evidence: stat.update(is_additive=0),
+            lambda stat, evidence: evidence["modifiers"].pop("statModifier_"),
+            lambda stat, evidence: evidence.update(lifecycle_event_type_name="apply"),
+        ):
+            report = copy.deepcopy(self.report)
+            evidence = report["actions"][0]["evidence"]
+            mutate(evidence["modifiers"]["statModifier_"], evidence)
+            self.assertNotIn(0, annotated_positions(self.model(report)))
+
+    def test_report_text_still_matches_and_either_form_is_named(self) -> None:
+        report = with_instinct_phrases(self.report)
+        report["actions"][self.FIXTURE_POSITION[70]]["evidence"]["modifiers"] = {}
+        model = self.model(report)
+        basis = model["events"][self.FIXTURE_POSITION[70]]["annotations"][0]["match_basis"]
+        self.assertTrue(basis.startswith("constrained report pattern "), basis)
+        self.assertTrue(
+            model["events"][self.FIXTURE_POSITION[234]]["annotations"][0]["match_basis"].startswith(
+                "constrained report pattern "
+            )
+        )
+
+    def test_clause_raises_specificity_by_its_clause_count(self) -> None:
+        rule = next(item for item in self.rules["rules"] if item["id"] == FEARSOME_RULE_ID)
+        plain = copy.deepcopy(rule)
+        del plain["match"]["fields"]
+        self.assertEqual(
+            MODULE.rule_specificity(plain)[0] + 4, MODULE.rule_specificity(rule)[0],
+        )
+        self.assertEqual("1.2.0", MODULE.TOOL_VERSION)
+
+    @unittest.skipUnless(PLACED_REPORT.is_file(), "placed collector export is not in this checkout")
+    def test_full_placed_export_counts(self) -> None:
+        report = json.loads(PLACED_REPORT.read_text(encoding="utf-8"))
+        self.assertEqual([70, 234], annotated_positions(self.model(report)))
+        phrased = with_instinct_phrases(report)
+        for name, count in {
+            "any_same_owner_affect": 60, "any_row_of_ability": 24, "outcome_only": 8,
+            "lifecycle_only": 6, "phrase_without_ability": 3,
+        }.items():
+            with self.subTest(matcher=name):
+                self.assertEqual(count, len(annotated_positions(self.model(phrased, faulty_rule_set(name)))))
+
+
 if __name__ == "__main__":
     unittest.main()
