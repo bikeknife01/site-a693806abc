@@ -23,6 +23,10 @@ FIELD_CLAUSE_FIELDS = {
     "evidence.lifecycle_event_type_name": "string",
     "evidence.modifiers.statModifier_.is_additive": "boolean",
     "evidence.modifiers.statModifier_.instinct": "number",
+    "evidence.modifiers.turnPriorityModifier_.turn_priority": "number",
+    "evidence.modifiers.dmgReceivedModifier_.damage_mod": "number",
+    "evidence.modifiers.recoveryReceivedModifier_.recovery_mod": "number",
+    "recovery": "number",
 }
 FIELD_CLAUSE_OPERATORS = {"equals", "less_than", "greater_than"}
 CAUSAL_WORDS = re.compile(r"\b(causes?|triggers?|comes? from|produces?)\b", re.I)

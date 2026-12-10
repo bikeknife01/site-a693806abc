@@ -12,13 +12,15 @@
   "coverage": {
     "rounds_with_actions": [
       1,
+      2,
       3,
+      4,
       5
     ],
-    "action_count": 5,
+    "action_count": 16,
     "rejected_action_count": 0,
     "warnings": [
-      "Minimized rows from an android-mem-collector export of a build 59110 PvE fight; evidence.collector_position is each row's position in that export. Fixture order is 70, 71, 139, 234, 48."
+      "Minimized rows from android-mem-collector exports of build 59110 PvE fights. Rows 0 to 4 are from export combat-report-0629885f at positions 70, 71, 139, 234, 48 (A5 first slice). Rows 5 to 15 are the A5 second slice rows; each carries evidence.collector_export (the export key) and evidence.collector_position (the action's position in that export's actions list)."
     ]
   },
   "actions": [
@@ -237,6 +239,464 @@
         "ocr_confidence": null,
         "source": "android-mem-collector",
         "collector_position": 48
+      }
+    },
+    {
+      "round": 2,
+      "section": "ROUND 2",
+      "owner": "enemy",
+      "kind": "affect",
+      "actor": "Rhysarion",
+      "ability": "Dawnsong",
+      "target": "Vhagar",
+      "target_lane": "RightFlank",
+      "damage": null,
+      "losses": null,
+      "remaining": 3934,
+      "recovery": 133,
+      "modifiers": [],
+      "evidence": {
+        "ability_key": "ability_command_epic_dawnsong_01",
+        "action_outcome_type_name": "Recover",
+        "lifecycle_event_type_name": "Apply",
+        "phase": "action",
+        "round_index": 1,
+        "head_text": null,
+        "detail_text": null,
+        "modifiers": {},
+        "timestamp_seconds": null,
+        "frame": null,
+        "ocr_confidence": null,
+        "source": "android-mem-collector",
+        "collector_export": "combat-report-59110-0629885f",
+        "collector_position": 108
+      }
+    },
+    {
+      "round": 4,
+      "section": null,
+      "owner": "enemy",
+      "kind": "affect",
+      "actor": "Rhysarion",
+      "ability": "Ebbing Fury",
+      "target": "Vhagar",
+      "target_lane": "RightFlank",
+      "damage": null,
+      "losses": null,
+      "remaining": null,
+      "recovery": 62,
+      "modifiers": [],
+      "evidence": {
+        "ability_key": "ability_habit_epic_ebbingfury_01",
+        "action_outcome_type_name": "Recover",
+        "lifecycle_event_type_name": "Apply",
+        "phase": "round_preparation",
+        "round_index": 3,
+        "head_text": null,
+        "detail_text": null,
+        "modifiers": {},
+        "timestamp_seconds": null,
+        "frame": null,
+        "ocr_confidence": null,
+        "source": "android-mem-collector",
+        "collector_export": "combat-report-59110-0629885f",
+        "collector_position": 180
+      }
+    },
+    {
+      "round": 3,
+      "section": "ROUND 3",
+      "owner": "enemy",
+      "kind": "affect",
+      "actor": "Vhagar",
+      "ability": "Fiery Bonds",
+      "target": "Rhysarion",
+      "target_lane": "Vanguard",
+      "damage": null,
+      "losses": null,
+      "remaining": null,
+      "recovery": null,
+      "modifiers": [],
+      "evidence": {
+        "ability_key": "ability_command_legendary_fierybonds_01",
+        "action_outcome_type_name": "TargetingMod",
+        "lifecycle_event_type_name": "Apply",
+        "phase": "action",
+        "round_index": 2,
+        "head_text": null,
+        "detail_text": null,
+        "modifiers": {
+          "targetingModifier_": {
+            "affected_action_source_types": [
+              {
+                "name": "BasicAttack",
+                "value": 1
+              }
+            ],
+            "affected_action_trigger_phases": [],
+            "affected_action_trigger_types": [],
+            "affected_target_types": [],
+            "override_chance": 0.0,
+            "override_chance_raw": "00000000",
+            "priority": 0,
+            "state_change_source": null,
+            "target_pool_overrides": [
+              "-3189909331774977615"
+            ],
+            "target_range_override": {
+              "name": "Unspecified",
+              "value": 0
+            },
+            "target_type_override": {
+              "name": "Unspecified",
+              "value": 0
+            }
+          }
+        },
+        "timestamp_seconds": null,
+        "frame": null,
+        "ocr_confidence": null,
+        "source": "android-mem-collector",
+        "collector_export": "combat-report-59110-0629885f",
+        "collector_position": 132
+      }
+    },
+    {
+      "round": 5,
+      "section": "ROUND 5",
+      "owner": "enemy",
+      "kind": "affect",
+      "actor": "Vhagar",
+      "ability": "Fiery Bonds",
+      "target": "Syrax",
+      "target_lane": "LeftFlank",
+      "damage": null,
+      "losses": null,
+      "remaining": null,
+      "recovery": null,
+      "modifiers": [],
+      "evidence": {
+        "ability_key": "ability_command_legendary_fierybonds_01",
+        "action_outcome_type_name": "TargetingMod",
+        "lifecycle_event_type_name": "Expire",
+        "phase": "action",
+        "round_index": 4,
+        "head_text": null,
+        "detail_text": null,
+        "modifiers": {
+          "targetingModifier_": {
+            "affected_action_source_types": [
+              {
+                "name": "BasicAttack",
+                "value": 1
+              }
+            ],
+            "affected_action_trigger_phases": [],
+            "affected_action_trigger_types": [],
+            "affected_target_types": [],
+            "override_chance": 0.0,
+            "override_chance_raw": "00000000",
+            "priority": 0,
+            "state_change_source": null,
+            "target_pool_overrides": [
+              "-3189909331774977615"
+            ],
+            "target_range_override": {
+              "name": "Unspecified",
+              "value": 0
+            },
+            "target_type_override": {
+              "name": "Unspecified",
+              "value": 0
+            }
+          }
+        },
+        "timestamp_seconds": null,
+        "frame": null,
+        "ocr_confidence": null,
+        "source": "android-mem-collector",
+        "collector_export": "combat-report-59110-0629885f",
+        "collector_position": 218
+      }
+    },
+    {
+      "round": 4,
+      "section": "ROUND 4",
+      "owner": "enemy",
+      "kind": "affect",
+      "actor": "Velar",
+      "ability": "Gales of Power",
+      "target": "Kalspire",
+      "target_lane": "RightFlank",
+      "damage": null,
+      "losses": null,
+      "remaining": null,
+      "recovery": null,
+      "modifiers": [],
+      "evidence": {
+        "ability_key": "ability_habit_epic_galesofpower_01",
+        "action_outcome_type_name": "TurnPriority",
+        "lifecycle_event_type_name": "Apply",
+        "phase": "action",
+        "round_index": 3,
+        "head_text": null,
+        "detail_text": null,
+        "modifiers": {
+          "turnPriorityModifier_": {
+            "state_change_source": null,
+            "turn_priority": 1
+          }
+        },
+        "timestamp_seconds": null,
+        "frame": null,
+        "ocr_confidence": null,
+        "source": "android-mem-collector",
+        "collector_export": "combat-report-59110-e208200b",
+        "collector_position": 176
+      }
+    },
+    {
+      "round": 2,
+      "section": "ROUND 2",
+      "owner": "enemy",
+      "kind": "affect",
+      "actor": "Velar",
+      "ability": "Gales of Power",
+      "target": "Jagadrix",
+      "target_lane": "RightFlank",
+      "damage": null,
+      "losses": null,
+      "remaining": null,
+      "recovery": null,
+      "modifiers": [],
+      "evidence": {
+        "ability_key": "ability_habit_epic_galesofpower_01",
+        "action_outcome_type_name": "TurnPriority",
+        "lifecycle_event_type_name": "Apply",
+        "phase": "action",
+        "round_index": 1,
+        "head_text": null,
+        "detail_text": null,
+        "modifiers": {
+          "turnPriorityModifier_": {
+            "state_change_source": null,
+            "turn_priority": -1
+          }
+        },
+        "timestamp_seconds": null,
+        "frame": null,
+        "ocr_confidence": null,
+        "source": "android-mem-collector",
+        "collector_export": "combat-report-59110-c35f2b9a",
+        "collector_position": 136
+      }
+    },
+    {
+      "round": 4,
+      "section": "ROUND 4",
+      "owner": "enemy",
+      "kind": "affect",
+      "actor": "Velar",
+      "ability": "Gales of Power",
+      "target": "Jagadrix",
+      "target_lane": "RightFlank",
+      "damage": null,
+      "losses": null,
+      "remaining": null,
+      "recovery": null,
+      "modifiers": [],
+      "evidence": {
+        "ability_key": "ability_habit_epic_galesofpower_01",
+        "action_outcome_type_name": "TurnPriority",
+        "lifecycle_event_type_name": "Expire",
+        "phase": "action",
+        "round_index": 3,
+        "head_text": null,
+        "detail_text": null,
+        "modifiers": {
+          "turnPriorityModifier_": {
+            "state_change_source": null,
+            "turn_priority": -1
+          }
+        },
+        "timestamp_seconds": null,
+        "frame": null,
+        "ocr_confidence": null,
+        "source": "android-mem-collector",
+        "collector_export": "combat-report-59110-c35f2b9a",
+        "collector_position": 217
+      }
+    },
+    {
+      "round": 1,
+      "section": "ROUND 1",
+      "owner": "enemy",
+      "kind": "affect",
+      "actor": "Zivern",
+      "ability": "Silent Shade",
+      "target": "Caraxes",
+      "target_lane": "Vanguard",
+      "damage": null,
+      "losses": null,
+      "remaining": null,
+      "recovery": null,
+      "modifiers": [],
+      "evidence": {
+        "ability_key": "ability_command_epic_silentshade_01",
+        "action_outcome_type_name": "DamageReceivedMod",
+        "lifecycle_event_type_name": "Apply",
+        "phase": "action",
+        "round_index": 0,
+        "head_text": null,
+        "detail_text": null,
+        "modifiers": {
+          "dmgReceivedModifier_": {
+            "affected_action_source_types": [],
+            "affected_action_trigger_phases": [],
+            "affected_action_trigger_types": [],
+            "affected_damage_types": [
+              {
+                "name": "Tactical",
+                "value": 2
+              }
+            ],
+            "damage_mod": 0.15000000596046448,
+            "damage_mod_raw": "9a99193e",
+            "state_change_source": null
+          }
+        },
+        "timestamp_seconds": null,
+        "frame": null,
+        "ocr_confidence": null,
+        "source": "android-mem-collector",
+        "collector_export": "combat-report-59110-c48c152d",
+        "collector_position": 117
+      }
+    },
+    {
+      "round": 3,
+      "section": "ROUND 3",
+      "owner": "enemy",
+      "kind": "affect",
+      "actor": "Zivern",
+      "ability": "Silent Shade",
+      "target": "Caraxes",
+      "target_lane": "Vanguard",
+      "damage": null,
+      "losses": null,
+      "remaining": null,
+      "recovery": null,
+      "modifiers": [],
+      "evidence": {
+        "ability_key": "ability_command_epic_silentshade_01",
+        "action_outcome_type_name": "DamageReceivedMod",
+        "lifecycle_event_type_name": "Expire",
+        "phase": "action",
+        "round_index": 2,
+        "head_text": null,
+        "detail_text": null,
+        "modifiers": {
+          "dmgReceivedModifier_": {
+            "affected_action_source_types": [],
+            "affected_action_trigger_phases": [],
+            "affected_action_trigger_types": [],
+            "affected_damage_types": [
+              {
+                "name": "Tactical",
+                "value": 2
+              }
+            ],
+            "damage_mod": 0.15000000596046448,
+            "damage_mod_raw": "9a99193e",
+            "state_change_source": null
+          }
+        },
+        "timestamp_seconds": null,
+        "frame": null,
+        "ocr_confidence": null,
+        "source": "android-mem-collector",
+        "collector_export": "combat-report-59110-c48c152d",
+        "collector_position": 181
+      }
+    },
+    {
+      "round": 1,
+      "section": "ROUND 1",
+      "owner": "enemy",
+      "kind": "affect",
+      "actor": "Seasmoke",
+      "ability": "Cleansing Wrath",
+      "target": "Caraxes",
+      "target_lane": "RightFlank",
+      "damage": null,
+      "losses": null,
+      "remaining": null,
+      "recovery": null,
+      "modifiers": [],
+      "evidence": {
+        "ability_key": "ability_command_legendary_cleansingwrath_01",
+        "action_outcome_type_name": "RecoveryReceivedMod",
+        "lifecycle_event_type_name": "Apply",
+        "phase": "action",
+        "round_index": 0,
+        "head_text": null,
+        "detail_text": null,
+        "modifiers": {
+          "recoveryReceivedModifier_": {
+            "affected_action_source_types": [],
+            "affected_action_trigger_phases": [],
+            "affected_action_trigger_types": [],
+            "recovery_mod": -0.15000000596046448,
+            "recovery_mod_raw": "9a9919be",
+            "state_change_source": null
+          }
+        },
+        "timestamp_seconds": null,
+        "frame": null,
+        "ocr_confidence": null,
+        "source": "android-mem-collector",
+        "collector_export": "combat-report-59110-0ca880cb",
+        "collector_position": 69
+      }
+    },
+    {
+      "round": 4,
+      "section": "ROUND 4",
+      "owner": "enemy",
+      "kind": "affect",
+      "actor": "Seasmoke",
+      "ability": "Cleansing Wrath",
+      "target": "Caraxes",
+      "target_lane": "RightFlank",
+      "damage": null,
+      "losses": null,
+      "remaining": null,
+      "recovery": null,
+      "modifiers": [],
+      "evidence": {
+        "ability_key": "ability_command_legendary_cleansingwrath_01",
+        "action_outcome_type_name": "RecoveryReceivedMod",
+        "lifecycle_event_type_name": "Expire",
+        "phase": "action",
+        "round_index": 3,
+        "head_text": null,
+        "detail_text": null,
+        "modifiers": {
+          "recoveryReceivedModifier_": {
+            "affected_action_source_types": [],
+            "affected_action_trigger_phases": [],
+            "affected_action_trigger_types": [],
+            "recovery_mod": -0.15000000596046448,
+            "recovery_mod_raw": "9a9919be",
+            "state_change_source": null
+          }
+        },
+        "timestamp_seconds": null,
+        "frame": null,
+        "ocr_confidence": null,
+        "source": "android-mem-collector",
+        "collector_export": "combat-report-59110-0ca880cb",
+        "collector_position": 162
       }
     }
   ],

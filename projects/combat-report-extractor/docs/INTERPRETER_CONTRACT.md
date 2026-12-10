@@ -27,8 +27,10 @@ extractor data.
 A rule may carry an optional `match.fields`: a non-empty list of `{field, operator, value}`
 conditions on the event itself, all of which must hold. Fields are dotted paths from the
 action root and are limited to the vocabulary in `validate_combat_report_rules.py`
-(currently the decoded outcome type, lifecycle, and the `statModifier_` additive flag and
-instinct value of an `android-mem-collector` row); operators are `equals`, `less_than` and
+(currently the decoded outcome type, lifecycle, the `statModifier_` additive flag and
+instinct value, the `turnPriorityModifier_` turn priority, the `dmgReceivedModifier_` damage
+modifier, the `recoveryReceivedModifier_` recovery modifier, and the row's `recovery` figure
+of an `android-mem-collector` row); operators are `equals`, `less_than` and
 `greater_than`, and ordering operators need a numeric field. A clause is allowed only on
 `explicit` and `ui_alias` rules whose `source.dragon` and `source.ability` are both non-null
 (the interpreter treats a null source field as a wildcard, so without them the clause would
@@ -42,3 +44,16 @@ fields are what matched; a link matched on report text ranks exactly as before c
 1.2.0; the evidence standard for a clause is the rule's reviewed observation plus the
 collector pairing named in the rule's `limitations`. Regression: `tests/fixtures/collector_rows_v1.json`
 and `FieldClauseTests` in `tests/test_interpreter.py`.
+
+### Second slice (tool version unchanged)
+
+Five more rules carry clauses on the same mechanism: Dawnsong recovery (a Recover Apply row
+with `recovery` above zero), Fiery Bonds taunt (a TargetingMod Apply row), Gales of Power
+First-Strike (a TurnPriority Apply row with positive `turn_priority`), Silent Shade tactical
+vulnerability (a DamageReceivedMod Apply row with positive `damage_mod`) and Cleansing Wrath
+Infectious Wrath (a RecoveryReceivedMod Apply row with negative `recovery_mod`). The Apply
+condition keeps Expire rows out, the sign keeps opposite-direction rows out, and the rule's
+source dragon and ability keep other abilities' rows of the same shape out. A condition the
+operators cannot express (a list such as `affected_damage_types`, or a target pool equal to
+the caster) is named in the rule's `limitations`, not tested. Regression:
+`SecondSliceFieldClauseTests` and `PlacedExportTests` in `tests/test_interpreter.py`.

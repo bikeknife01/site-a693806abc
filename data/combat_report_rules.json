@@ -1,7 +1,7 @@
 {
   "metadata": {
     "schema_version": "1.0.0",
-    "updated": "2026-10-08",
+    "updated": "2026-12-09",
     "purpose": "Combat-report interpretation rules"
   },
   "rules": [
@@ -20,7 +20,12 @@
         "result_event_kind": "affect",
         "round_offset": {"minimum": 0, "maximum": 0},
         "report_phrases": ["First-Strikestatus applied."],
-        "report_patterns": []
+        "report_patterns": [],
+        "fields": [
+          {"field": "evidence.action_outcome_type_name", "operator": "equals", "value": "TurnPriority"},
+          {"field": "evidence.lifecycle_event_type_name", "operator": "equals", "value": "Apply"},
+          {"field": "evidence.modifiers.turnPriorityModifier_.turn_priority", "operator": "greater_than", "value": 0}
+        ]
       },
       "interpretation": {
         "effect": "First-Strike",
@@ -37,7 +42,8 @@
         "canonical_sources": ["data/dragons/velar.json -> habits[2].verbatim"]
       },
       "limitations": [
-        "This establishes the displayed First-Strike result, not a proc rate, eligible-target denominator, or evidence that an unreported trigger failed."
+        "This establishes the displayed First-Strike result, not a proc rate, eligible-target denominator, or evidence that an unreported trigger failed.",
+        "The match.fields clause reads decoded collector rows (android-mem-collector, build 59110) and rides on this rule's existing screen observations. Its collector pairing is another ability's: the screen line 'First-Strike status applied.' equals decoded turn_priority 1 on Blazing Fury in the recorded fight; Velar's own card has not been seen on screen beside a decoded value. Velar's own rows are turn_priority 1 in one fight (e208200b) and -1 in another (c35f2b9a), whose screen wording is unknown and which the sign condition excludes. The clause tests the row itself, so only Gales of Power TurnPriority Apply rows with a positive turn_priority match; Expire rows and negative rows do not."
       ],
       "review": {
         "created": "2026-10-08",
@@ -106,7 +112,11 @@
           "(Vanguard),[Apex Champion] (Left Flank). BasicAttackswill forcefullytarget[Vhagar].",
           "Flank),[Venator](RightFlank). Basic Attackswill forcefully target [DevastatingWarrior]."
         ],
-        "report_patterns": []
+        "report_patterns": [],
+        "fields": [
+          {"field": "evidence.action_outcome_type_name", "operator": "equals", "value": "TargetingMod"},
+          {"field": "evidence.lifecycle_event_type_name", "operator": "equals", "value": "Apply"}
+        ]
       },
       "interpretation": {
         "effect": "Taunt",
@@ -125,7 +135,8 @@
         "canonical_sources": ["data/dragons/vhagar.json -> command.verbatim"]
       },
       "limitations": [
-        "This identifies the report wording for Taunt; it does not establish an eligible-target denominator, activation rate, or that missing wording proves a failed trigger."
+        "This identifies the report wording for Taunt; it does not establish an eligible-target denominator, activation rate, or that missing wording proves a failed trigger.",
+        "The match.fields clause reads decoded collector rows (android-mem-collector, build 59110) and rides on this rule's existing screen observations. Its collector pairing is one fight: the screen line 'Basic Attacks will forcefully target [DevastatingWarrior]' (8 frames) against the decoded targetingModifier_ of the same fight. The clause cannot test that the target pool is the caster (the operator set has no cross-field comparison); in all 4 observed rows target_pool_overrides equals the row's own source_id and affected_action_source_types is [BasicAttack], which is named here and not tested. The clause tests the row itself, so only Fiery Bonds TargetingMod Apply rows match; Expire rows and other abilities' rows do not."
       ],
       "review": {
         "created": "2026-10-08",
@@ -238,7 +249,12 @@
         "result_event_kind": "affect",
         "round_offset": {"minimum": 0, "maximum": 0},
         "report_phrases": ["←15%Tactical damagereceived."],
-        "report_patterns": []
+        "report_patterns": [],
+        "fields": [
+          {"field": "evidence.action_outcome_type_name", "operator": "equals", "value": "DamageReceivedMod"},
+          {"field": "evidence.lifecycle_event_type_name", "operator": "equals", "value": "Apply"},
+          {"field": "evidence.modifiers.dmgReceivedModifier_.damage_mod", "operator": "greater_than", "value": 0}
+        ]
       },
       "interpretation": {
         "effect": "Tactical Damage Received increase",
@@ -252,7 +268,8 @@
         "canonical_sources": ["data/dragons/zivern.json -> command.verbatim"]
       },
       "limitations": [
-        "This establishes the displayed result for the observed activation, not the command's activation rate or evidence that unreported activations failed."
+        "This establishes the displayed result for the observed activation, not the command's activation rate or evidence that unreported activations failed.",
+        "The match.fields clause reads decoded collector rows (android-mem-collector, build 59110) and rides on this rule's existing screen observation. Its collector pairing is another ability's value form: Ancestral Shield decoded damage_mod -0.12 against the screen text '12% ... damage received' (the opposite direction); Silent Shade's own card has not been seen on screen beside a decoded value. Its own rows decode damage_mod +0.15, and affected_damage_types was [Tactical] in all 6 observed rows but is not tested (the operator set cannot test a list). The clause tests the row itself, so only Silent Shade DamageReceivedMod Apply rows with a positive damage_mod match; Expire rows do not."
       ],
       "review": {
         "created": "2026-10-08",
@@ -365,7 +382,12 @@
       "match": {
         "event_kind": "affect", "owner_scope": "same", "result_event_kind": "affect",
         "round_offset": {"minimum": 0, "maximum": 0}, "report_phrases": [],
-        "report_patterns": ["[0-9]+(?:\\.[0-9]+)?%\\s*recovery\\s*received\\.\\s*Lasts\\s*for\\s*3\\s*rounds\\."]
+        "report_patterns": ["[0-9]+(?:\\.[0-9]+)?%\\s*recovery\\s*received\\.\\s*Lasts\\s*for\\s*3\\s*rounds\\."],
+        "fields": [
+          {"field": "evidence.action_outcome_type_name", "operator": "equals", "value": "RecoveryReceivedMod"},
+          {"field": "evidence.lifecycle_event_type_name", "operator": "equals", "value": "Apply"},
+          {"field": "evidence.modifiers.recoveryReceivedModifier_.recovery_mod", "operator": "less_than", "value": 0}
+        ]
       },
       "interpretation": {
         "effect": "Infectious Wrath Recovery Received reduction",
@@ -381,7 +403,8 @@
       },
       "limitations": [
         "The displayed 15% value is progression-specific and is not a universal stack value.",
-        "Apex Champion is a PvE role label; the unique displayed Command identifies Seasmoke as the canonical source clue."
+        "Apex Champion is a PvE role label; the unique displayed Command identifies Seasmoke as the canonical source clue.",
+        "The match.fields clause reads decoded collector rows (android-mem-collector, build 59110) and rides on this rule's existing screen observations. Its collector pairing is another ability's value form: Ancestral Shield decoded recovery_mod +0.15 against the screen text '15% recovery received' (the opposite sign); Cleansing Wrath's own card has not been seen on screen beside a decoded value. Its own rows decode recovery_mod -0.15 in all 13 observed rows, a reduction as the rule's effect says. The clause tests the row itself, so only Cleansing Wrath RecoveryReceivedMod Apply rows with a negative recovery_mod match; Expire rows do not."
       ],
       "review": {"created": "2026-10-08", "last_reviewed": "2026-10-08"}
     },
@@ -439,7 +462,12 @@
       "match": {
         "event_kind": "affect", "owner_scope": "same", "result_event_kind": "affect",
         "round_offset": {"minimum": 0, "maximum": 0}, "report_phrases": [],
-        "report_patterns": ["Recovers\\s*[0-9,]+\\s*total\\s*troops\\.$"]
+        "report_patterns": ["Recovers\\s*[0-9,]+\\s*total\\s*troops\\.$"],
+        "fields": [
+          {"field": "evidence.action_outcome_type_name", "operator": "equals", "value": "Recover"},
+          {"field": "evidence.lifecycle_event_type_name", "operator": "equals", "value": "Apply"},
+          {"field": "recovery", "operator": "greater_than", "value": 0}
+        ]
       },
       "interpretation": {
         "effect": "Recovery",
@@ -456,7 +484,8 @@
       },
       "limitations": [
         "The displayed troop totals are target- and progression-specific; they are not universal recovery values.",
-        "This observed activation does not by itself distinguish whether the Recovery was unlocked by star rank or Echoing Melody."
+        "This observed activation does not by itself distinguish whether the Recovery was unlocked by star rank or Echoing Melody.",
+        "The match.fields clause reads decoded collector rows (android-mem-collector, build 59110) and rides on this rule's existing screen observations. Its collector pairing is one fight: the screen line 'Recovers 133 / 150 total troops.' equals decoded recovery[].totalRecovered_ 133 and 150 in the recorded fight (stackRecovery_ is '0' in all records and is not the figure). The clause tests the row itself, so only Dawnsong Recover Apply rows with a recovery above zero match; other abilities' Recover rows (Ebbing Fury, Blazing Fury) and Expire rows do not."
       ],
       "review": {"created": "2026-10-08", "last_reviewed": "2026-10-08"}
     }

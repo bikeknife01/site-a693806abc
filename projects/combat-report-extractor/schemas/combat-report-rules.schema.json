@@ -61,7 +61,11 @@
                         "evidence.action_outcome_type_name",
                         "evidence.lifecycle_event_type_name",
                         "evidence.modifiers.statModifier_.is_additive",
-                        "evidence.modifiers.statModifier_.instinct"
+                        "evidence.modifiers.statModifier_.instinct",
+                        "evidence.modifiers.turnPriorityModifier_.turn_priority",
+                        "evidence.modifiers.dmgReceivedModifier_.damage_mod",
+                        "evidence.modifiers.recoveryReceivedModifier_.recovery_mod",
+                        "recovery"
                       ]
                     },
                     "operator": {"type": "string", "enum": ["equals", "less_than", "greater_than"]},

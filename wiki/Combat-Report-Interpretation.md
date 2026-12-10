@@ -59,6 +59,15 @@ annotation's `match_basis` begins "structured fields" for this form and "exact r
 or "constrained report pattern" for card text, so the two kinds of evidence stay
 distinguishable.
 
+Five more rules read decoded rows this way. Dawnsong recovery and the Fiery Bonds taunt are
+paired with their own cards on screen (tier 1); Gales of Power First-Strike, Silent Shade
+tactical vulnerability and Cleansing Wrath Infectious Wrath are paired through another
+ability's identical wording or value form, because their own cards have not yet been seen on
+screen beside a decoded value (tier 2, stated in each rule's `limitations`). Over the 27
+build 59110 exports placed on December 9, 2026 they annotate 11, 4, 1, 3 and 12 events
+respectively, 31 in all (36 with the Zivern instinct rule). Each count is checked against
+the same clause with one condition removed, which gives a different, known wrong number.
+
 ## Run and review
 
 Before recording new evidence, follow the

@@ -409,14 +409,19 @@ def with_instinct_phrases(report):
 class FieldClauseTests(unittest.TestCase):
     """Rule `match.fields` on decoded collector rows (A5 first slice).
 
-    collector_rows_v1.json holds five rows of build 59110 export combat-report-0629885f in the
-    order of their export positions 70, 71, 139, 234, 48 (fixture positions 0 to 4).
+    collector_rows_v1.json starts with five rows of build 59110 export combat-report-0629885f in
+    the order of their export positions 70, 71, 139, 234, 48 (fixture positions 0 to 4); rows 5
+    to 15 belong to the second slice (SecondSliceFieldClauseTests).
     """
 
     FIXTURE_POSITION = {70: 0, 71: 1, 139: 2, 234: 3, 48: 4}
 
     def setUp(self) -> None:
+        # The first slice's counts are defined on its own five rows; later rows in the shared
+        # fixture would join "any same-owner affect" in the same rounds and change them.
         self.report = fixture("collector_rows_v1.json")
+        self.report["actions"] = self.report["actions"][:5]
+        self.report["coverage"].update(action_count=5, rounds_with_actions=[1, 3, 5])
         self.rules = production_rules()
         self.observations = production_observations()
 
@@ -438,9 +443,9 @@ class FieldClauseTests(unittest.TestCase):
         self.assertEqual(expected, annotated_positions(model))
         for position in (71, 139, 48):
             self.assertFalse(model["events"][self.FIXTURE_POSITION[position]]["annotations"], position)
-        self.assertEqual(2, len(model["links"]))
-        for link in model["links"]:
-            self.assertEqual(FEARSOME_RULE_ID, link["rule_id"])
+        fearsome_links = [link for link in model["links"] if link["rule_id"] == FEARSOME_RULE_ID]
+        self.assertEqual(2, len(fearsome_links))
+        for link in fearsome_links:
             self.assertEqual(link["source_event_id"], link["result_event_id"])
         for index in expected:
             annotation = model["events"][index]["annotations"][0]
@@ -542,7 +547,9 @@ class FieldClauseTests(unittest.TestCase):
         self.assertEqual([70, 234], annotated_positions(self.model(report)))
         phrased = with_instinct_phrases(report)
         for name, count in {
-            "any_same_owner_affect": 60, "any_row_of_ability": 24, "outcome_only": 8,
+            # 60 before the second slice; its rules now claim 4 of those rows (2 Fiery Bonds, 2 Dawnsong
+            # in this export) by higher specificity, so the faulty matcher no longer annotates them.
+            "any_same_owner_affect": 56, "any_row_of_ability": 24, "outcome_only": 8,
             "lifecycle_only": 6, "phrase_without_ability": 3,
         }.items():
             with self.subTest(matcher=name):
@@ -579,6 +586,295 @@ class FieldClauseHoldsTests(unittest.TestCase):
         self.assertTrue(self.holds(self.action(-0.165912), "less_than", 0))
         self.assertFalse(self.holds(self.action(0), "less_than", 0))
         self.assertTrue(self.holds(self.action(2), "greater_than", 1))
+
+
+# --- A5 second slice: five more rules with field clauses --------------------------------------
+
+SLICE2_RULES = {
+    "dawnsong": "rule.rhysarion.dawnsong.recovery.v1",
+    "fiery_bonds": "rule.vhagar.fiery-bonds.taunt-wording.v1",
+    "gales": "rule.velar.gales-of-power.first-strike.v1",
+    "silent_shade": "rule.zivern.silent-shade.tactical-vulnerability.v1",
+    "cleansing_wrath": "rule.seasmoke.cleansing-wrath.infectious-wrath.v1",
+}
+PLACED_SNAPSHOTS = ROOT / "Game_Details" / "Resources" / "_snapshots"
+PLACED_REPORTS = sorted(PLACED_SNAPSHOTS.glob("*/analysis/combat-report-59110-*/combat-report.json"))
+# Expected annotated events per rule over the placed build 59110 exports, by export key.
+PLACED_EXPECTED = {
+    "dawnsong": {"0629885f": 4, "579d78c4": 3, "c35f2b9a": 2, "0cb0f015": 2},
+    "fiery_bonds": {"0629885f": 2, "579d78c4": 2},
+    "gales": {"e208200b": 1},
+    "silent_shade": {"579d78c4": 2, "c48c152d": 1},
+    "cleansing_wrath": {"0ca880cb": 8, "f154da27": 4},
+}
+
+
+def annotated_by(model, rule_ids) -> list[int]:
+    ids = set(rule_ids)
+    return [
+        event["position"] for event in model["events"]
+        if any(item["rule_id"] in ids for item in event["annotations"])
+    ]
+
+
+def rule_set_with(mutate, rule_key: str):
+    """Production rules with one slice-2 rule's clause list changed by mutate(clauses) -> clauses."""
+    rules = production_rules()
+    rule = next(item for item in rules["rules"] if item["id"] == SLICE2_RULES[rule_key])
+    rule["match"]["fields"] = mutate(rule["match"]["fields"])
+    return rules
+
+
+def without(*field_suffixes: str):
+    """A mutation that drops the clauses whose field ends with one of the suffixes."""
+    return lambda clauses: [c for c in clauses if not c["field"].endswith(field_suffixes)]
+
+
+def ability_unbound_dawnsong_rules(extra_sources):
+    """Dawnsong's rule plus one clone per other (dragon, ability): the clone set is what a matcher
+    with the source ability binding dropped annotates. The validator forbids a null source on a
+    clause rule, so the binding cannot be removed in place."""
+    rules = production_rules()
+    original = next(item for item in rules["rules"] if item["id"] == SLICE2_RULES["dawnsong"])
+    ids = [original["id"]]
+    for number, (dragon, ability) in enumerate(extra_sources):
+        clone = copy.deepcopy(original)
+        clone["id"] = f"rule.test.unbound-recover.{number}.v1"
+        clone["source"].update(dragon=dragon, ability=ability)
+        rules["rules"].append(clone)
+        ids.append(clone["id"])
+    return rules, ids
+
+
+class SecondSliceFieldClauseTests(unittest.TestCase):
+    """Rules 15, 3, 1, 7 and 12 on rows 5 to 15 of collector_rows_v1.json.
+
+    Fixture rows (collector_export, collector_position): 5 Dawnsong Recover Apply (0629885f, 108)
+    and 6 Ebbing Fury Recover Apply (0629885f, 180); 7 Fiery Bonds TargetingMod Apply (0629885f,
+    132) and 8 its Expire (0629885f, 218); 9 Gales of Power TurnPriority +1 Apply (e208200b, 176),
+    10 the -1 Apply (c35f2b9a, 136) and 11 the -1 Expire (c35f2b9a, 217); 12 Silent Shade
+    DamageReceivedMod Apply (c48c152d, 117) and 13 Expire (c48c152d, 181); 14 Cleansing Wrath
+    RecoveryReceivedMod Apply (0ca880cb, 69) and 15 Expire (0ca880cb, 162)."""
+
+    TRUE_ROW = {"dawnsong": 5, "fiery_bonds": 7, "gales": 9, "silent_shade": 12, "cleansing_wrath": 14}
+    DISCRIMINATORS = (6, 8, 10, 11, 13, 15)
+
+    def setUp(self) -> None:
+        self.report = fixture("collector_rows_v1.json")
+        self.rules = production_rules()
+        self.observations = production_observations()
+
+    def model(self, report=None, rules=None):
+        return MODULE.build_analysis_model(
+            report or self.report, rules or self.rules, self.observations, ROOT,
+        )
+
+    def test_fixture_rows_are_the_named_export_rows(self) -> None:
+        expected = [
+            ("Dawnsong", "0629885f", 108), ("Ebbing Fury", "0629885f", 180),
+            ("Fiery Bonds", "0629885f", 132), ("Fiery Bonds", "0629885f", 218),
+            ("Gales of Power", "e208200b", 176), ("Gales of Power", "c35f2b9a", 136),
+            ("Gales of Power", "c35f2b9a", 217), ("Silent Shade", "c48c152d", 117),
+            ("Silent Shade", "c48c152d", 181), ("Cleansing Wrath", "0ca880cb", 69),
+            ("Cleansing Wrath", "0ca880cb", 162),
+        ]
+        rows = self.report["actions"][5:]
+        self.assertEqual(16, len(self.report["actions"]))
+        self.assertEqual(self.report["coverage"]["action_count"], len(self.report["actions"]))
+        for row, (ability, key, position) in zip(rows, expected):
+            self.assertEqual(ability, row["ability"])
+            self.assertEqual(f"combat-report-59110-{key}", row["evidence"]["collector_export"])
+            self.assertEqual(position, row["evidence"]["collector_position"])
+        pairs = {(row["evidence"]["collector_export"], row["evidence"]["collector_position"]) for row in rows}
+        self.assertEqual(len(rows), len(pairs))
+
+    def test_each_rule_annotates_exactly_its_true_row_with_a_structured_basis(self) -> None:
+        model = self.model()
+        for key, rule_id in SLICE2_RULES.items():
+            with self.subTest(rule=key):
+                self.assertEqual([self.TRUE_ROW[key]], annotated_positions(model, rule_id))
+                annotation = model["events"][self.TRUE_ROW[key]]["annotations"][0]
+                self.assertEqual(rule_id, annotation["rule_id"])
+                self.assertTrue(annotation["match_basis"].startswith("structured fields "), annotation["match_basis"])
+                self.assertIn("action_outcome_type_name", annotation["match_basis"])
+                self.assertIn("lifecycle_event_type_name", annotation["match_basis"])
+        links = [link for link in model["links"] if link["rule_id"] in SLICE2_RULES.values()]
+        self.assertEqual(5, len(links))
+        for link in links:
+            self.assertEqual(link["source_event_id"], link["result_event_id"])
+        # Each discriminator row is left with no annotation at all, by any rule.
+        for index in self.DISCRIMINATORS:
+            self.assertFalse(model["events"][index]["annotations"], index)
+        # The first slice's rule still annotates exactly its two rows.
+        self.assertEqual([0, 3], annotated_positions(model))
+
+    def test_basis_names_the_decoded_value_conditions(self) -> None:
+        model = self.model()
+        for key, name in (("dawnsong", "recovery"), ("gales", "turn_priority"),
+                          ("silent_shade", "damage_mod"), ("cleansing_wrath", "recovery_mod")):
+            self.assertIn(name, model["events"][self.TRUE_ROW[key]]["annotations"][0]["match_basis"])
+        self.assertNotIn("turn_priority", model["events"][self.TRUE_ROW["fiery_bonds"]]["annotations"][0]["match_basis"])
+
+    def test_faulty_matchers_give_the_fixture_counts_the_check_rejects(self) -> None:
+        """Counts are annotated events over the 16 fixture rows. The same weakenings give the
+        design's counts on all 27 placed files (26, 16, 2, 1, 3, 6, 13); see PlacedExportTests."""
+        true = self.TRUE_ROW
+        cases = [
+            # (rule, weakening, expected annotated rows)
+            ("fiery_bonds", without("lifecycle_event_type_name"), [7, 8]),       # + the Expire row
+            ("gales", without("turn_priority"), [9, 10]),                        # + the -1 Apply row
+            ("gales", without("lifecycle_event_type_name"), [9]),                # the only Expire is -1: still excluded by sign
+            ("gales", without("lifecycle_event_type_name", "turn_priority"), [9, 10, 11]),
+            ("silent_shade", without("lifecycle_event_type_name"), [12, 13]),
+            ("cleansing_wrath", without("lifecycle_event_type_name"), [14, 15]),
+            ("dawnsong", without("action_outcome_type_name"), [5]),              # guards future data only
+            ("dawnsong", without("recovery"), [5]),
+        ]
+        for key, mutate, expected in cases:
+            with self.subTest(rule=key, positions=expected):
+                model = self.model(rules=rule_set_with(mutate, key))
+                self.assertEqual(expected, annotated_positions(model, SLICE2_RULES[key]))
+                self.assertIn(true[key], expected)
+        # Dawnsong with the source ability binding dropped (clone per other ability) also claims Ebbing Fury.
+        rules, ids = ability_unbound_dawnsong_rules([("Rhysarion", "Ebbing Fury")])
+        self.assertEqual([5, 6], annotated_by(self.model(rules=rules), ids))
+
+    def test_missing_null_or_wrong_valued_fields_do_not_satisfy_a_clause(self) -> None:
+        def modifier_value(row, path):
+            *keys, leaf = path
+            node = row["evidence"]["modifiers"]
+            for part in keys:
+                node = node[part]
+            return node, leaf
+
+        mutations = [
+            ("dawnsong", lambda r: r.update(recovery=None)),
+            ("dawnsong", lambda r: r.pop("recovery")),
+            ("dawnsong", lambda r: r.update(recovery=0)),
+            ("dawnsong", lambda r: r["evidence"].update(lifecycle_event_type_name="Expire")),
+            ("fiery_bonds", lambda r: r["evidence"].update(action_outcome_type_name="Statmod")),
+            ("gales", lambda r: r["evidence"]["modifiers"].clear()),
+            ("gales", lambda r: modifier_value(r, ("turnPriorityModifier_", "turn_priority"))[0].update(turn_priority=0)),
+            ("gales", lambda r: modifier_value(r, ("turnPriorityModifier_", "turn_priority"))[0].update(turn_priority=None)),
+            ("silent_shade", lambda r: r["evidence"]["modifiers"].clear()),
+            ("silent_shade", lambda r: modifier_value(r, ("dmgReceivedModifier_", "damage_mod"))[0].update(damage_mod=-0.15)),
+            ("cleansing_wrath", lambda r: r["evidence"]["modifiers"].clear()),
+            ("cleansing_wrath", lambda r: modifier_value(r, ("recoveryReceivedModifier_", "recovery_mod"))[0].update(recovery_mod=0.15)),
+            ("cleansing_wrath", lambda r: modifier_value(r, ("recoveryReceivedModifier_", "recovery_mod"))[0].update(recovery_mod=0)),
+        ]
+        for key, mutate in mutations:
+            with self.subTest(rule=key):
+                report = copy.deepcopy(self.report)
+                mutate(report["actions"][self.TRUE_ROW[key]])
+                self.assertEqual([], annotated_positions(self.model(report), SLICE2_RULES[key]))
+
+    def test_rows_of_a_different_ability_with_the_same_shape_are_not_claimed(self) -> None:
+        for key, ability in (("gales", "Blazing Fury"), ("silent_shade", "Ancestral Shield"),
+                             ("cleansing_wrath", "Ancestral Shield"), ("fiery_bonds", "Basic Attack"),
+                             ("dawnsong", "Ebbing Fury")):
+            report = copy.deepcopy(self.report)
+            report["actions"][self.TRUE_ROW[key]]["ability"] = ability
+            self.assertEqual([], annotated_positions(self.model(report), SLICE2_RULES[key]), key)
+
+    def test_ocr_style_events_still_match_phrase_and_pattern_rules_as_before(self) -> None:
+        cases = [
+            ("gales", "First-Strikestatus applied.", "exact report phrase "),
+            ("silent_shade", "\u219015%Tactical damagereceived.", "exact report phrase "),
+            ("cleansing_wrath", "15% recovery received. Lasts for 3 rounds.", "constrained report pattern "),
+            ("dawnsong", "Recovers 133 total troops.", "constrained report pattern "),
+            ("fiery_bonds", "BasicAttackswill forcefully target[Vhagar].", "exact report phrase "),
+        ]
+        for key, text, basis_prefix in cases:
+            with self.subTest(rule=key):
+                report = copy.deepcopy(self.report)
+                row = report["actions"][self.TRUE_ROW[key]]
+                row["evidence"].update(head_text=text, modifiers={}, action_outcome_type_name=None,
+                                       lifecycle_event_type_name=None)
+                row["recovery"] = None
+                model = self.model(report)
+                self.assertEqual([self.TRUE_ROW[key]], annotated_positions(model, SLICE2_RULES[key]))
+                annotation = next(item for item in model["events"][self.TRUE_ROW[key]]["annotations"]
+                                  if item["rule_id"] == SLICE2_RULES[key])
+                self.assertTrue(annotation["match_basis"].startswith(basis_prefix), annotation["match_basis"])
+
+    def test_negative_velar_row_with_card_text_still_matches_on_text_only(self) -> None:
+        report = copy.deepcopy(self.report)
+        report["actions"][10]["evidence"]["head_text"] = "First-Strikestatus applied."
+        model = self.model(report)
+        self.assertEqual([9, 10], annotated_positions(model, SLICE2_RULES["gales"]))
+        self.assertTrue(model["events"][10]["annotations"][0]["match_basis"].startswith("exact report phrase "))
+        self.assertTrue(model["events"][9]["annotations"][0]["match_basis"].startswith("structured fields "))
+
+    def test_each_clause_raises_structured_specificity_by_its_clause_count(self) -> None:
+        for key, rule_id in SLICE2_RULES.items():
+            rule = next(item for item in self.rules["rules"] if item["id"] == rule_id)
+            plain = copy.deepcopy(rule)
+            del plain["match"]["fields"]
+            with self.subTest(rule=key):
+                self.assertEqual(
+                    MODULE.rule_specificity(plain)[0] + len(rule["match"]["fields"]),
+                    MODULE.rule_specificity(rule, True)[0],
+                )
+                self.assertEqual(MODULE.rule_specificity(plain), MODULE.rule_specificity(rule, False))
+
+
+@unittest.skipUnless(PLACED_REPORTS, "placed collector exports are not in this checkout")
+class PlacedExportTests(unittest.TestCase):
+    """The design's counts over every placed build 59110 export (A5 section 5.2 and 5.3).
+
+    Skipped where the Git-ignored snapshot tree is absent. The totals describe the 27 files placed
+    on December 9, 2026; later placements add exports, so the per-file table is checked for the
+    exports it names and every other export must stay at zero for these rules."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.rules = production_rules()
+        cls.observations = production_observations()
+        cls.reports = {
+            path.parent.name.rsplit("-", 1)[-1]: json.loads(path.read_text(encoding="utf-8"))
+            for path in PLACED_REPORTS
+        }
+
+    def count(self, rules, rule_ids, key):
+        model = MODULE.build_analysis_model(self.reports[key], rules, self.observations, ROOT)
+        return len(annotated_by(model, rule_ids))
+
+    def total(self, rules, rule_ids):
+        return sum(self.count(rules, rule_ids, key) for key in self.reports)
+
+    def test_clause_counts_match_the_table_per_file(self) -> None:
+        for rule_key, expected in PLACED_EXPECTED.items():
+            for key in self.reports:
+                with self.subTest(rule=rule_key, export=key):
+                    self.assertEqual(
+                        expected.get(key, 0), self.count(self.rules, [SLICE2_RULES[rule_key]], key),
+                    )
+
+    def test_faulty_matchers_reproduce_the_designs_numbers(self) -> None:
+        def total(mutate, rule_key):
+            return self.total(rule_set_with(mutate, rule_key), [SLICE2_RULES[rule_key]])
+
+        self.assertEqual(16, total(without("lifecycle_event_type_name"), "fiery_bonds"))
+        self.assertEqual(2, total(without("turn_priority"), "gales"))
+        self.assertEqual(1, total(without("lifecycle_event_type_name"), "gales"))
+        self.assertEqual(3, total(without("lifecycle_event_type_name", "turn_priority"), "gales"))
+        self.assertEqual(6, total(without("lifecycle_event_type_name"), "silent_shade"))
+        self.assertEqual(13, total(without("lifecycle_event_type_name"), "cleansing_wrath"))
+        self.assertEqual(11, total(without("action_outcome_type_name"), "dawnsong"))
+        self.assertEqual(11, total(without("recovery"), "dawnsong"))
+        others = sorted({
+            (action["actor"], action["ability"])
+            for report in self.reports.values() for action in report["actions"]
+            if action["ability"] != "Dawnsong" and action["kind"] == "affect"
+            and action["evidence"].get("action_outcome_type_name") == "Recover"
+            and action["evidence"].get("lifecycle_event_type_name") == "Apply"
+            and isinstance(action.get("recovery"), (int, float)) and action["recovery"] > 0
+        })
+        rules, ids = ability_unbound_dawnsong_rules(others)
+        self.assertEqual(26, self.total(rules, ids))
+
+    def test_total_annotated_by_the_five_rules(self) -> None:
+        self.assertEqual(31, self.total(self.rules, list(SLICE2_RULES.values())))
 
 
 if __name__ == "__main__":

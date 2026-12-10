@@ -159,6 +159,62 @@ class CombatReportRuleValidationTests(unittest.TestCase):
         self.assertEqual(set(MODULE.FIELD_CLAUSE_FIELDS), set(clause["field"]["enum"]))
         self.assertEqual(set(MODULE.FIELD_CLAUSE_OPERATORS), set(clause["operator"]["enum"]))
 
+    def test_second_slice_clause_rules_pass_validation_with_their_fields(self) -> None:
+        production = json.loads((ROOT / "data" / "combat_report_rules.json").read_text(encoding="utf-8"))
+        by_id = {rule["id"]: rule for rule in production["rules"]}
+        expected = {
+            "rule.rhysarion.dawnsong.recovery.v1": ("explicit", ["evidence.action_outcome_type_name",
+                "evidence.lifecycle_event_type_name", "recovery"]),
+            "rule.vhagar.fiery-bonds.taunt-wording.v1": ("ui_alias", ["evidence.action_outcome_type_name",
+                "evidence.lifecycle_event_type_name"]),
+            "rule.velar.gales-of-power.first-strike.v1": ("explicit", ["evidence.action_outcome_type_name",
+                "evidence.lifecycle_event_type_name", "evidence.modifiers.turnPriorityModifier_.turn_priority"]),
+            "rule.zivern.silent-shade.tactical-vulnerability.v1": ("explicit", ["evidence.action_outcome_type_name",
+                "evidence.lifecycle_event_type_name", "evidence.modifiers.dmgReceivedModifier_.damage_mod"]),
+            "rule.seasmoke.cleansing-wrath.infectious-wrath.v1": ("explicit", ["evidence.action_outcome_type_name",
+                "evidence.lifecycle_event_type_name", "evidence.modifiers.recoveryReceivedModifier_.recovery_mod"]),
+        }
+        for rule_id, (relationship, fields) in expected.items():
+            with self.subTest(rule=rule_id):
+                rule = by_id[rule_id]
+                self.assertEqual(relationship, rule["relationship"])
+                self.assertEqual(fields, [clause["field"] for clause in rule["match"]["fields"]])
+                self.assertTrue(any("match.fields clause" in text for text in rule["limitations"]))
+        self.assertEqual([], MODULE.validate_stores(
+            production, json.loads((ROOT / "data" / "combat_report_observations.json").read_text(encoding="utf-8")),
+            ROOT,
+        ))
+
+    def test_second_slice_numeric_fields_accept_ordering_operators_and_reject_text_values(self) -> None:
+        for field in ("evidence.modifiers.turnPriorityModifier_.turn_priority",
+                      "evidence.modifiers.dmgReceivedModifier_.damage_mod",
+                      "evidence.modifiers.recoveryReceivedModifier_.recovery_mod", "recovery"):
+            for operator in ("greater_than", "less_than", "equals"):
+                with self.subTest(field=field, operator=operator):
+                    self.rules = fixture("rules_valid.json")
+                    self.fields_rule(field=field, operator=operator, value=0)
+                    self.assertEqual([], self.validate())
+            with self.subTest(field=field, value="text"):
+                self.rules = fixture("rules_valid.json")
+                self.fields_rule(field=field, operator="greater_than", value="positive")
+                self.assertIn(f"value for '{field}' must be number", "\n".join(self.validate()))
+
+    def test_unknown_field_paths_near_the_new_ones_are_rejected(self) -> None:
+        for field in ("evidence.modifiers.turnPriorityModifier_.priority", "evidence.modifiers.dmgReceivedModifier_",
+                      "evidence.recovery", "recoveryReceivedModifier_.recovery_mod", "damage"):
+            with self.subTest(field=field):
+                self.rules = fixture("rules_valid.json")
+                self.fields_rule(field=field)
+                self.assertIn("invalid enum value", "\n".join(self.validate()))
+
+    def test_new_field_clause_still_requires_explicit_or_ui_alias(self) -> None:
+        for relationship in ("emitted_effect", "inferred_exclusive_mapping", "timing_correlation"):
+            with self.subTest(relationship=relationship):
+                self.rules = fixture("rules_valid.json")
+                self.fields_rule(relationship, field="recovery", operator="greater_than", value=0)
+                self.assertIn("match.fields requires an explicit or ui_alias relationship",
+                              "\n".join(self.validate()))
+
     def test_field_clause_requires_explicit_or_ui_alias_relationship(self) -> None:
         for relationship in ("emitted_effect", "unnamed_result", "inferred_exclusive_mapping",
                              "timing_correlation", "unresolved"):
