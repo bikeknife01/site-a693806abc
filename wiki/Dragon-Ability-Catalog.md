@@ -2,8 +2,8 @@
 
 [`data/dragon_ability_catalog.json`](../data/dragon_ability_catalog.json) is the
 authoritative reference for installed dragon ability configuration and localization.
-It uses client `26.11.58533`, package version code `347`, and the downloaded
-resources from the November 17, 2026 snapshot.
+It uses client `26.12.59367`, package version code `353`, and the downloaded
+resources from the December 10, 2026 snapshot. See the [build review](client-updates/2026-12-10.md) for the November 17 comparison and other client findings.
 
 ## Lookup
 
@@ -29,15 +29,17 @@ Include the preceding-check setting when interpreting that value.
 | Missing or unresolved fields | An omitted field has no catalog value. An explicit empty reference is `null`. An unresolved reference retains its key and signed ID. |
 
 The graph covers 38 dragons, 38 Command slots and 228 Vanguard/Habit slots. Direct
-variants and transitive references reach 218 ability definitions, 545 effect groups,
-and 809 effects. The field map distinguishes native-reader verified fields from names
-read from retained generated declarations. Eight progression rows have unsupported
-subtypes. Calculation and Item table references remain unresolved.
+variants and transitive references reach 218 ability definitions, 546 effect groups,
+and 810 effects. Eight progression rows have unsupported subtypes. Calculation and
+Item table references remain unresolved.
 
 ## Evidence and scoring
 
-Use catalog facts to describe the captured build. Use current roster observations for
-player level, Stars, Habit investment, Power, and availability. Use accepted
+Use catalog facts to describe the captured build. The December changes are verified
+in the client files. In-game verification for those changes is pending. The site
+labels the prior screenshot transcriptions as previously verified in-game wording.
+Use current roster observations for player level, Stars, Habit investment, Power,
+and availability. Use accepted
 [empirical findings](../data/combat_empirical_findings.json) within their scope for
 runtime claims. A configured target filter, chance, or duration alone does not
 establish live execution, server selection, proc frequency, stacking, or damage.
@@ -57,14 +59,20 @@ and scoring evidence as historical.
 ## Offline rebuild
 
 ```powershell
-python Game_Details/Resources/_build_dragon_ability_catalog.py build --snapshot Game_Details/Resources/_snapshots/2026-11-17
-python Game_Details/Resources/_build_dragon_ability_catalog.py build --snapshot Game_Details/Resources/_snapshots/2026-11-17 --check
+python Game_Details/Resources/_build_dragon_ability_catalog.py build --snapshot Game_Details/Resources/_snapshots/2026-12-10
+python Game_Details/Resources/_build_dragon_ability_catalog.py build --snapshot Game_Details/Resources/_snapshots/2026-12-10 --check
 ```
 
 The builder checks the snapshot manifest, resource marker, exact ELF and metadata
 hashes, source file hashes, signed IDs, and slot keys. The roster and field-map
 JSON hashes use LF line endings for reproducibility across operating systems.
-A later client build needs a reviewed field map passed via `--field-map`. The current map points to the saved
-November 22 collector review at revision `3dc93418e6a199227680ab3138db9861c52a503c`
-and its native-reader proof. The packaged web tools and lookup command consume the
-generated JSON. Raw client artifacts and reports stay in their ignored local stores.
+The 59367 [field map](../Game_Details/Resources/dragon_ability_catalog_schema_59367.json)
+pins the December binaries and reviewed resource set. Across all 14 catalog tables,
+the observed protobuf tag and wire-type sets match the November capture. Stable
+outer IDs and reference keys resolve through the same graph. Existing rows changed
+in four source tables covering Commands, ability definitions, effect groups, and
+effects. The December map reuses the November field and enum names. Exact-build
+native-reader evidence remains scoped to 58533, which can still be rebuilt with
+`--field-map Game_Details/Resources/dragon_ability_catalog_schema_58533.json`.
+A later build needs a reviewed field map. Raw client artifacts and reports stay in
+their ignored local stores.

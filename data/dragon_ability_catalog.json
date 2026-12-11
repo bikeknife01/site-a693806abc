@@ -1,60 +1,43 @@
 {
   "metadata": {
     "schema_version": "1.0.0",
-    "client_version": "26.11.58533",
-    "version_code": 347,
-    "snapshot_date": "2026-11-17",
+    "client_version": "26.12.59367",
+    "version_code": 353,
+    "snapshot_date": "2026-12-10",
     "resource_origin": "downloaded_client_snapshot",
     "authority": "installed_client_configuration",
     "runtime_validation": "unvalidated",
     "planner_scoring_eligible": false,
     "source_files_sha256": {
-      "dragonAbilitiesTable_merged.1793649171.pb": "7d4e001d5f0a8743655fecd9d02e2eb694ae0b2343e89adb6cc8601d76232357",
-      "dragonEffectGroupsTable_merged.1794847013.pb": "8fe798e0b6769469c1e2d255ba123864f0f945ace046781f46e3e05453fbdf6f",
-      "dragonEffectsTable_merged.1794847015.pb": "1cd4d34302361eb46c42feaf9c0b27053d93d56a717d5d9c8abcff464f76ccdc",
-      "dragonTargeterTable_merged.1793302300.pb": "3d0044e3cb3cecb0897f9f46bc436e437414138e683386721e80d4c680822a0d",
-      "dragonAbilityConditionsTable_merged.1793734304.pb": "bb4ceff7a769586ed9a06d9717dd30052734006624c238dd911c9f4b25397f5e",
-      "dragonAbilityLabelTable_merged.1792783625.pb": "93ba4f923cd3d65e09b368142238daa5cc700cd54209f45fc2090aa81c740bc8",
-      "dragonProgressionWithSourceTable_merged.1793302299.pb": "6fe99e7dd0936e9ba6df8bb079485cf22b6dbcf40dd0281878795a670c02b0e7",
+      "dragonAbilitiesTable_merged.1796070126.pb": "ccb71f9f61f1c1c92e9bcab6f2c6b9ebfa5861af46589ab8d4370a035fcd7ca8",
+      "dragonEffectGroupsTable_merged.1796070126.pb": "43ba101d77ccb7e53f252e518af6e367f2e1188ee3fe28b025bf2c9b8c42bb60",
+      "dragonEffectsTable_merged.1796070128.pb": "c1c4374605eff7710b4f73ee40f574f706e139ed18bd281c1aef074bc0bf20df",
+      "dragonTargeterTable_merged.1796070126.pb": "b8c5de13da9366eac96b2580ab27bdf30eb173eaf49ed5e6c6a73e950e67b1bd",
+      "dragonAbilityConditionsTable_merged.1796070126.pb": "91bc1853b2bd6a85fab6b560c6f269c65b97414e04bbd98784f2ad66229d2ee6",
+      "dragonAbilityLabelTable_merged.1796070126.pb": "0f13b89abf8c37b8bb150d46ee91e5ae76d443a826113f811cfb30d076ec4148",
+      "dragonProgressionWithSourceTable_merged.1796070126.pb": "f3b6f2f9098e3d72a9412aca269feaefdf8d547be69067fc17250fd3cd23f488",
       "DragonTargetPrioritizersTable.1792437876.pb": "023c42a232016f01e6c27522767c6a9e4c6b4396e7fcf10ac8dd1b30cacdffe0",
       "DragonStatTable.1792437879.pb": "62a6ac0fc7ebc595db274626ebaad33db6cc6ffeca3503bf4fea6c9d5aee5bab",
       "DragonBreedTable.1792437877.pb": "ad610ff2fac584db61df615b1b16416e290a2d3d2966dcb408514a963a5d5aa2",
-      "progressionTable_merged.1793910408.pb": "755d8db2b12051bf296be124d3b9cd5cf1b370d5daccfa130c5b83efeb0fed13",
+      "progressionTable_merged.1796070128.pb": "e7fde866c87549640b64b442a5ce73900f9fac1089cfe08afaa7b46c96193dc4",
       "dragonTable_merged.1792437879.pb": "5c07849bf123f76799b9ca23b8fafc6245e402c83da70c15faa19c1001b71f9f",
-      "dragonCommandsTable_merged.1793649172.pb": "af26a020332d5e0296024fceef4bbec934248c0adc03805cbeaa9387494bf443",
+      "dragonCommandsTable_merged.1796329308.pb": "772328f0fb8bbd134fe08a199325edf613b4f2ef495dbf5453fae33056bcd578",
       "dragonHabitsTable_merged.1793302299.pb": "6bbac6594606c0bc0a8a2d3f8129dbc3a21f9625e51b94ccb4ca5606ed9a8c7b",
-      "enUS.1793734250.txt": "446f497e63b5c52f37f00577672a7561492da8be5ea1e29d636b5dda089b7dab",
-      "Deltas_enUS.1794846961.txt": "37e6d4c2c2546833e7b97b6a4be5f8a03958691e83a79719a3158113ebefe31d"
+      "enUS.1796329254.txt": "1281f6bcf590c7081b9324b2c6d2334c7239ff4850aa285aba3b8fb380dedb99",
+      "Deltas_enUS.1796761148.txt": "2908b7b85da1a5615098b517352930e1d35026399712cfafdd55f9c96780dae8"
     },
     "roster_index_sha256": "d1697337b52c990e5725be9039b97edee938e1d1f568671e546492bceb25384c",
-    "field_map": "dragon_ability_catalog_schema_58533.json",
-    "field_map_sha256": "eec51f3e14aaf8f536437b059f3e009a73776721314014af423acc6231caafd7",
-    "native_reader_verified_fields": {
-      "DragonAbilitiesTable": [
-        4
-      ],
-      "DragonEffectGroupsTable": [
-        7,
-        8,
-        14,
-        17
-      ],
-      "DragonEffectsTable": [
-        2
-      ],
-      "DragonTargeterTable": [
-        4
-      ],
-      "DragonAbilityConditionsTable": [
-        2,
-        3,
-        5,
-        6
-      ]
+    "field_map": "dragon_ability_catalog_schema_59367.json",
+    "field_map_sha256": "812f476d336b7ed443e61bab7823a5b30ffb088b3cda4c773c79ff1f16742ddc",
+    "field_map_compatibility": {
+      "client_version": "26.11.58533",
+      "name": "dragon_ability_catalog_schema_58533.json",
+      "sha256": "eec51f3e14aaf8f536437b059f3e009a73776721314014af423acc6231caafd7",
+      "review": "wiki/Dragon-Ability-Catalog.md"
     },
-    "native_reader_proof_sha256": "b9d121cf2a5a8328e94c7333cd96320f874886782feb8093794579fd34e0fcef",
-    "collector_revision": "3dc93418e6a199227680ab3138db9861c52a503c",
-    "field_evidence": "Selected tags verified in exact-build native readers. Other named tags use retained generated declarations. Enum names use the pinned build metadata.",
+    "reviewed_resource_set_sha256": "6c62a4571c7406631dd39a64b8a3cda297fccb165c3c345a6daec78134cf05bb",
+    "native_reader_verified_fields": {},
+    "field_evidence": "Matched protobuf tags and wire types against 58533. Named fields and enum labels reuse the 58533 map. December native readers have not been independently verified.",
     "progression_evidence": "Ordered configured entries. Skill-level indexing and runtime application require separate validation.",
     "unresolved_reference_occurrences": {
       "CalculationTable": 24,
@@ -1059,8 +1042,8 @@
           },
           "description": {
             "token": "HABIT_BLOODSCALEFURY_05_DYNAMIC_DESCRIPTION2",
-            "text": "<style=\"Inline_Underline\">Each Round</style>: {effect_group=2:trigger_chance} chance to afflict {effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range} (prioritizing targets NOT afflicted with <style=\"Inline_Control\">Stun</style>) with 4 stacks of <style=\"Inline_Debuff\">Weakened</style>  for {effect_group=2:duration_rounds} round(s). This chance is doubled ({effect_group=3:trigger_chance} ) against targets afflicted with <style=\"Inline_Debuff\">Taunt</style>.\n\nEach stack of <style=\"Inline_Debuff\">Weakened</style> reduces the target's Damage Dealt by <style=\"Inline_Negative\">-5%</style>.",
-            "display_text": "Each Round: {effect_group=2:trigger_chance} chance to afflict {effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range} (prioritizing targets NOT afflicted with Stun) with 4 stacks of Weakened  for {effect_group=2:duration_rounds} round(s). This chance is doubled ({effect_group=3:trigger_chance} ) against targets afflicted with Taunt.\n\nEach stack of Weakened reduces the target's Damage Dealt by -5%."
+            "text": "<style=\"Inline_Underline\">Each Round</style>: {effect_group=2:trigger_chance} chance to afflict {effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range} (prioritizing targets NOT afflicted with <style=\"Inline_Control\">Stun</style>) with 4 stacks of <style=\"Inline_Debuff\">Weakened</style> for {effect_group=2:duration_rounds} round(s). This chance is doubled ({effect_group=3:trigger_chance}) against targets afflicted with <style=\"Inline_Debuff\">Taunt</style>.\n\nEach stack of <style=\"Inline_Debuff\">Weakened</style> reduces the target's Damage Dealt by <style=\"Inline_Negative\">-5%</style>.",
+            "display_text": "Each Round: {effect_group=2:trigger_chance} chance to afflict {effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range} (prioritizing targets NOT afflicted with Stun) with 4 stacks of Weakened for {effect_group=2:duration_rounds} round(s). This chance is doubled ({effect_group=3:trigger_chance}) against targets afflicted with Taunt.\n\nEach stack of Weakened reduces the target's Damage Dealt by -5%."
           },
           "detailed_description": null,
           "ability_ranks": [
@@ -1411,8 +1394,8 @@
           },
           "description": {
             "token": "HABIT_SUNBREAK_03_DYNAMIC_DESCRIPTION",
-            "text": "<style=\"Inline_Command\">Radiant Wings</style> gains:\n<style=\"Inline_Underline\">Rounds 1, 2</style>: Increase the <style=\"Inline_Damage_Tactical\">Tactical</style> Damage Rate to {ability=ability_command_rare_radiantwings_01: effect_group=6:effect=1:base_mod}, and increase the <style=\"Inline_Recovery\">Recovery</style> Rate to {ability=ability_command_rare_radiantwings_01: effect_group=7:effect=1:base_mod}.",
-            "display_text": "Radiant Wings gains:\nRounds 1, 2: Increase the Tactical Damage Rate to {ability=ability_command_rare_radiantwings_01: effect_group=6:effect=1:base_mod}, and increase the Recovery Rate to {ability=ability_command_rare_radiantwings_01: effect_group=7:effect=1:base_mod}."
+            "text": "<style=\"Inline_Command\">Radiant Wings</style> gains:\n<style=\"Inline_Underline\">Rounds 1, 2</style>: Increase the <style=\"Inline_Damage_Tactical\">Tactical</style> Damage Rate to {ability=ability_command_rare_radiantwings_01:effect_group=6:effect=1:base_mod}, and increase the <style=\"Inline_Recovery\">Recovery</style> Rate to {ability=ability_command_rare_radiantwings_01:effect_group=7:effect=1:base_mod}.",
+            "display_text": "Radiant Wings gains:\nRounds 1, 2: Increase the Tactical Damage Rate to {ability=ability_command_rare_radiantwings_01:effect_group=6:effect=1:base_mod}, and increase the Recovery Rate to {ability=ability_command_rare_radiantwings_01:effect_group=7:effect=1:base_mod}."
           },
           "detailed_description": null,
           "ability_ranks": [
@@ -2337,8 +2320,8 @@
           },
           "description": {
             "token": "HABIT_THEREDQUEEN_05_DYNAMIC_DESCRIPTION",
-            "text": "<style=\"Inline_Underline\">Round 3, 6, 9:</style> Deal <style=\"Inline_Damage_Physical\">Physical</style> Damage (Damage Rate: {effect_group=3:effect=1:base_mod}) to {effect_group=3:number_of_targets} {effect_group=3:target_type} {effect_group=3:target_range}. Additionally, there is a {effect_group=1:trigger_chance} to apply 1 stack of <style=\"Inline_Debuff\">Laceration</style> to them. Apply an additional stack of <style=\"Inline_Debuff\">Laceration</style> to targets afflicted with <style=\"Inline_Damage_Physical\">Bleed</style>.",
-            "display_text": "Round 3, 6, 9: Deal Physical Damage (Damage Rate: {effect_group=3:effect=1:base_mod}) to {effect_group=3:number_of_targets} {effect_group=3:target_type} {effect_group=3:target_range}. Additionally, there is a {effect_group=1:trigger_chance} to apply 1 stack of Laceration to them. Apply an additional stack of Laceration to targets afflicted with Bleed."
+            "text": "<style=\"Inline_Underline\">Rounds 3, 6, 9:</style> Deal <style=\"Inline_Damage_Physical\">Physical</style> Damage (Damage Rate: {effect_group=3:effect=1:base_mod}) to {effect_group=3:number_of_targets} {effect_group=3:target_type} {effect_group=3:target_range}. Additionally, there is a {effect_group=1:trigger_chance} chance to apply 1 stack of <style=\"Inline_Debuff\">Laceration</style> to them. Apply an additional stack of <style=\"Inline_Debuff\">Laceration</style> to targets afflicted with <style=\"Inline_Damage_Physical\">Bleed</style>.",
+            "display_text": "Rounds 3, 6, 9: Deal Physical Damage (Damage Rate: {effect_group=3:effect=1:base_mod}) to {effect_group=3:number_of_targets} {effect_group=3:target_type} {effect_group=3:target_range}. Additionally, there is a {effect_group=1:trigger_chance} chance to apply 1 stack of Laceration to them. Apply an additional stack of Laceration to targets afflicted with Bleed."
           },
           "detailed_description": null,
           "ability_ranks": [
@@ -2370,8 +2353,8 @@
           },
           "detailed_description": {
             "token": "COMMAND_CRESCENTBLADE_DETAILED_DESCRIPTION",
-            "text": "<style=\"Inline_Underline\">Round 1</style>: Grant <style=\"Inline_Buff\">Crescent Blade</style> to {effect_group=2:number_of_targets} {effect_group=2:target_type} <style=\"Inline_Breed_Sentinel\">Sentinel</style> {effect_group=2:target_range} until the end of combat. \n\nWhen this target deals <style=\"Inline_Damage_Tactical\">Tactical</style> Damage, or applies <style=\"Inline_Recovery\">Recovery</style>, {ability=ability_command_legendary_crescentblade_wrxn_01:effect_group=1:trigger_chance} chance to grant Moondancer 1 stack of <style=\"Inline_Buff\">Rising Tide</style> (Max 8 stacks). This effect cannot trigger more than once per round. Each stack of <style=\"Inline_Buff\">Rising Tide</style> reduces Moondancer's Damage Received by {ability=ability_command_legendary_crescentblade_wrxn_01:effect_group=1:effect=1:base_mod}.\n\n<style=\"Inline_Underline\">Even-numbered Rounds</style>: Deal <style=\"Inline_Damage_Physical\">Physical</style> Damage to {ability=ability_command_legendary_crescentblade_01:effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range} (Damage Rate: {:effect_group=1:effect=1:base_mod}).\n\n<style=\"Inline_Bold\">At 6+ Stars:</style>\nIncrease the <style=\"Inline_Damage_Physical\">Physical</style> Damage dealt to {effect_group=3:effect=1:base_mod}. Additionally, double this damage dealt ({effect_group=4:effect=1:base_mod}) when you have <style=\"Inline_Bold\">4+ stacks of <style=\"Inline_Buff\">Rising Tide</style></style>.",
-            "display_text": "Round 1: Grant Crescent Blade to {effect_group=2:number_of_targets} {effect_group=2:target_type} Sentinel {effect_group=2:target_range} until the end of combat. \n\nWhen this target deals Tactical Damage, or applies Recovery, {ability=ability_command_legendary_crescentblade_wrxn_01:effect_group=1:trigger_chance} chance to grant Moondancer 1 stack of Rising Tide (Max 8 stacks). This effect cannot trigger more than once per round. Each stack of Rising Tide reduces Moondancer's Damage Received by {ability=ability_command_legendary_crescentblade_wrxn_01:effect_group=1:effect=1:base_mod}.\n\nEven-numbered Rounds: Deal Physical Damage to {ability=ability_command_legendary_crescentblade_01:effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range} (Damage Rate: {:effect_group=1:effect=1:base_mod}).\n\nAt 6+ Stars:\nIncrease the Physical Damage dealt to {effect_group=3:effect=1:base_mod}. Additionally, double this damage dealt ({effect_group=4:effect=1:base_mod}) when you have 4+ stacks of Rising Tide."
+            "text": "<style=\"Inline_Underline\">Round 1</style>: Grant <style=\"Inline_Buff\">Crescent Blade</style> to {effect_group=2:number_of_targets} {effect_group=2:target_type} <style=\"Inline_Breed_Sentinel\">Sentinel</style> {effect_group=2:target_range} until the end of combat. \n\nWhen this target deals <style=\"Inline_Damage_Tactical\">Tactical</style> Damage, or applies <style=\"Inline_Recovery\">Recovery</style>, {ability=ability_command_legendary_crescentblade_wrxn_01:effect_group=1:trigger_chance} chance to grant Moondancer 1 stack of <style=\"Inline_Buff\">Rising Tide</style> (Max 8 stacks). This effect cannot trigger more than once per round. Each stack of <style=\"Inline_Buff\">Rising Tide</style> reduces Moondancer's Damage Received by {ability=ability_command_legendary_crescentblade_wrxn_01:effect_group=1:effect=1:base_mod}.\n\n<style=\"Inline_Underline\">Even-numbered Rounds</style>: Deal <style=\"Inline_Damage_Physical\">Physical</style> Damage to {ability=ability_command_legendary_crescentblade_01:effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range} (Damage Rate: {effect_group=1:effect=1:base_mod}).\n\n<style=\"Inline_Bold\">At 6+ Stars:</style>\nIncrease the <style=\"Inline_Damage_Physical\">Physical</style> Damage dealt to {effect_group=3:effect=1:base_mod}. Additionally, double this damage dealt ({effect_group=4:effect=1:base_mod}) when you have <style=\"Inline_Bold\">4+ stacks of <style=\"Inline_Buff\">Rising Tide</style></style>.",
+            "display_text": "Round 1: Grant Crescent Blade to {effect_group=2:number_of_targets} {effect_group=2:target_type} Sentinel {effect_group=2:target_range} until the end of combat. \n\nWhen this target deals Tactical Damage, or applies Recovery, {ability=ability_command_legendary_crescentblade_wrxn_01:effect_group=1:trigger_chance} chance to grant Moondancer 1 stack of Rising Tide (Max 8 stacks). This effect cannot trigger more than once per round. Each stack of Rising Tide reduces Moondancer's Damage Received by {ability=ability_command_legendary_crescentblade_wrxn_01:effect_group=1:effect=1:base_mod}.\n\nEven-numbered Rounds: Deal Physical Damage to {ability=ability_command_legendary_crescentblade_01:effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range} (Damage Rate: {effect_group=1:effect=1:base_mod}).\n\nAt 6+ Stars:\nIncrease the Physical Damage dealt to {effect_group=3:effect=1:base_mod}. Additionally, double this damage dealt ({effect_group=4:effect=1:base_mod}) when you have 4+ stacks of Rising Tide."
           },
           "ability_levels": [
             {
@@ -2893,8 +2876,8 @@
           },
           "description": {
             "token": "COMMAND_CLEANSINGWRATH_DESCRIPTION2",
-            "text": "<style=\"Inline_Underline\">Each Round</style>: Chance to <style=\"Inline_Debuff\">Cleanse</style> up to 3 <style=\"Inline_Buff\">Positive</style> effects from enemies. Each instance is checked separately and selects {effect_group=3:number_of_targets} {effect_group=3:target_type} {effect_group=3:target_range}.\n\n<style=\"Inline_Underline\">Rounds 3, 6, 9</style>: Deal {effect_group=1:effect=1:damage_type} Damage to {effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range}.",
-            "display_text": "Each Round: Chance to Cleanse up to 3 Positive effects from enemies. Each instance is checked separately and selects {effect_group=3:number_of_targets} {effect_group=3:target_type} {effect_group=3:target_range}.\n\nRounds 3, 6, 9: Deal {effect_group=1:effect=1:damage_type} Damage to {effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range}."
+            "text": "<style=\"Inline_Underline\">Each Round</style>: Chance to <style=\"Inline_Debuff\">Cleanse</style> up to 3 <style=\"Inline_Buff\">Positive</style> effects from enemies. Each instance is checked separately and selects {effect_group=2:number_of_targets} {effect_group=2:target_type} {effect_group=2:target_range}.\n\n<style=\"Inline_Underline\">Rounds 3, 6, 9</style>: Deal {effect_group=1:effect=1:damage_type} Damage to {effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range}.",
+            "display_text": "Each Round: Chance to Cleanse up to 3 Positive effects from enemies. Each instance is checked separately and selects {effect_group=2:number_of_targets} {effect_group=2:target_type} {effect_group=2:target_range}.\n\nRounds 3, 6, 9: Deal {effect_group=1:effect=1:damage_type} Damage to {effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range}."
           },
           "detailed_description": {
             "token": "COMMAND_CLEANSINGWRATH_DETAILED_DESCRIPTION2",
@@ -3018,8 +3001,8 @@
           },
           "description": {
             "token": "HABIT_CUNNINGFEROCITY_05_DYNAMIC_DESCRIPTION2",
-            "text": "<style=\"Inline_Underline\">Start of Combat</style>: Increase the <style=\"Inline_Dragon_Intelligence\">Intelligence</style> by {effect_group=1:effect=1:base_mod} (enhanced by <style=\"Inline_Dragon_Instinct\">Instinct</style>) and the <style=\"Inline_Damage_Fire\">Fire</style> Damage Dealt by {effect_group=1:effect=2:base_mod} of {effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range} until the end of combat.",
-            "display_text": "Start of Combat: Increase the Intelligence by {effect_group=1:effect=1:base_mod} (enhanced by Instinct) and the Fire Damage Dealt by {effect_group=1:effect=2:base_mod} of {effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range} until the end of combat."
+            "text": "<style=\"Inline_Underline\">Start of Combat</style>: Increase the <style=\"Inline_Dragon_Intelligence\">Intelligence</style> by {effect_group=1:effect=1:base_mod} (enhanced by <style=\"Inline_Dragon_Speed\">Initiative</style>) and the <style=\"Inline_Damage_Fire\">Fire</style> Damage Dealt by {effect_group=1:effect=2:base_mod} of {effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range} until the end of combat.",
+            "display_text": "Start of Combat: Increase the Intelligence by {effect_group=1:effect=1:base_mod} (enhanced by Initiative) and the Fire Damage Dealt by {effect_group=1:effect=2:base_mod} of {effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range} until the end of combat."
           },
           "detailed_description": null,
           "ability_ranks": [
@@ -3041,8 +3024,8 @@
           },
           "description": {
             "token": "HABIT_LOYALBOND_05_DYNAMIC_DESCRIPTION2",
-            "text": "<style=\"Inline_Underline\">Each Round</style>: {effect_group=1:trigger_chance} chance to grant {effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range} <style=\"Inline_Bold\"> that are above 50% troop capacity</style> 4 stacks of <style=\"Inline_Buff\">Advantage</style> for {effect_group=1:duration_rounds} round(s).\n\nEach stack of <style=\"Inline_Buff\">Advantage</style> increases the target's Damage Dealt by <style=\"Inline_Positive\">+5%</style>.\n\n<style=\"Inline_Underline\">Each Round</style>: {effect_group=2:trigger_chance} chance to grant {effect_group=2:number_of_targets} {effect_group=2:target_type} {effect_group=2:target_range} that are <style=\"Inline_Bold\">below 50% troop capacity</style> 4 stacks of <style=\"Inline_Buff\">Resistance</style> for {effect_group=2:duration_rounds} round(s).\n\nEach stack of <style=\"Inline_Buff\">Resistance</style> reduces the target's Damage Received by <style=\"Inline_Positive\">-5%</style>.",
-            "display_text": "Each Round: {effect_group=1:trigger_chance} chance to grant {effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range}  that are above 50% troop capacity 4 stacks of Advantage for {effect_group=1:duration_rounds} round(s).\n\nEach stack of Advantage increases the target's Damage Dealt by +5%.\n\nEach Round: {effect_group=2:trigger_chance} chance to grant {effect_group=2:number_of_targets} {effect_group=2:target_type} {effect_group=2:target_range} that are below 50% troop capacity 4 stacks of Resistance for {effect_group=2:duration_rounds} round(s).\n\nEach stack of Resistance reduces the target's Damage Received by -5%."
+            "text": "<style=\"Inline_Underline\">Each Round</style>: {effect_group=1:trigger_chance} chance to grant {effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range} that are <style=\"Inline_Bold\">above 50% troop capacity</style> 4 stacks of <style=\"Inline_Buff\">Advantage</style> for {effect_group=1:duration_rounds} round(s).\n\nEach stack of <style=\"Inline_Buff\">Advantage</style> increases the target's Damage Dealt by <style=\"Inline_Positive\">+5%</style>.\n\n<style=\"Inline_Underline\">Each Round</style>: {effect_group=2:trigger_chance} chance to grant {effect_group=2:number_of_targets} {effect_group=2:target_type} {effect_group=2:target_range} that are <style=\"Inline_Bold\">below 50% troop capacity</style> 4 stacks of <style=\"Inline_Buff\">Resistance</style> for {effect_group=2:duration_rounds} round(s).\n\nEach stack of <style=\"Inline_Buff\">Resistance</style> reduces the target's Damage Received by <style=\"Inline_Positive\">-5%</style>.",
+            "display_text": "Each Round: {effect_group=1:trigger_chance} chance to grant {effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range} that are above 50% troop capacity 4 stacks of Advantage for {effect_group=1:duration_rounds} round(s).\n\nEach stack of Advantage increases the target's Damage Dealt by +5%.\n\nEach Round: {effect_group=2:trigger_chance} chance to grant {effect_group=2:number_of_targets} {effect_group=2:target_type} {effect_group=2:target_range} that are below 50% troop capacity 4 stacks of Resistance for {effect_group=2:duration_rounds} round(s).\n\nEach stack of Resistance reduces the target's Damage Received by -5%."
           },
           "detailed_description": null,
           "ability_ranks": [
@@ -3773,13 +3756,13 @@
           },
           "description": {
             "token": "COMMAND_VEILFLAME_DESCRIPTION",
-            "text": "<style=\"Inline_Underline\">Rounds 2, 5, 8:</style> Deal <style=\"Inline_Damage_Fire\">Fire</style> Damage to {effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range}.  Additionally, grant yourself <style=\"Inline_Buff\">Evade</style>. If Veilflame dealt <style=\"Inline_Damage_Fire\">Fire</style> Damage to an enemy <style=\"Inline_Breed_Champion\">Champion</style>, double your chances to<style=\"Inline_Buff\">Evade</style>.\n\n<style=\"Inline_Buff\">Evade</style> causes each instance of damage against the target to have a chance to be ignored.",
-            "display_text": "Rounds 2, 5, 8: Deal Fire Damage to {effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range}.  Additionally, grant yourself Evade. If Veilflame dealt Fire Damage to an enemy Champion, double your chances toEvade.\n\nEvade causes each instance of damage against the target to have a chance to be ignored."
+            "text": "<style=\"Inline_Underline\">Rounds 2, 5, 8:</style> Deal <style=\"Inline_Damage_Fire\">Fire</style> Damage to {effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range}. Additionally, grant yourself <style=\"Inline_Buff\">Evade</style>. If Veilflame dealt <style=\"Inline_Damage_Fire\">Fire</style> Damage to an enemy <style=\"Inline_Breed_Champion\">Champion</style>, double your chances to <style=\"Inline_Buff\">Evade</style>.\n\n<style=\"Inline_Buff\">Evade</style> causes each instance of damage against the target to have a chance to be ignored.",
+            "display_text": "Rounds 2, 5, 8: Deal Fire Damage to {effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range}. Additionally, grant yourself Evade. If Veilflame dealt Fire Damage to an enemy Champion, double your chances to Evade.\n\nEvade causes each instance of damage against the target to have a chance to be ignored."
           },
           "detailed_description": {
             "token": "COMMAND_VEILFLAME_DETAILED_DESCRIPTION",
-            "text": "<style=\"Inline_Underline\">Rounds 2, 5, 8:</style> Deal <style=\"Inline_Damage_Fire\">Fire</style> Damage to {effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range} (Damage Rate: {effect_group=1:effect=1:base_mod}).  Additionally, grant yourself <style=\"Inline_Buff\">Evade</style> (Rate: {effect_group=5:effect=1:chance}) for {effect_group=5:duration_rounds} round(s). If Veilflame dealt <style=\"Inline_Damage_Fire\">Fire</style> Damage to an enemy <style=\"Inline_Breed_Champion\">Champion</style>, double your chances to <style=\"Inline_Buff\">Evade</style>.\n\n<style=\"Inline_Buff\">Evade</style> causes each instance of damage against the target to have a chance to be ignored.\n\n<b>At 10 Stars:</b> \n<style=\"Inline_Underline\">Rounds: 3, 6, 9: </style>Deal <style=\"Inline_Damage_Fire\">Fire Damage</style> to {effect_group=3:number_of_targets} {effect_group=3:target_type} {effect_group=3:target_range} (Damage Rate: {effect_group=4:effect=1:base_mod}). Deal triple the damage to enemy <style=\"Inline_Breed_Champion\">Champion</style> dragons. ",
-            "display_text": "Rounds 2, 5, 8: Deal Fire Damage to {effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range} (Damage Rate: {effect_group=1:effect=1:base_mod}).  Additionally, grant yourself Evade (Rate: {effect_group=5:effect=1:chance}) for {effect_group=5:duration_rounds} round(s). If Veilflame dealt Fire Damage to an enemy Champion, double your chances to Evade.\n\nEvade causes each instance of damage against the target to have a chance to be ignored.\n\nAt 10 Stars: \nRounds: 3, 6, 9: Deal Fire Damage to {effect_group=3:number_of_targets} {effect_group=3:target_type} {effect_group=3:target_range} (Damage Rate: {effect_group=4:effect=1:base_mod}). Deal triple the damage to enemy Champion dragons."
+            "text": "<style=\"Inline_Underline\">Rounds 2, 5, 8:</style> Deal <style=\"Inline_Damage_Fire\">Fire</style> Damage to {effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range} (Damage Rate: {effect_group=1:effect=1:base_mod}). Additionally, grant yourself <style=\"Inline_Buff\">Evade</style> (Rate: {effect_group=5:effect=1:chance}) for {effect_group=5:duration_rounds} round(s). If Veilflame dealt <style=\"Inline_Damage_Fire\">Fire</style> Damage to an enemy <style=\"Inline_Breed_Champion\">Champion</style>, double your chances to <style=\"Inline_Buff\">Evade</style>.\n\n<style=\"Inline_Buff\">Evade</style> causes each instance of damage against the target to have a chance to be ignored.\n\n<b>At 10 Stars:</b> \n<style=\"Inline_Underline\">Rounds 3, 6, 9: </style>Deal <style=\"Inline_Damage_Fire\">Fire Damage</style> to {effect_group=3:number_of_targets} {effect_group=3:target_type} {effect_group=3:target_range} (Damage Rate: {effect_group=4:effect=1:base_mod}). Deal triple the damage to enemy <style=\"Inline_Breed_Champion\">Champion</style> dragons. ",
+            "display_text": "Rounds 2, 5, 8: Deal Fire Damage to {effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range} (Damage Rate: {effect_group=1:effect=1:base_mod}). Additionally, grant yourself Evade (Rate: {effect_group=5:effect=1:chance}) for {effect_group=5:duration_rounds} round(s). If Veilflame dealt Fire Damage to an enemy Champion, double your chances to Evade.\n\nEvade causes each instance of damage against the target to have a chance to be ignored.\n\nAt 10 Stars: \nRounds 3, 6, 9: Deal Fire Damage to {effect_group=3:number_of_targets} {effect_group=3:target_type} {effect_group=3:target_range} (Damage Rate: {effect_group=4:effect=1:base_mod}). Deal triple the damage to enemy Champion dragons."
           },
           "ability_levels": [
             {
@@ -3921,7 +3904,7 @@
           },
           "description": {
             "token": "HABIT_CHAMPIONSSCOURGE_04_DYNAMIC_DESCRIPTION",
-            "text": "<style=\"Inline_Command\">Veilflame</style> gains:\n<style=\"Inline_Underline\">Rounds 3, 6, 9: </style>Deal <style=\"Inline_Damage_Fire\">Fire Damage</style> to {ability=ability_command_epic_veilflame_01:effect_group=3:number_of_targets} {effect_group=3:target_type} {effect_group=3:target_range} (Damage Rate: {ability=ability_command_epic_veilflame_01:effect_group=4:effect=1:base_mod}). Deal triple the damage to enemy <style=\"Inline_Breed_Champion\">Champion</style> dragons. ",
+            "text": "<style=\"Inline_Command\">Veilflame</style> gains:\n<style=\"Inline_Underline\">Rounds 3, 6, 9: </style>Deal <style=\"Inline_Damage_Fire\">Fire Damage</style> to {ability=ability_command_epic_veilflame_01:effect_group=3:number_of_targets} {effect_group=3:target_type} {effect_group=3:target_range} (Damage Rate: {ability=ability_command_epic_veilflame_01:effect_group=4:effect=1:base_mod}). Deal triple the damage to enemy <style=\"Inline_Breed_Champion\">Champion</style> dragons.",
             "display_text": "Veilflame gains:\nRounds 3, 6, 9: Deal Fire Damage to {ability=ability_command_epic_veilflame_01:effect_group=3:number_of_targets} {effect_group=3:target_type} {effect_group=3:target_range} (Damage Rate: {ability=ability_command_epic_veilflame_01:effect_group=4:effect=1:base_mod}). Deal triple the damage to enemy Champion dragons."
           },
           "detailed_description": null,
@@ -4403,8 +4386,8 @@
           },
           "description": {
             "token": "HABIT_THEKINGSIRE_05_DYNAMIC_DESCRIPTION",
-            "text": "<style=\"Inline_Underline\">Each Round:</style> The <style=\"Inline_Bold\">first time</style> any ally receives <style=\"Inline_Damage_Fire\">Fire</style> Damage, deal <style=\"Inline_Damage_Tactical\">Tactical</style> Damage to {ability=ability_habit_legendary_thekingsire_wrxn_01: effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range} that deals <style=\"Inline_Damage_Fire\">Fire</style> Damage (Damage Rate: {ability=ability_habit_legendary_thekingsire_wrxn_01: effect_group=1:effect=1:base_mod}). Additionally, reduce the target's <style=\"Inline_Dragon_Intelligence\">Intelligence</style> by {ability=ability_habit_legendary_thekingsire_wrxn_01:effect_group=2:effect=1:base_mod} (enhanced by <style=\"Inline_Dragon_Instinct\">Instinct</style>) for {ability=ability_habit_legendary_thekingsire_wrxn_01:effect_group=2:duration_rounds} round(s).\n\nThis effect can only trigger once per round.",
-            "display_text": "Each Round: The first time any ally receives Fire Damage, deal Tactical Damage to {ability=ability_habit_legendary_thekingsire_wrxn_01: effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range} that deals Fire Damage (Damage Rate: {ability=ability_habit_legendary_thekingsire_wrxn_01: effect_group=1:effect=1:base_mod}). Additionally, reduce the target's Intelligence by {ability=ability_habit_legendary_thekingsire_wrxn_01:effect_group=2:effect=1:base_mod} (enhanced by Instinct) for {ability=ability_habit_legendary_thekingsire_wrxn_01:effect_group=2:duration_rounds} round(s).\n\nThis effect can only trigger once per round."
+            "text": "<style=\"Inline_Underline\">Each Round:</style> The <style=\"Inline_Bold\">first time</style> any ally receives <style=\"Inline_Damage_Fire\">Fire</style> Damage, deal <style=\"Inline_Damage_Tactical\">Tactical</style> Damage to {ability=ability_habit_legendary_thekingsire_wrxn_01:effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range} that deals <style=\"Inline_Damage_Fire\">Fire</style> Damage (Damage Rate: {ability=ability_habit_legendary_thekingsire_wrxn_01:effect_group=1:effect=1:base_mod}). Additionally, reduce the target's <style=\"Inline_Dragon_Intelligence\">Intelligence</style> by {ability=ability_habit_legendary_thekingsire_wrxn_01:effect_group=2:effect=1:base_mod} (enhanced by <style=\"Inline_Dragon_Instinct\">Instinct</style>) for {ability=ability_habit_legendary_thekingsire_wrxn_01:effect_group=2:duration_rounds} round(s).\n\nThis effect can only trigger once per round.",
+            "display_text": "Each Round: The first time any ally receives Fire Damage, deal Tactical Damage to {ability=ability_habit_legendary_thekingsire_wrxn_01:effect_group=1:number_of_targets} {effect_group=1:target_type} {effect_group=1:target_range} that deals Fire Damage (Damage Rate: {ability=ability_habit_legendary_thekingsire_wrxn_01:effect_group=1:effect=1:base_mod}). Additionally, reduce the target's Intelligence by {ability=ability_habit_legendary_thekingsire_wrxn_01:effect_group=2:effect=1:base_mod} (enhanced by Instinct) for {ability=ability_habit_legendary_thekingsire_wrxn_01:effect_group=2:duration_rounds} round(s).\n\nThis effect can only trigger once per round."
           },
           "detailed_description": null,
           "ability_ranks": [
@@ -9018,7 +9001,7 @@
       },
       "ability_habit_epic_inspiringmelody_01": {
         "id_decimal": "1131039142777931089",
-        "entry_sha256": "cca1dcc25a08a59203e9fdd7a38862ea724ae09c8006d3e71a6d43fed8a9e86b",
+        "entry_sha256": "d3db616d1c4cc1ddb1d3978af08282654e70eda9c1df8ae1f04f90a29d1b4832",
         "fields": {
           "Id": null,
           "TriggerChanceProgression": {
@@ -9029,6 +9012,10 @@
             {
               "table": "DragonEffectGroupsTable",
               "key": "effectgroup_habit_epic_inspiringmelody_ally_01"
+            },
+            {
+              "table": "DragonEffectGroupsTable",
+              "key": "effectgroup_habit_epic_inspiringmelody_ally_02"
             }
           ],
           "TriggerPhase": "Action",
@@ -14339,14 +14326,6 @@
           0.2
         ]
       },
-      "prog_habit_epic_inspiringmelody_pos_02": {
-        "id_decimal": "-2888992963997943575",
-        "entry_sha256": "bee7a36f49e87cd5a81af825b1adf3cd5b84e32d067e5622afcac67e8763a6e0",
-        "status": "configured_double_table",
-        "values": [
-          -0.05
-        ]
-      },
       "prog_habit_epic_inspiringmelody_trig_01": {
         "id_decimal": "7480318280852817848",
         "entry_sha256": "c76a1ba369bd5279eca8a2012bf893c5ddd6612585d846880a407b9460b5789c",
@@ -14357,6 +14336,14 @@
           0.32,
           0.4,
           0.5
+        ]
+      },
+      "prog_habit_epic_inspiringmelody_pos_02": {
+        "id_decimal": "-2888992963997943575",
+        "entry_sha256": "bee7a36f49e87cd5a81af825b1adf3cd5b84e32d067e5622afcac67e8763a6e0",
+        "status": "configured_double_table",
+        "values": [
+          -0.05
         ]
       },
       "prog_command_legendary_cleansingwrath_dmg_01": {
@@ -23244,7 +23231,7 @@
       },
       "effectgroup_habit_legendary_briskmight_ally_01": {
         "id_decimal": "5426905010074281043",
-        "entry_sha256": "231ad3967768bff6a6e1a38d8a086f36480cdd8b45f6456017ab846025ecc726",
+        "entry_sha256": "db8f844b76a1c67fb99055c5d6fad8d29af2ea9365515c0dac81b05c3022e949",
         "fields": {
           "Id": null,
           "Type": "Timed",
@@ -23275,7 +23262,7 @@
           "MaxStacks": 1,
           "TargeterDef": {
             "table": "DragonTargeterTable",
-            "key": "targeter__1_anyally_any__prio_int_high"
+            "key": "targeter__1_anyally_any__prio_str_high"
           },
           "LayeringLimit": 1,
           "StackingLimit": -1,
@@ -24850,7 +24837,7 @@
       },
       "effectgroup_habit_epic_inspiringmelody_ally_01": {
         "id_decimal": "1684013828468368964",
-        "entry_sha256": "330ea05bffeb32315a886b8fd7f4a78ae06c25ac9969c531aaf24a5bbc285023",
+        "entry_sha256": "d23cea026878dfcdebfc1a4cd6419eeb1ae73f4965b3f53d360f1134151dc714",
         "fields": {
           "Id": null,
           "Type": "Timed",
@@ -24859,10 +24846,6 @@
             {
               "table": "DragonEffectsTable",
               "key": "effect_habit_epic_inspiringmelody_pos_01"
-            },
-            {
-              "table": "DragonEffectsTable",
-              "key": "effect_habit_epic_inspiringmelody_pos_02"
             },
             {
               "table": "DragonEffectsTable",
@@ -24875,6 +24858,43 @@
           },
           "TargetPoolBehaviorType": "FromLanes",
           "ActCheckType": "TriggerChance",
+          "MaxStacks": 1,
+          "TargeterDef": {
+            "table": "DragonTargeterTable",
+            "key": "targeter__1_otherally_adj"
+          },
+          "LayeringLimit": 1,
+          "StackingLimit": -1,
+          "TriggerChanceProgressionWithSource": {
+            "table": "DragonProgressionWithSourceTable",
+            "key": "sourceprog_habit_epic_inspiringmelody_trig_01"
+          },
+          "LocNameToken": "HABIT_PROGRESSION_INSPIRINGMELODY_CHANCE"
+        }
+      },
+      "effectgroup_habit_epic_inspiringmelody_ally_02": {
+        "id_decimal": "7083191672632644682",
+        "entry_sha256": "bc207131f204b90e5be358ca4552d9a56c4b47ddcbd35ee8b78467da98059d15",
+        "fields": {
+          "Id": null,
+          "Type": "Timed",
+          "DurationRounds": 2,
+          "Effects": [
+            {
+              "table": "DragonEffectsTable",
+              "key": "effect_habit_epic_inspiringmelody_pos_02"
+            },
+            {
+              "table": "DragonEffectsTable",
+              "key": "effect_habit_epic_inspiringmelody_label_02"
+            }
+          ],
+          "TriggerChanceProgression": {
+            "table": "ProgressionTable",
+            "key": "prog_dragonability_triggerchance_100"
+          },
+          "TargetPoolBehaviorType": "CopyLastEffectGroup",
+          "ActCheckType": "InheritPreviousChanceCheck",
           "MaxStacks": 3,
           "TargeterDef": {
             "table": "DragonTargeterTable",
@@ -24882,11 +24902,8 @@
           },
           "LayeringLimit": -1,
           "StackingLimit": -1,
-          "TriggerChanceProgressionWithSource": {
-            "table": "DragonProgressionWithSourceTable",
-            "key": "sourceprog_habit_epic_inspiringmelody_trig_01"
-          },
-          "LocNameToken": "HABIT_PROGRESSION_INSPIRINGMELODY_CHANCE"
+          "TriggerChanceProgressionWithSource": null,
+          "HideProgressionInClient": true
         }
       },
       "effectgroup_command_legendary_cleansingwrath_enemy_01": {
@@ -38174,10 +38191,10 @@
       },
       "effect_habit_rare_mimicry_pos_01": {
         "id_decimal": "1000973783192440149",
-        "entry_sha256": "fe3f056d4d55ab04df08f8a34b61e0aec6d0a44142b2398e747f1495bf8ea96c",
+        "entry_sha256": "a17d93f675dd8d8c014ad8ce25eb12605f360d541b25dd30f2b254ac02d4cbcc",
         "fields": {
           "Id": null,
-          "Behaviour": "DamageReceivedModifier",
+          "Behaviour": "DirectDamageModifier",
           "StatMod": null,
           "BaseModProgression": {
             "table": "ProgressionTable",
@@ -38227,10 +38244,10 @@
       },
       "effect_habit_rare_mimicry_pos_02": {
         "id_decimal": "8716278038114860891",
-        "entry_sha256": "c4e82cb705ae46d16e8889a613c9d00ce814d8c1e67f9c6ac89c1c25e380839b",
+        "entry_sha256": "1e5d643bc68379f99b4aa82aa12c6d42ada5ecc04786aa09fd7c524bb7a48077",
         "fields": {
           "Id": null,
-          "Behaviour": "DirectDamageModifier",
+          "Behaviour": "DamageReceivedModifier",
           "StatMod": null,
           "BaseModProgression": {
             "table": "ProgressionTable",
@@ -44196,7 +44213,7 @@
       },
       "effect_habit_legendary_queensvengeance_refl_01": {
         "id_decimal": "-4872613705506296077",
-        "entry_sha256": "7edc2c333b72fe22ca026f0419f57857399c06cb138237fe6b22d22637ab0a0c",
+        "entry_sha256": "94851a330857c48245d78762dd6bfac3f773e247a7978186d381c571d91e5e8a",
         "fields": {
           "Id": null,
           "Behaviour": "DeflectionsModifier",
@@ -44211,6 +44228,7 @@
           "AffectedActionSourceTypes": [
             "BasicAttack"
           ],
+          "StateModPriority": 30,
           "HideInClient": true,
           "AffectedActionOutcomeTypes": [
             "Damage"
@@ -46205,6 +46223,34 @@
           "SourcePersistentTargeterDef": null
         }
       },
+      "effect_habit_epic_inspiringmelody_label_01": {
+        "id_decimal": "5173427997885192802",
+        "entry_sha256": "52298bbf3899194506c69a3cbe10166494db9af3b2423f4600357ac8d236d17d",
+        "fields": {
+          "Id": null,
+          "Behaviour": "LabelsModifier",
+          "StatMod": null,
+          "BaseModProgression": null,
+          "ScalarStat": null,
+          "Icon": "Icon_BattleReport_Habit.png",
+          "ChanceProgression": null,
+          "HideInClient": true,
+          "AbilityLabelDefs": [
+            {
+              "table": "DragonAbilityLabelTable",
+              "key": "ability_label_positive"
+            }
+          ],
+          "ApplicationTimeTargeterDef": null,
+          "PersistentTargeterDef": null,
+          "BaseModProgressionWithSource": null,
+          "ChanceProgressionWithSource": null,
+          "HideProgressionInClient": true,
+          "AbilityDef": null,
+          "SourceApplicationTimeTargeterDef": null,
+          "SourcePersistentTargeterDef": null
+        }
+      },
       "effect_habit_epic_inspiringmelody_pos_02": {
         "id_decimal": "-6530178879225237815",
         "entry_sha256": "2daa30cd2b199eca3f20aa345ad6ce13e501f1998ad8b6d3bead32bbfe6af464",
@@ -46228,9 +46274,9 @@
           "SourcePersistentTargeterDef": null
         }
       },
-      "effect_habit_epic_inspiringmelody_label_01": {
-        "id_decimal": "5173427997885192802",
-        "entry_sha256": "1567b0c49faba92828138118833548160b7e78caedc9cfd3068859c77c6e3b51",
+      "effect_habit_epic_inspiringmelody_label_02": {
+        "id_decimal": "3664216720357468268",
+        "entry_sha256": "1797f4cdecb26097463589dd4142e287452c999fb25e320ecda4429b0162a96c",
         "fields": {
           "Id": null,
           "Behaviour": "LabelsModifier",
@@ -46387,16 +46433,16 @@
       },
       "effect_command_legendary_cleansingwrath_clns_02": {
         "id_decimal": "-79894350684086300",
-        "entry_sha256": "90e326e3fc266c9a8df67bfe82a26360590706fffd6600a81e5bc9da7cbfe2dd",
+        "entry_sha256": "eeaa79169778468e0b234208f03440089e1579f83ad3e184eaa76802d7107a15",
         "fields": {
           "Id": null,
           "Behaviour": "SuppressionModifier",
           "StatMod": null,
           "BaseModProgression": null,
           "ScalarStat": null,
-          "LocNameToken": "EFFECT_NAME_CLEANSE_NEG",
+          "LocNameToken": "EFFECT_NAME_CLEANSE_POS",
           "LocSummaryDescToken": "EFFECT_SUMMARY_DESCRIPTION",
-          "LocDetailedDescToken": "EFFECT_DETAILED_DESCRIPTION_CLEANSE_NEG",
+          "LocDetailedDescToken": "EFFECT_DETAILED_DESCRIPTION_CLEANSE_POS",
           "Icon": "Icon_BattleReport_Command.png",
           "ChanceProgression": null,
           "SuppressionType": "Cleanse",
@@ -46404,7 +46450,7 @@
           "AbilityLabelDefs": [
             {
               "table": "DragonAbilityLabelTable",
-              "key": "ability_label_negative"
+              "key": "ability_label_positive"
             }
           ],
           "ApplicationTimeTargeterDef": null,
@@ -46548,7 +46594,7 @@
       },
       "effect_habit_legendary_clevermaneuver_pos_01": {
         "id_decimal": "4570289466900921328",
-        "entry_sha256": "bd0794a9de3f5da242ac259ed71280313d0f6b38ec5d3951fc64e93c5f0a9562",
+        "entry_sha256": "c4cce9634aa06ed07e216a2f85af25a6c1d19d0782cbb2a21cfed7536e57dbd3",
         "fields": {
           "Id": null,
           "Behaviour": "PercentModifier",
@@ -46562,7 +46608,7 @@
           },
           "ScalarStat": {
             "table": "DragonStatTable",
-            "key": "dragonStats_Intelligence"
+            "key": "dragonStats_Instincts"
           },
           "ScalarMod": 9.999999747378752e-05,
           "Icon": "Icon_BattleReport_Habit.png",
@@ -46579,7 +46625,7 @@
       },
       "effect_habit_legendary_clevermaneuver_pos_02": {
         "id_decimal": "5367924505083857406",
-        "entry_sha256": "b9c919102e7c3a7115433cd52f37daa6637601044850ebc341524ec5474af542",
+        "entry_sha256": "db5bb7f84e01ff742e5b4b24784ab0b862a6d8c9b34d2287ffd1cb9c37ae0953",
         "fields": {
           "Id": null,
           "Behaviour": "PercentModifier",
@@ -46593,7 +46639,7 @@
           },
           "ScalarStat": {
             "table": "DragonStatTable",
-            "key": "dragonStats_Intelligence"
+            "key": "dragonStats_Instincts"
           },
           "ScalarMod": 6.25000029685907e-05,
           "Icon": "Icon_BattleReport_Habit.png",
@@ -48801,7 +48847,7 @@
       },
       "effect_habit_legendary_warybeast_pos_01": {
         "id_decimal": "4203457326029316712",
-        "entry_sha256": "1ac139cf5f7c37e4c4e6b1924ce7c0d1f3d75591d7e6603e3f176e3c0eae41f6",
+        "entry_sha256": "e300602b28afe57f554b81414f59c0e579738ab271d0d2485d35df38dd4c859a",
         "fields": {
           "Id": null,
           "Behaviour": "DeflectionsModifier",
@@ -48813,6 +48859,7 @@
             "table": "ProgressionTable",
             "key": "prog_habit_legendary_warybeast_evde_01"
           },
+          "StateModPriority": 20,
           "AffectedActionOutcomeTypes": [
             "Damage"
           ],
@@ -49503,7 +49550,7 @@
       },
       "effect_command_epic_veilflame_pos_01": {
         "id_decimal": "-8156748015282715452",
-        "entry_sha256": "cc7a354ded0622a8edd356dd2aa59073c5d373c65bcbeb66def70cdd90534bad",
+        "entry_sha256": "a0e54ace0dccc99f2bd6d5c80f88a92ad913b5e05471775318094ec7fbeb45b9",
         "fields": {
           "Id": null,
           "Behaviour": "DeflectionsModifier",
@@ -49518,6 +49565,7 @@
             "table": "ProgressionTable",
             "key": "prog_command_epic_veilflame_evde_01"
           },
+          "StateModPriority": 20,
           "AffectedActionOutcomeTypes": [
             "Damage"
           ],
@@ -49539,7 +49587,7 @@
       },
       "effect_command_epic_veilflame_pos_02": {
         "id_decimal": "-297461812909672758",
-        "entry_sha256": "958fa71ba0d16cc3910d4e5aac31528191796be82b0279d84122e4f3e27dc741",
+        "entry_sha256": "5a3d222d835ee0faaf6ffec0a1ad516faced383c70b8c2da33e2475d3cd5de5e",
         "fields": {
           "Id": null,
           "Behaviour": "DeflectionsModifier",
@@ -49554,6 +49602,7 @@
             "table": "ProgressionTable",
             "key": "prog_command_epic_veilflame_evde_02"
           },
+          "StateModPriority": 20,
           "AffectedActionOutcomeTypes": [
             "Damage"
           ],
@@ -51342,7 +51391,7 @@
       },
       "effect_habit_epic_nightguardian_pos_01": {
         "id_decimal": "5183593336719016191",
-        "entry_sha256": "5846da0d31be5a51b8bfd60eff26806a6d9d3ce052d88cb89463e4cd8b57c075",
+        "entry_sha256": "f14a2c4d7dfc19a29a7943d04fb678a7135087b8eeba288853a82fdae077e4f9",
         "fields": {
           "Id": null,
           "Behaviour": "DeflectionsModifier",
@@ -51354,6 +51403,7 @@
             "table": "ProgressionTable",
             "key": "prog_habit_epic_nightguardian_evde_01"
           },
+          "StateModPriority": 20,
           "AffectedActionOutcomeTypes": [
             "Damage"
           ],
@@ -53289,7 +53339,7 @@
       },
       "effect_habit_epic_moonlithunt_pos_01": {
         "id_decimal": "3803213017749598351",
-        "entry_sha256": "9e9e5104f79435d85465fa5445aa2737b18ee6334f09a8e85b3ec73606616999",
+        "entry_sha256": "c7f56d15015441224c9d702689f2280ab9a024241d3007be519871810c700148",
         "fields": {
           "Id": null,
           "Behaviour": "DeflectionsModifier",
@@ -53301,6 +53351,7 @@
             "table": "ProgressionTable",
             "key": "prog_habit_epic_moonlithunt_evde_01"
           },
+          "StateModPriority": 20,
           "AffectedActionOutcomeTypes": [
             "Damage"
           ],
@@ -57103,7 +57154,7 @@
       },
       "effect_command_legendary_bronzefury_prot_01": {
         "id_decimal": "2063526077180925900",
-        "entry_sha256": "d1fb3c012d7632db35aa8f71120cde939a31fecfc4135bdc21cbcb7350131150",
+        "entry_sha256": "033534b3630fb9ddad526e13d49637463b4b32675e789f6ad5e9d97d8f27ca8b",
         "fields": {
           "Id": null,
           "Behaviour": "DeflectionsModifier",
@@ -57123,6 +57174,7 @@
             "Habit",
             "Talent"
           ],
+          "StateModPriority": 40,
           "AffectedActionOutcomeTypes": [
             "Damage"
           ],
@@ -57269,7 +57321,7 @@
       },
       "effect_command_legendary_bronzefury_mod_prot_01": {
         "id_decimal": "-3676154383688131356",
-        "entry_sha256": "e6fc71f34266e7c3503a92a5426f49703ab1097e87cfe31b1373f4260375e284",
+        "entry_sha256": "d13d5d6795bb855dc2b8224ec63beffd68f64be1c155d2f1ee999d6956a422f2",
         "fields": {
           "Id": null,
           "Behaviour": "DeflectionsModifier",
@@ -57289,6 +57341,7 @@
             "Habit",
             "Talent"
           ],
+          "StateModPriority": 40,
           "HideInClient": true,
           "AffectedActionOutcomeTypes": [
             "Damage"

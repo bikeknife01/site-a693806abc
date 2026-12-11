@@ -40,28 +40,28 @@
             "id": "chat-battle-reports",
             "name": "Battle-report sharing in chat",
             "summary": "Chat and HUD bundles add battle-report send and message previews with attacker, defender, result, and location elements. English text adds Reply, Copy, Block, Report, and an unknown-location fallback.",
-            "evidence": "Installed client",
+            "evidence": "Client files only",
             "related": []
           },
           {
             "id": "army-banners",
             "name": "Army banners and Finery Coins",
             "summary": "Army banner equipment text covers marching, empty, locked, and unsaved armies. The client adds nine banner or mount names, Finery Coins, a cosmetics shop entry, and two sample banner rows. The names include Dragon’s Charge, Driftmark Tide, Hightower Beacon, The Gallows Mount, Gilded Dragon Mount, Wingspread Mount, Sept’s Light, Targaryen Pyre, and Wandering Knight.",
-            "evidence": "Installed client",
+            "evidence": "Client files only",
             "related": []
           },
           {
             "id": "alliance-gifts",
             "name": "Alliance gift history and Gilded Merits",
             "summary": "The alliance bundle adds gift-history and claim elements. Store-purchase gifts are labeled Gilded Merits, and the alliance shop gains ten in-app-purchase slots.",
-            "evidence": "Installed client",
+            "evidence": "Client files only",
             "related": []
           },
           {
             "id": "settings-and-guides",
             "name": "Cache, account, and Durability UI",
             "summary": "English adds a Clear Cache dialog with a redownload warning, account-link and recovery confirmations, and a Stronghold Durability label. The siege guide now references a Durability illustration.",
-            "evidence": "Installed client",
+            "evidence": "Client files only",
             "related": []
           }
         ]
@@ -73,7 +73,7 @@
             "id": "aemond",
             "name": "Aemond Targaryen",
             "summary": "The Kinslayer, Wounded Pride, and Eye for an Eye use Sapphire Gaze and Grudge. The current text lists six Grudge stacks, up from four, and describes Eye for an Eye strikes on rounds 3 and 6.",
-            "evidence": "Installed client",
+            "evidence": "Client files only",
             "related": [
               {
                 "route": "commanders/aemond",
@@ -85,7 +85,7 @@
             "id": "staged-commanders",
             "name": "Egg Targaryen and Lady Webber",
             "summary": "Both Commanders gain three linked talents plus shard, stamina, and power records. Their Commander and talent art still uses placeholders.",
-            "evidence": "Staged client records",
+            "evidence": "Staged client files",
             "related": [
               {
                 "route": "commanders/egg",
@@ -101,23 +101,25 @@
             "id": "brisk-might",
             "name": "Brisk Might",
             "summary": "Meleys’ effect-group targeter changes from highest Intelligence to highest Strength, matching the existing English wording.",
-            "evidence": "Changed configuration",
+            "evidence": "Client files only",
             "related": [
               {
                 "route": "dragons/dragon_iconic_meleys",
-                "label": "Meleys"
+                "label": "Meleys: Brisk Might",
+                "ability": "ability:dragon_iconic_meleys:habit_dragon_meleys_slot5_01"
               }
             ]
           },
           {
             "id": "inspiring-melody",
             "name": "Inspiring Melody",
-            "summary": "Rhysarion’s Habit now has separate effect-group references for Initiative and Resistance.",
-            "evidence": "Changed configuration",
+            "summary": "Rhysarion's Habit now has separate effect groups for Initiative and Resistance. The Initiative group's configured stack and layering limits are both 1.",
+            "evidence": "Client files only",
             "related": [
               {
                 "route": "dragons/dragon_generic_rhysarion",
-                "label": "Rhysarion"
+                "label": "Rhysarion: Inspiring Melody",
+                "ability": "ability:dragon_generic_rhysarion:habit_dragon_rhysarion_slot6_01"
               }
             ]
           },
@@ -125,15 +127,43 @@
             "id": "clever-maneuver",
             "name": "Clever Maneuver",
             "summary": "Two effect rows now scale from Instinct instead of Intelligence. The descriptions for Seasmoke and Tessarion still prioritize the highest-Intelligence ally as the target.",
-            "evidence": "Changed configuration",
+            "evidence": "Client files only",
             "related": [
               {
                 "route": "dragons/dragon_iconic_seasmoke",
-                "label": "Seasmoke"
+                "label": "Seasmoke: Clever Maneuver",
+                "ability": "ability:dragon_iconic_seasmoke:habit_dragon_seasmoke_slot2_01"
               },
               {
                 "route": "dragons/dragon_iconic_tessarion",
-                "label": "Tessarion"
+                "label": "Tessarion: Clever Maneuver",
+                "ability": "ability:dragon_iconic_tessarion:habit_dragon_tessarion_slot5_01"
+              }
+            ]
+          },
+          {
+            "id": "mimicry",
+            "name": "Mimicry",
+            "summary": "Arulix's two modifier rows swap the configured damage-dealt and damage-received behaviors, aligning those rows with the Advantage and Resistance descriptions.",
+            "evidence": "Client files only",
+            "related": [
+              {
+                "route": "dragons/dragon_generic_arulix",
+                "label": "Arulix: Mimicry",
+                "ability": "ability:dragon_generic_arulix:habit_dragon_arulix_slot6_01"
+              }
+            ]
+          },
+          {
+            "id": "cleansing-wrath",
+            "name": "Cleansing Wrath",
+            "summary": "A cleanse effect row switches its label and localization keys from Negative to Positive, matching the wording about clearing enemy buffs.",
+            "evidence": "Client files only",
+            "related": [
+              {
+                "route": "dragons/dragon_iconic_seasmoke",
+                "label": "Seasmoke: Cleansing Wrath",
+                "ability": "ability:dragon_iconic_seasmoke:command_unique_seasmoke_01"
               }
             ]
           },
@@ -141,7 +171,7 @@
             "id": "encounters-and-cooldown",
             "name": "Savage Dragons and Alliance Cooldown",
             "summary": "Six Alpha Savage Dragon spawn definitions and 120 named defender rows changed. A new Alliance Cooldown calculation has a serialized base value of 3,600. Live overrides, difficulty, and applicability remain unverified.",
-            "evidence": "Installed client",
+            "evidence": "Client files only",
             "related": []
           }
         ]
@@ -153,7 +183,7 @@
             "id": "dragonlord-citadels",
             "name": "Dragonlord Citadels",
             "summary": "Five existing level-4 Alpha Sanctum records now use the Citadel display name and description. The map filter now reads Dragonlord. The description covers alliance ownership, one Durability, multiple defenders, and continuous uncapped Dragonlord Scroll generation.",
-            "evidence": "Changed display mapping",
+            "evidence": "Client files only",
             "related": [
               {
                 "route": "map-nodes",
@@ -165,7 +195,7 @@
             "id": "seats-of-power",
             "name": "Coldmoat, Standfast, and Tumbleton",
             "summary": "These Seats of Power now reference dedicated map models. Coldmoat and Standfast also gain dedicated key art.",
-            "evidence": "Installed client",
+            "evidence": "Client files only",
             "related": [
               {
                 "route": "poi-references/coldmoat",
@@ -185,7 +215,7 @@
             "id": "isle-of-faces",
             "name": "Isle of Faces and new dioramas",
             "summary": "A Riverlands region record, a finished English description, and matching Isle of Faces assets appear in the snapshot. Riverlands beach assets also appear, and Nagga’s Hill moves to a diorama bundle.",
-            "evidence": "Installed client",
+            "evidence": "Client files only",
             "related": [
               {
                 "route": "map-nodes",
@@ -194,10 +224,17 @@
             ]
           },
           {
+            "id": "alliance-map-pins",
+            "name": "Alliance map pins",
+            "summary": "The alliance pin settings row changes a serialized value from 10 to 20. In-game pin capacity remains unverified.",
+            "evidence": "Client files only",
+            "related": []
+          },
+          {
             "id": "map-placement-evidence",
             "name": "Charlie map placement evidence",
             "summary": "The Charlie POI spatial index, map manifest, shared POI definitions, and POI type table match the baseline byte for byte. Of 222 added resources, 213 are map-cache files. The only changed shared map resource records a new serializer version.",
-            "evidence": "Verified file comparison",
+            "evidence": "File comparison",
             "related": [
               {
                 "route": "map-nodes",
@@ -214,18 +251,19 @@
             "id": "winter-events",
             "name": "Winter Boar, Winter’s Feast, and Winter’s Tribute",
             "summary": "The files define a Winter Boar spawn, a hunting event and leaderboard, and a daily login event. Christmas and New Year’s promotions also appear.",
-            "evidence": "Installed client",
+            "evidence": "Client files only",
             "related": []
           },
           {
             "id": "knight-of-the-seven-kingdoms",
             "name": "A Knight of the Seven Kingdoms",
             "summary": "The capture includes a first-season watch-along and leaderboard or task references for Puppet Show, Tourney Melee, and Trial by Combat. Associated event strings include placeholder copy.",
-            "evidence": "Installed client",
+            "evidence": "Client files only",
             "related": []
           }
         ]
       }
-    ]
+    ],
+    "in_game_verification": "In-game verification is pending for the changes in this review. Dragon ability pages separately label wording transcribed from earlier in-game screenshots."
   }
 ]

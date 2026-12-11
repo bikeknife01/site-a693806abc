@@ -14,6 +14,7 @@ from zipfile import ZipFile
 
 from _build_dragon_application_knowledge import discover, load_locale
 from _pbdump import read_varint
+from analyze_update import logical_name
 
 
 HERE = Path(__file__).resolve().parent
@@ -103,16 +104,41 @@ def progression_data(body):
 
 def checked_inputs(snapshot, schema):
     manifest = json.loads((snapshot / "analysis/snapshot_manifest.json").read_bytes())
-    if (manifest["package_version"], manifest["version_code"]) != (schema["client_version"], schema["version_code"]):
-        raise ValueError("The protobuf field map is pinned to a different client build")
     marker, = (snapshot / "android_data").glob("*/files/Application.current-version")
     resources = marker.parent / "Resources"
-    file_index = {item["path"]: item for item in manifest["files"]}
+
+    if "files" in manifest:
+        version = manifest["package_version"], str(manifest["version_code"])
+        date = manifest["snapshot_date"]
+        recorded_files = manifest["files"]
+        resource_hashes = {}
+    else:
+        package_fields = dict(
+            field.split("=", 1) for line in manifest["package_fields"] for field in line.split()
+            if "=" in field
+        )
+        version = package_fields["versionName"], package_fields["versionCode"]
+        date = manifest["snapshot_date_pacific"]
+        recorded_files = manifest["source_file_hashes"]
+        comparison = json.loads((snapshot / "analysis/comparison_metadata.json").read_bytes())
+        if (comparison["new_client_version"], str(comparison["new_version_code"]),
+                comparison["snapshot_date"]) != (*version, date):
+            raise ValueError("Resource inventory differs from the captured package")
+        resource_hashes = comparison["new_root_sha256_manifest"]
+
+    if version != (schema["client_version"], str(schema["version_code"])):
+        raise ValueError("The protobuf field map is pinned to a different client build")
+    file_index = {item["path"]: item for item in recorded_files}
 
     def checked(path):
-        recorded = file_index[path.relative_to(snapshot).as_posix()]
         raw = path.read_bytes()
-        if (len(raw), sha(raw)) != (recorded["bytes"], recorded["sha256"]):
+        relative = path.relative_to(snapshot).as_posix()
+        if path.parent == resources and resource_hashes:
+            matches = sha(raw) == resource_hashes[logical_name(path)]
+        else:
+            recorded = file_index[relative]
+            matches = (len(raw), sha(raw)) == (recorded["bytes"], recorded["sha256"])
+        if not matches:
             raise ValueError(f"Snapshot manifest mismatch for {path.name}")
         return raw
 
@@ -120,7 +146,10 @@ def checked_inputs(snapshot, schema):
         raise ValueError("Resource marker differs from the schema build")
     if sha(checked(marker.parent / "il2cpp/Metadata/global-metadata.dat")) != schema["metadata_sha256"]:
         raise ValueError("Metadata differs from the schema build")
-    with ZipFile(snapshot / "apks/split_config.arm64_v8a.apk") as apk:
+    apk_path = snapshot / "apks/split_config.arm64_v8a.apk"
+    if apk_path.relative_to(snapshot).as_posix() in file_index:
+        checked(apk_path)
+    with ZipFile(apk_path) as apk:
         if sha(apk.read("lib/arm64-v8a/libil2cpp.so")) != schema["elf_sha256"]:
             raise ValueError("Native code differs from the schema build")
 
@@ -133,8 +162,11 @@ def checked_inputs(snapshot, schema):
     for locale_name in ("enUS", "Deltas_enUS"):
         path = discover(resources, locale_name, "txt")
         hashes[path.name] = sha(checked(path))
+    if "reviewed_resource_set_sha256" in schema:
+        if sha(json.dumps(hashes, sort_keys=True).encode()) != schema["reviewed_resource_set_sha256"]:
+            raise ValueError("Resources differ from the set reviewed for field-map compatibility")
     locale, _ = load_locale(resources)
-    return manifest["snapshot_date"], tables, hashes, locale
+    return date, tables, hashes, locale
 
 
 def scalar(wire, value, model_type, enums):
@@ -163,6 +195,26 @@ def scalar(wire, value, model_type, enums):
 def build(snapshot, schema_path, roster_path):
     raw_schema = schema_path.read_bytes().replace(b"\r\n", b"\n")
     schema = json.loads(raw_schema)
+    if base := schema.get("compatible_field_map"):
+        basis = schema_path.with_name(base["name"]).read_bytes().replace(b"\r\n", b"\n")
+        if sha(basis) != base["sha256"]:
+            raise ValueError("Compatible field map does not match its reviewed hash")
+        basis = json.loads(basis)
+        schema["tables"] = basis["tables"]
+        schema["enums"] = basis["enums"]
+        field_evidence = {
+            "field_map_compatibility": base,
+            "reviewed_resource_set_sha256": schema["reviewed_resource_set_sha256"],
+            "native_reader_verified_fields": {},
+            "field_evidence": "Matched protobuf tags and wire types against 58533. Named fields and enum labels reuse the 58533 map. December native readers have not been independently verified.",
+        }
+    else:
+        field_evidence = {
+            "native_reader_verified_fields": schema["native_reader_verified_fields"],
+            "native_reader_proof_sha256": schema["native_reader_proof_sha256"],
+            "collector_revision": schema["collector_revision"],
+            "field_evidence": "Selected tags verified in exact-build native readers. Other named tags use retained generated declarations. Enum names use the pinned build metadata.",
+        }
     date, tables, hashes, locale = checked_inputs(snapshot, schema)
     raw_roster = roster_path.read_bytes().replace(b"\r\n", b"\n")
     roster = json.loads(raw_roster)["dragons"]
@@ -291,10 +343,7 @@ def build(snapshot, schema_path, roster_path):
             "runtime_validation": "unvalidated", "planner_scoring_eligible": False,
             "source_files_sha256": hashes, "roster_index_sha256": sha(raw_roster),
             "field_map": schema_path.name, "field_map_sha256": sha(raw_schema),
-            "native_reader_verified_fields": schema["native_reader_verified_fields"],
-            "native_reader_proof_sha256": schema["native_reader_proof_sha256"],
-            "collector_revision": schema["collector_revision"],
-            "field_evidence": "Selected tags verified in exact-build native readers. Other named tags use retained generated declarations. Enum names use the pinned build metadata.",
+            **field_evidence,
             "progression_evidence": "Ordered configured entries. Skill-level indexing and runtime application require separate validation.",
             "unresolved_reference_occurrences": dict(sorted(unresolved.items())),
         },
@@ -339,7 +388,7 @@ def main():
     commands = parser.add_subparsers(dest="mode", required=True)
     generate = commands.add_parser("build")
     generate.add_argument("--snapshot", type=Path, required=True)
-    generate.add_argument("--field-map", type=Path, default=HERE / "dragon_ability_catalog_schema_58533.json")
+    generate.add_argument("--field-map", type=Path, default=HERE / "dragon_ability_catalog_schema_59367.json")
     generate.add_argument("--output", type=Path, default=CATALOG)
     generate.add_argument("--check", action="store_true")
     lookup = commands.add_parser("show")

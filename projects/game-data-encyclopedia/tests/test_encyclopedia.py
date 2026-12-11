@@ -73,6 +73,35 @@ class EncyclopediaDataTests(unittest.TestCase):
         self.assertEqual(second["ActCheckType"], "PreviousCheckAlsoPass")
         self.assertEqual(progressions[second["TriggerChanceProgression"]["key"]]["values"], [1.0])
 
+    def test_december_catalog_retains_configured_mechanics_without_runtime_credit(self) -> None:
+        catalog = json.loads((ROOT / "data/dragon_ability_catalog.json").read_bytes())
+        metadata = catalog["metadata"]
+        self.assertEqual((metadata["client_version"], metadata["version_code"]), ("26.12.59367", 353))
+        self.assertEqual(metadata["field_map_compatibility"]["client_version"], "26.11.58533")
+        self.assertEqual(metadata["native_reader_verified_fields"], {})
+        self.assertNotIn("native_reader_proof_sha256", metadata)
+
+        definitions = catalog["definitions"]
+        groups = definitions["DragonEffectGroupsTable"]
+        effects = definitions["DragonEffectsTable"]
+        brisk_might = groups["effectgroup_habit_legendary_briskmight_ally_01"]["fields"]
+        self.assertEqual(brisk_might["TargeterDef"]["key"], "targeter__1_anyally_any__prio_str_high")
+
+        melody = definitions["DragonAbilitiesTable"]["ability_habit_epic_inspiringmelody_01"]["fields"]
+        self.assertEqual([group["key"] for group in melody["EffectGroups"]], [
+            "effectgroup_habit_epic_inspiringmelody_ally_01", "effectgroup_habit_epic_inspiringmelody_ally_02",
+        ])
+        self.assertEqual(groups[melody["EffectGroups"][0]["key"]]["fields"]["MaxStacks"], 1)
+        self.assertEqual(groups[melody["EffectGroups"][1]["key"]]["fields"]["Effects"][0]["key"],
+                         "effect_habit_epic_inspiringmelody_pos_02")
+        for suffix in ("01", "02"):
+            self.assertEqual(effects[f"effect_habit_legendary_clevermaneuver_pos_{suffix}"]["fields"]
+                             ["ScalarStat"]["key"], "dragonStats_Instincts")
+        self.assertEqual(effects["effect_habit_rare_mimicry_pos_01"]["fields"]["Behaviour"], "DirectDamageModifier")
+        self.assertEqual(effects["effect_habit_rare_mimicry_pos_02"]["fields"]["Behaviour"], "DamageReceivedModifier")
+        self.assertEqual(effects["effect_command_legendary_cleansingwrath_clns_02"]["fields"]
+                         ["AbilityLabelDefs"][0]["key"], "ability_label_positive")
+
     def test_commander_reference_has_separate_sources_and_complete_talents(self) -> None:
         reference = json.loads((ROOT / "data/commanders.json").read_text(encoding="utf-8"))
         audit = json.loads((ROOT / "data/commander_value_audit.json").read_text(encoding="utf-8"))
@@ -157,6 +186,16 @@ class EncyclopediaDataTests(unittest.TestCase):
             self.assertEqual(len({entry["id"] for entry in entries}), len(entries))
             for entry in entries:
                 self.assertTrue({link["route"] for link in entry["related"]}.issubset(routes))
+                for link in entry["related"]:
+                    if "ability" not in link:
+                        continue
+                    self.assertTrue(link["route"].startswith("dragons/"))
+                    dragon = next(item for item in self.data["dragons"] if link["route"] == f"dragons/{item['slug']}")
+                    self.assertIn(link["ability"], {ability["id"] for ability in dragon["abilities"]})
+        self.assertTrue(updates[0]["in_game_verification"])
+        december_entries = [entry for section in updates[0]["sections"] for entry in section["entries"]]
+        self.assertEqual({entry["evidence"] for entry in december_entries},
+                         {"Client files only", "Staged client files", "File comparison"})
         latest = {entry["id"] for section in updates[0]["sections"] for entry in section["entries"]}
         self.assertTrue({item["update_entry"] for item in pois["other_client_descriptions"]}.issubset(latest))
 

@@ -25,11 +25,12 @@
         "Meleys",
         "Rhysarion",
         "Seasmoke",
-        "Tessarion"
+        "Tessarion",
+        "Arulix"
       ],
       "evidence_state": "installed_observed",
       "recommendation_use": "exclude",
-      "claim": "In client 26.12.59367 / 353, the Brisk Might targeter changes to highest Strength, Inspiring Melody splits into separate Initiative and Resistance groups, and Clever Maneuver references Instinct in both scaling rows. These table changes require independent runtime validation before entering recommendation scoring.",
+      "claim": "In client 26.12.59367 / 353, the Brisk Might targeter changes to highest Strength, Inspiring Melody splits into separate Initiative and Resistance groups, and Clever Maneuver references Instinct in both scaling rows. Mimicry swaps the damage-dealt and damage-received modifier types in two rows, and a Cleansing Wrath effect uses the Positive label and text keys. These table changes require independent runtime validation before entering recommendation scoring.",
       "source": "wiki/client-updates/2026-12-10.md"
     },
     {

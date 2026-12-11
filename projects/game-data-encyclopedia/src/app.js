@@ -95,7 +95,10 @@ import { configuredAbility, configuredDescription, configuredSearchTerms, loadCl
   }
 
   function updateCard(update, entry, showTitle = true) {
-    const related = entry.related.map(link => '<a href="#/' + escapeHtml(link.route) + '">' + escapeHtml(link.label) + '</a>').join(" · ");
+    const related = entry.related.map(link => {
+      const ability = link.ability ? "?ability=" + encodeURIComponent(link.ability) : "";
+      return '<a href="#/' + escapeHtml(link.route) + ability + '">' + escapeHtml(link.label) + '</a>';
+    }).join(" · ");
     return '<article class="ability-card"><div class="card-meta"><span class="chip">' + escapeHtml(entry.evidence) + '</span></div>' + (showTitle ? '<h3><a href="' + updateRoute(update, entry) + '">' + escapeHtml(entry.name) + '</a></h3>' : "") + '<p>' + escapeHtml(entry.summary) + '</p>' + (related ? '<p class="panel-note">' + related + '</p>' : "") + '</article>';
   }
 
@@ -125,7 +128,8 @@ import { configuredAbility, configuredDescription, configuredSearchTerms, loadCl
     content.innerHTML = (selected ? '<div class="breadcrumbs"><a href="' + updateRoute(update) + '">All changes in ' + escapeHtml(update.version) + '</a></div>' : "")
       + '<div class="page-heading"><div><p class="eyebrow">Installed Android client · ' + escapeHtml(update.snapshot_date) + '</p><h1>'
       + (selected ? escapeHtml(selected.name) : 'Client update ' + escapeHtml(update.version))
-      + '</h1><p>' + escapeHtml(update.coverage) + '</p>' + reviews + '</div><div class="count">Build ' + escapeHtml(update.version_code) + '</div></div>'
+      + '</h1><p>' + escapeHtml(update.coverage) + '</p>'
+      + (update.in_game_verification ? '<p>' + escapeHtml(update.in_game_verification) + '</p>' : "") + reviews + '</div><div class="count">Build ' + escapeHtml(update.version_code) + '</div></div>'
       + '<div class="detail-layout"><div class="stack">' + sections
       + '</div><aside class="stack detail-aside"><section class="panel"><h2>Build comparison</h2><p class="panel-note">Resource baseline ' + escapeHtml(update.baseline)
       + '</p><dl class="facts">' + facts + '</dl><p><a href="' + escapeHtml(repositoryBase + update.source) + '">Read the full audit</a></p></section></aside></div>';
@@ -334,8 +338,8 @@ import { configuredAbility, configuredDescription, configuredSearchTerms, loadCl
     return `<article class="ability" id="${escapeHtml(ability.id)}">
       <div class="ability-header"><div><span class="ability-kind">${escapeHtml(label(configured?.kind || ability.kind))}</span><h3>${escapeHtml(name)}</h3></div></div>
       ${renderConfiguredAbility(catalog, configured)}
-      <details class="normalized"><summary>Historical wording and interpretation</summary>
-        <p class="panel-note">${escapeHtml(unlock)} · retained for scoring compatibility and source comparison.</p>
+      <details class="normalized"><summary>${ability.evidence.class === "screenshot_confirmed" ? "Previously verified in-game wording" : "Historical wording"} and interpretation</summary>
+        <p class="panel-note">${escapeHtml(unlock)} · historical reference</p>
         ${ability.exact_text.map(text => `<p>${escapeHtml(text)}</p>`).join("")}${relationshipSummary(ability)}
       </details>
     </article>`;
@@ -354,7 +358,7 @@ import { configuredAbility, configuredDescription, configuredSearchTerms, loadCl
       <header class="detail-heading"><div><p class="eyebrow">Dragon record</p><h1>${escapeHtml(dragon.name)}</h1><div class="chips">${evidenceChip(dragon.evidence)}${lifecycleChip(dragon.lifecycle)}<span class="chip">${escapeHtml(dragon.breed)}</span><span class="chip">${escapeHtml(dragon.rarity_tier || "Unknown rarity")}</span></div></div><div class="stable-id">${escapeHtml(dragon.id)}</div></header>
       <div class="detail-layout"><div class="stack">
         ${updates.length ? `<section class="panel"><h2>Client update findings</h2><p>${updates.join(" · ")}</p></section>` : ""}
-        <section class="panel"><h2>Abilities</h2><p class="panel-note">Installed-client configuration from ${escapeHtml(catalog.metadata.snapshot_date)}. Live execution requires separate evidence.</p>${dragon.abilities.map(ability => renderAbility(dragon, ability)).join("")}</section>
+        <section class="panel"><h2>Abilities</h2><p class="panel-note">Client files from ${escapeHtml(catalog.metadata.snapshot_date)}. In-game execution requires separate verification.</p>${dragon.abilities.map(ability => renderAbility(dragon, ability)).join("")}</section>
       </div><aside class="stack detail-aside">
         <section class="panel"><h2>Classification</h2><dl class="facts">
           <div><dt>Breed</dt><dd>${escapeHtml(dragon.breed)}</dd></div>

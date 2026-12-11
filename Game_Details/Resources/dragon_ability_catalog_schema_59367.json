@@ -1,0 +1,13 @@
+{
+  "client_version": "26.12.59367",
+  "version_code": 353,
+  "elf_sha256": "4f1954fb1b2c20650f77a43d00c63bb23586ff0e69cd1f627c18c8293fb6bf31",
+  "metadata_sha256": "5cdaa586afadb8685972f779ea91d00ac12b77e24089719fc8d70d3aae9ffb42",
+  "compatible_field_map": {
+    "client_version": "26.11.58533",
+    "name": "dragon_ability_catalog_schema_58533.json",
+    "sha256": "eec51f3e14aaf8f536437b059f3e009a73776721314014af423acc6231caafd7",
+    "review": "wiki/Dragon-Ability-Catalog.md"
+  },
+  "reviewed_resource_set_sha256": "6c62a4571c7406631dd39a64b8a3cda297fccb165c3c345a6daec78134cf05bb"
+}

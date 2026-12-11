@@ -105,7 +105,7 @@ export function renderConfiguredAbility(catalog, ability) {
     }).join("");
     return `<details><summary>${escapeHtml(ref.key)}</summary>${fieldsList(catalog, fields)}${groups}</details>`;
   }).join("");
-  return `<div class="exact-block"><span class="exact-label">Client ${escapeHtml(catalog.metadata.client_version)} · localization template</span>
+  return `<div class="exact-block"><span class="exact-label">Client files only · ${escapeHtml(catalog.metadata.client_version)} localization</span>
     <p class="client-template">${escapeHtml(description || "Localized template unavailable")}</p>
     ${description?.includes("{") ? "<p class=\"panel-note\">Braced fields depend on client configuration or progression.</p>" : ""}</div>
     <div class="client-configuration"><p class="panel-note">Configured ability and effect groups</p>${variants}</div>`;
