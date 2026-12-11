@@ -1,0 +1,1270 @@
+{
+  "client_version": "26.11.58533",
+  "version_code": 347,
+  "elf_sha256": "bec5224f792b372368d4f2246553091ed480ded259764f2ca379aeca91d1e7f7",
+  "metadata_sha256": "22157f079611d3566f1464de6ed96d99272e056ab336ae99e8ca3d915cbe4736",
+  "collector_revision": "3dc93418e6a199227680ab3138db9861c52a503c",
+  "native_reader_proof_sha256": "b9d121cf2a5a8328e94c7333cd96320f874886782feb8093794579fd34e0fcef",
+  "native_reader_verified_fields": {
+    "DragonAbilitiesTable": [
+      4
+    ],
+    "DragonEffectGroupsTable": [
+      7,
+      8,
+      14,
+      17
+    ],
+    "DragonEffectsTable": [
+      2
+    ],
+    "DragonTargeterTable": [
+      4
+    ],
+    "DragonAbilityConditionsTable": [
+      2,
+      3,
+      5,
+      6
+    ]
+  },
+  "tables": {
+    "DragonAbilitiesTable": {
+      "stem": "dragonAbilitiesTable_merged",
+      "model": "DragonAbility",
+      "declaration_sha256": "0d4d114dc6c06b581a2f6fe1c8f85a77cbe2780faf7ac2a4a91745c82fcde57b",
+      "fields": {
+        "1": [
+          "Id",
+          "DataID",
+          null
+        ],
+        "2": [
+          "Type",
+          "DragonAbilityType",
+          null
+        ],
+        "3": [
+          "TriggerChanceProgression",
+          "DataID",
+          "ProgressionTable"
+        ],
+        "4": [
+          "EffectGroups",
+          "List<DataID>",
+          "DragonEffectGroupsTable"
+        ],
+        "5": [
+          "ActiveRounds",
+          "List<Int32>",
+          null
+        ],
+        "6": [
+          "TriggerPhase",
+          "DragonTriggerPhase",
+          null
+        ],
+        "7": [
+          "TriggerType",
+          "DragonTriggerType",
+          null
+        ],
+        "9": [
+          "TriggerChanceProgressionWithSource",
+          "DataID",
+          "DragonProgressionWithSourceTable"
+        ],
+        "10": [
+          "LocNameToken",
+          "string",
+          null
+        ],
+        "11": [
+          "HideProgressionInClient",
+          "bool",
+          null
+        ]
+      }
+    },
+    "DragonEffectGroupsTable": {
+      "stem": "dragonEffectGroupsTable_merged",
+      "model": "DragonEffectGroup",
+      "declaration_sha256": "47ae03f9415a30f65c1889cd84ce91a20cc43a550386a1a041792ba22ccb2101",
+      "fields": {
+        "1": [
+          "Id",
+          "DataID",
+          null
+        ],
+        "2": [
+          "Type",
+          "DragonEffectGroupType",
+          null
+        ],
+        "3": [
+          "DurationRounds",
+          "Nullable<Int32>",
+          null
+        ],
+        "7": [
+          "Effects",
+          "List<DataID>",
+          "DragonEffectsTable"
+        ],
+        "8": [
+          "TriggerChanceProgression",
+          "DataID",
+          "ProgressionTable"
+        ],
+        "9": [
+          "ActiveRounds",
+          "List<Int32>",
+          null
+        ],
+        "12": [
+          "TargetPoolBehaviorType",
+          "TargetPoolBehaviorType",
+          null
+        ],
+        "14": [
+          "ActCheckType",
+          "ActCheckType",
+          null
+        ],
+        "15": [
+          "MaxStacks",
+          "int",
+          null
+        ],
+        "16": [
+          "HideInClient",
+          "bool",
+          null
+        ],
+        "17": [
+          "TargeterDef",
+          "DataID",
+          "DragonTargeterTable"
+        ],
+        "18": [
+          "LayeringLimit",
+          "int",
+          null
+        ],
+        "19": [
+          "StackingLimit",
+          "int",
+          null
+        ],
+        "20": [
+          "TriggerChanceProgressionWithSource",
+          "DataID",
+          "DragonProgressionWithSourceTable"
+        ],
+        "21": [
+          "RemoveOnSourceKilled",
+          "bool",
+          null
+        ],
+        "22": [
+          "LocNameToken",
+          "string",
+          null
+        ],
+        "23": [
+          "HideProgressionInClient",
+          "bool",
+          null
+        ],
+        "24": [
+          "MaxActivationsPerRound",
+          "int",
+          null
+        ],
+        "25": [
+          "MaxActivationsPerBattle",
+          "int",
+          null
+        ]
+      }
+    },
+    "DragonEffectsTable": {
+      "stem": "dragonEffectsTable_merged",
+      "model": "DragonEffect",
+      "declaration_sha256": "cadc2b915c624dae43dc04347f258c4f5568cd29720b86c6db5fec1184c9cba1",
+      "fields": {
+        "1": [
+          "Id",
+          "DataID",
+          null
+        ],
+        "2": [
+          "Behaviour",
+          "DragonEffectBehaviour",
+          null
+        ],
+        "3": [
+          "DamageType",
+          "DragonEffectDamageType",
+          null
+        ],
+        "4": [
+          "StatMod",
+          "DataID",
+          "DragonStatTable"
+        ],
+        "5": [
+          "BaseModProgression",
+          "DataID",
+          "ProgressionTable"
+        ],
+        "6": [
+          "ScalarStat",
+          "DataID",
+          "DragonStatTable"
+        ],
+        "7": [
+          "ScalarMod",
+          "Nullable<Single>",
+          null
+        ],
+        "8": [
+          "StatusChange",
+          "DragonEffectStatusChange",
+          null
+        ],
+        "9": [
+          "TurnPriorityChange",
+          "int",
+          null
+        ],
+        "11": [
+          "LocNameToken",
+          "string",
+          null
+        ],
+        "12": [
+          "LocSummaryDescToken",
+          "string",
+          null
+        ],
+        "13": [
+          "LocDetailedDescToken",
+          "string",
+          null
+        ],
+        "14": [
+          "Icon",
+          "string",
+          null
+        ],
+        "15": [
+          "ChanceProgression",
+          "DataID",
+          "ProgressionTable"
+        ],
+        "19": [
+          "TargetTypeOverride",
+          "DragonTargetTypeOverride",
+          null
+        ],
+        "20": [
+          "TargetRangeOverride",
+          "DragonTargetRangeOverride",
+          null
+        ],
+        "21": [
+          "AffectedActionTargetTypes",
+          "List<DragonEffectGroupTargetType>",
+          null
+        ],
+        "22": [
+          "AffectedActionSourceTypes",
+          "List<DragonActionSourceType>",
+          null
+        ],
+        "23": [
+          "SuppressionType",
+          "DragonEffectSuppressionType",
+          null
+        ],
+        "24": [
+          "SuppressionLimit",
+          "int",
+          null
+        ],
+        "25": [
+          "AffectedDamageTypes",
+          "List<DragonEffectDamageType>",
+          null
+        ],
+        "26": [
+          "AffectedTriggerPhases",
+          "List<DragonEffectTriggerPhase>",
+          null
+        ],
+        "27": [
+          "AffectedTriggerTypes",
+          "List<DragonEffectTriggerType>",
+          null
+        ],
+        "28": [
+          "StateModPriority",
+          "int",
+          null
+        ],
+        "29": [
+          "HideInClient",
+          "bool",
+          null
+        ],
+        "30": [
+          "AbilityLabelDefs",
+          "List<DataID>",
+          "DragonAbilityLabelTable"
+        ],
+        "31": [
+          "AffectedActionOutcomeTypes",
+          "List<ActionOutcomeType>",
+          null
+        ],
+        "32": [
+          "DeflectionSplitType",
+          "DeflectionSplitType",
+          null
+        ],
+        "33": [
+          "ApplicationTimeTargeterDef",
+          "DataID",
+          "DragonTargeterTable"
+        ],
+        "34": [
+          "PersistentTargeterDef",
+          "DataID",
+          "DragonTargeterTable"
+        ],
+        "35": [
+          "BaseModProgressionWithSource",
+          "DataID",
+          "DragonProgressionWithSourceTable"
+        ],
+        "36": [
+          "ChanceProgressionWithSource",
+          "DataID",
+          "DragonProgressionWithSourceTable"
+        ],
+        "37": [
+          "HideProgressionInClient",
+          "bool",
+          null
+        ],
+        "38": [
+          "ProgressionLocNameToken",
+          "string",
+          null
+        ],
+        "39": [
+          "AffectedActionLifecycleEventTypes",
+          "List<ActionLifecycleEventType>",
+          null
+        ],
+        "40": [
+          "AbilityDef",
+          "DataID",
+          "DragonAbilitiesTable"
+        ],
+        "41": [
+          "AffectsKillingHits",
+          "List<Boolean>",
+          null
+        ],
+        "42": [
+          "CheckSource",
+          "bool",
+          null
+        ],
+        "43": [
+          "AffectedRounds",
+          "List<Int32>",
+          null
+        ],
+        "44": [
+          "AffectedTurns",
+          "List<Int32>",
+          null
+        ],
+        "45": [
+          "HideInDetailedBR",
+          "bool",
+          null
+        ],
+        "46": [
+          "SourceApplicationTimeTargeterDef",
+          "DataID",
+          "DragonTargeterTable"
+        ],
+        "47": [
+          "SourcePersistentTargeterDef",
+          "DataID",
+          "DragonTargeterTable"
+        ]
+      }
+    },
+    "DragonTargeterTable": {
+      "stem": "dragonTargeterTable_merged",
+      "model": "DragonTargeter",
+      "declaration_sha256": "db2a3a03d59436c70cf4d003cb8f6de73fb0c40f556af1c32c1ee9de0870d04c",
+      "fields": {
+        "1": [
+          "Id",
+          "DataID",
+          null
+        ],
+        "2": [
+          "TargetType",
+          "DragonEffectGroupTargetType",
+          null
+        ],
+        "3": [
+          "TargetRange",
+          "DragonEffectGroupTargetRange",
+          null
+        ],
+        "4": [
+          "PreSelectionFilterCondition",
+          "DataID",
+          "DragonAbilityConditionsTable"
+        ],
+        "5": [
+          "Prioritizers",
+          "List<DataID>",
+          "DragonTargetPrioritizersTable"
+        ],
+        "6": [
+          "NumberOfTargets",
+          "Nullable<Int32>",
+          null
+        ],
+        "7": [
+          "PostSelectionFilterCondition",
+          "DataID",
+          "DragonAbilityConditionsTable"
+        ],
+        "8": [
+          "AllowedCombatantTypes",
+          "List<CombatantType>",
+          null
+        ]
+      }
+    },
+    "DragonAbilityConditionsTable": {
+      "stem": "dragonAbilityConditionsTable_merged",
+      "model": "DragonAbilityCondition",
+      "declaration_sha256": "d6ddd406072ecb2d21b735a03d1d609a9b1ae83020bdd271431baa970cbbf948",
+      "fields": {
+        "1": [
+          "Id",
+          "DataID",
+          null
+        ],
+        "2": [
+          "Type",
+          "DragonAbilityConditionType",
+          null
+        ],
+        "3": [
+          "ApplyTo",
+          "DragonAbilityApplyTo",
+          null
+        ],
+        "4": [
+          "SubConditions",
+          "List<DataID>",
+          "DragonAbilityConditionsTable"
+        ],
+        "5": [
+          "LowerBound",
+          "double",
+          null
+        ],
+        "6": [
+          "UpperBound",
+          "double",
+          null
+        ],
+        "7": [
+          "Stat",
+          "DataID",
+          "DragonStatTable"
+        ],
+        "9": [
+          "BattleType",
+          "DragonAbilityBattleType",
+          null
+        ],
+        "10": [
+          "DeploymentLane",
+          "DragonAbilityDeploymentLane",
+          null
+        ],
+        "11": [
+          "Breed",
+          "DataID",
+          "DragonBreedTable"
+        ],
+        "12": [
+          "TroopDef",
+          "DataID",
+          null
+        ],
+        "13": [
+          "MarchType",
+          "DragonAbilityMarchType",
+          null
+        ],
+        "14": [
+          "TerritoryType",
+          "DragonAbilityTerritoryType",
+          null
+        ],
+        "15": [
+          "AttackingSide",
+          "bool",
+          null
+        ],
+        "16": [
+          "LabelDef",
+          "DataID",
+          "DragonAbilityLabelTable"
+        ],
+        "17": [
+          "AllowedCombatantTypes",
+          "List<CombatantType>",
+          null
+        ]
+      }
+    },
+    "DragonAbilityLabelTable": {
+      "stem": "dragonAbilityLabelTable_merged",
+      "model": "DragonAbilityLabel",
+      "declaration_sha256": "deac9753ca240c0b91e99e9df9e6f64ea0e28b970e2c42bb23e828d2d3322a77",
+      "fields": {
+        "1": [
+          "StackLimit",
+          "int",
+          null
+        ],
+        "2": [
+          "LocNameToken",
+          "string",
+          null
+        ],
+        "3": [
+          "HideInDetailedBR",
+          "bool",
+          null
+        ]
+      }
+    },
+    "DragonProgressionWithSourceTable": {
+      "stem": "dragonProgressionWithSourceTable_merged",
+      "model": "DragonProgressionWithSource",
+      "declaration_sha256": "e430d2e4e36dae2879ad171fd1cafc4b7a844b89923f5cf38d7f2453fbf089c5",
+      "fields": {
+        "1": [
+          "ProgressionDef",
+          "DataID",
+          "ProgressionTable"
+        ],
+        "2": [
+          "AbilityProgressionSource",
+          "AbilityProgressionSourceType",
+          null
+        ],
+        "3": [
+          "DragonAbilitySlotIndex",
+          "uint",
+          null
+        ]
+      }
+    },
+    "DragonTargetPrioritizersTable": {
+      "stem": "DragonTargetPrioritizersTable",
+      "model": "DragonTargetPrioritizer",
+      "declaration_sha256": "f8e771517bfa5f591468413c2288d41201874de6f39f01cb3e0ab38c25f90741",
+      "fields": {
+        "1": [
+          "Id",
+          "DataID",
+          null
+        ],
+        "2": [
+          "Type",
+          "DragonTargetPrioritizerType",
+          null
+        ],
+        "3": [
+          "StatDID",
+          "DataID",
+          "DragonStatTable"
+        ],
+        "4": [
+          "SubPrioritizerDID",
+          "DataID",
+          "DragonTargetPrioritizersTable"
+        ],
+        "5": [
+          "ConditionDID",
+          "DataID",
+          "DragonAbilityConditionsTable"
+        ]
+      }
+    },
+    "DragonStatTable": {
+      "stem": "DragonStatTable",
+      "model": "DragonStat",
+      "declaration_sha256": "f856088e4e0b0b7f24905943d14d7030818af6b82df9413a82cc5c12828acc6d",
+      "fields": {
+        "1": [
+          "Name",
+          "string",
+          null
+        ],
+        "2": [
+          "Description",
+          "string",
+          null
+        ],
+        "3": [
+          "IconSpriteName",
+          "string",
+          null
+        ]
+      }
+    },
+    "DragonBreedTable": {
+      "stem": "DragonBreedTable",
+      "model": "DragonBreed",
+      "declaration_sha256": "a3f23b6bf2a24efa3119ef0d194b5f0c4e693e48c713b22f076e7f070669d082",
+      "fields": {
+        "1": [
+          "Name",
+          "string",
+          null
+        ],
+        "2": [
+          "Description",
+          "string",
+          null
+        ],
+        "3": [
+          "IconSpriteName",
+          "string",
+          null
+        ],
+        "4": [
+          "DragonEggStatuses",
+          "List<DragonEggStatus>",
+          null
+        ],
+        "5": [
+          "NewEggIcon",
+          "string",
+          null
+        ],
+        "6": [
+          "StrengthProperty",
+          "DataID",
+          "CalculationTable"
+        ],
+        "7": [
+          "InstinctsProperty",
+          "DataID",
+          "CalculationTable"
+        ],
+        "8": [
+          "IntelligenceProperty",
+          "DataID",
+          "CalculationTable"
+        ],
+        "9": [
+          "SpeedProperty",
+          "DataID",
+          "CalculationTable"
+        ],
+        "10": [
+          "AllStatsProperty",
+          "DataID",
+          "CalculationTable"
+        ],
+        "11": [
+          "HabitStarCost",
+          "DataID",
+          "ItemTable"
+        ],
+        "13": [
+          "HabitRankCostProgressions",
+          "List<DataID>",
+          "ProgressionTable"
+        ],
+        "14": [
+          "TileDefenderXPProperty",
+          "DataID",
+          "CalculationTable"
+        ]
+      }
+    },
+    "ProgressionTable": {
+      "stem": "progressionTable_merged"
+    },
+    "DragonTable": {
+      "stem": "dragonTable_merged",
+      "model": "Dragon",
+      "declaration_sha256": "17494d67a9e7cc679234e4f402fe93f56bc1122352707c4fee6c738b1e25f5b5",
+      "fields": {
+        "1": [
+          "Name",
+          "string",
+          null
+        ],
+        "2": [
+          "Description",
+          "string",
+          null
+        ],
+        "3": [
+          "IconSpriteName",
+          "string",
+          null
+        ],
+        "4": [
+          "Rarity",
+          "DataID",
+          "DragonRarityTable"
+        ],
+        "5": [
+          "Affinity",
+          "DataID",
+          "DragonAffinityTable"
+        ],
+        "6": [
+          "Breed",
+          "DataID",
+          "DragonBreedTable"
+        ],
+        "7": [
+          "Shard",
+          "DataID",
+          "ItemTable"
+        ],
+        "8": [
+          "UniqueCommands",
+          "List<DataID>",
+          "DragonCommandsTable"
+        ],
+        "9": [
+          "Habits",
+          "List<DataID>",
+          "DragonHabitsTable"
+        ],
+        "10": [
+          "Stats",
+          "List<DataID>",
+          null
+        ],
+        "11": [
+          "StatProgressions",
+          "List<DataID>",
+          null
+        ],
+        "12": [
+          "LowLoD",
+          "List<DataID>",
+          "DragonPrefabProgressionTable"
+        ],
+        "13": [
+          "HighLoD",
+          "List<DataID>",
+          "DragonPrefabProgressionTable"
+        ],
+        "14": [
+          "PlayerFacing",
+          "bool",
+          null
+        ],
+        "15": [
+          "StrengthLevelStatProgression",
+          "DataID",
+          "ProgressionTable"
+        ],
+        "16": [
+          "IntelligenceLevelStatProgression",
+          "DataID",
+          "ProgressionTable"
+        ],
+        "17": [
+          "InstinctsLevelStatProgression",
+          "DataID",
+          "ProgressionTable"
+        ],
+        "18": [
+          "SpeedLevelStatProgression",
+          "DataID",
+          "ProgressionTable"
+        ],
+        "19": [
+          "TroopCapacityLevelProgression",
+          "DataID",
+          "ProgressionTable"
+        ],
+        "20": [
+          "StaminaItem",
+          "DataID",
+          "ItemTable"
+        ],
+        "21": [
+          "MarchSpeed",
+          "int",
+          null
+        ],
+        "22": [
+          "PrefabMinPoolSize",
+          "int",
+          null
+        ],
+        "23": [
+          "PrefabMaxPoolSize",
+          "int",
+          null
+        ],
+        "24": [
+          "StrengthStarStatProgression",
+          "DataID",
+          "ProgressionTable"
+        ],
+        "25": [
+          "IntelligenceStarStatProgression",
+          "DataID",
+          "ProgressionTable"
+        ],
+        "26": [
+          "InstinctsStarStatProgression",
+          "DataID",
+          "ProgressionTable"
+        ],
+        "27": [
+          "SpeedStarStatProgression",
+          "DataID",
+          "ProgressionTable"
+        ],
+        "28": [
+          "TroopCapacityStarProgression",
+          "DataID",
+          "ProgressionTable"
+        ],
+        "29": [
+          "Scale",
+          "List<DataID>",
+          "DragonPrefabProgressionTable"
+        ],
+        "30": [
+          "Rotation",
+          "List<DataID>",
+          "DragonPrefabProgressionTable"
+        ],
+        "31": [
+          "IsDisabledInCombat",
+          "bool",
+          null
+        ],
+        "32": [
+          "AttributionType",
+          "AttributionType",
+          null
+        ],
+        "33": [
+          "StartingAbilityLabelDefs",
+          "List<DataID>",
+          "DragonAbilityLabelTable"
+        ],
+        "34": [
+          "LevelPower",
+          "DataID",
+          "DragonPowerSourceTable"
+        ],
+        "35": [
+          "StarPower",
+          "DataID",
+          "DragonPowerSourceTable"
+        ],
+        "36": [
+          "AffinityAbilityDef",
+          "DataID",
+          "DragonAbilitiesTable"
+        ],
+        "37": [
+          "PvEName",
+          "string",
+          null
+        ],
+        "38": [
+          "PvEIconSpriteName",
+          "string",
+          null
+        ],
+        "39": [
+          "DragonHabitEventscoreProgression",
+          "DataID",
+          "ProgressionTable"
+        ],
+        "40": [
+          "KVP",
+          "string",
+          null
+        ]
+      }
+    },
+    "DragonCommandsTable": {
+      "stem": "dragonCommandsTable_merged",
+      "model": "DragonCommand",
+      "declaration_sha256": "bd94882816c510588086df855b9ad4064d3f8b3971720358083147688b00f504",
+      "fields": {
+        "1": [
+          "Id",
+          "DataID",
+          null
+        ],
+        "2": [
+          "LocNameToken",
+          "string",
+          null
+        ],
+        "3": [
+          "LocDescToken",
+          "string",
+          null
+        ],
+        "4": [
+          "Icon",
+          "string",
+          null
+        ],
+        "5": [
+          "Rarity",
+          "DataID",
+          "DragonCommandRaritiesTable"
+        ],
+        "6": [
+          "Shard",
+          "DataID",
+          "ItemTable"
+        ],
+        "7": [
+          "PropertyTags",
+          "List<String>",
+          null
+        ],
+        "8": [
+          "AbilityLevels",
+          "List<DataID>",
+          "DragonAbilitiesTable"
+        ],
+        "9": [
+          "AbilityRanks",
+          "List<DataID>",
+          "DragonAbilitiesTable"
+        ],
+        "10": [
+          "DragonRequirements",
+          "List<DragonRequirement>",
+          null
+        ],
+        "11": [
+          "LocDetailedDescToken",
+          "string",
+          null
+        ]
+      }
+    },
+    "DragonHabitsTable": {
+      "stem": "dragonHabitsTable_merged",
+      "model": "DragonHabit",
+      "declaration_sha256": "2e7110a7dd6c050791f3f3752a67f25f5f0b3b155fba2712ad8e208a785edf5d",
+      "fields": {
+        "1": [
+          "Id",
+          "DataID",
+          null
+        ],
+        "2": [
+          "LocNameToken",
+          "string",
+          null
+        ],
+        "3": [
+          "LocDescToken",
+          "string",
+          null
+        ],
+        "4": [
+          "Icon",
+          "string",
+          null
+        ],
+        "5": [
+          "AbilityRanks",
+          "List<DataID>",
+          "DragonAbilitiesTable"
+        ]
+      }
+    }
+  },
+  "enums": {
+    "AbilityProgressionSourceType": {
+      "0": "None",
+      "1": "Self",
+      "2": "HabitSlotRank",
+      "3": "CommandSlotLevel",
+      "4": "CommandSlotRank",
+      "5": "TalentSlotRank"
+    },
+    "ActCheckType": {
+      "0": "None",
+      "1": "TriggerChance",
+      "2": "InheritPreviousChanceCheck",
+      "3": "PreviousCheckAlsoPass"
+    },
+    "ActionLifecycleEventType": {
+      "0": "None",
+      "1": "Apply",
+      "2": "Expire",
+      "3": "Refresh",
+      "4": "Deflect"
+    },
+    "ActionOutcomeType": {
+      "0": "None",
+      "1": "Damage",
+      "2": "StatMod",
+      "3": "DamageOutputMod",
+      "4": "StatusChange",
+      "5": "Recover",
+      "6": "TurnPriorityMod",
+      "7": "TargetingMod",
+      "8": "LabelsMod",
+      "9": "SuppressionMod",
+      "10": "TriggerChanceMod",
+      "11": "DamageReceivedMod",
+      "12": "RecoveryOutputMod",
+      "13": "RecoveryReceivedMod",
+      "14": "TileDamageMod",
+      "15": "DeflectionsMod",
+      "16": "OnActionLifecycleEventWatcher",
+      "17": "TimeWatcher",
+      "18": "CombatantTurnWatcher"
+    },
+    "AttributionType": {
+      "0": "empty",
+      "1": "generic",
+      "2": "hotd"
+    },
+    "CombatantType": {
+      "0": "None",
+      "1": "Dragon",
+      "2": "Commander"
+    },
+    "DeflectionSplitType": {
+      "0": "None",
+      "1": "Even",
+      "2": "EvenWithSource"
+    },
+    "DragonAbilityApplyTo": {
+      "0": "None",
+      "1": "Source",
+      "2": "Target",
+      "3": "AnyAlly",
+      "4": "AnyEnemy"
+    },
+    "DragonAbilityBattleType": {
+      "0": "None",
+      "1": "PlayerDefender",
+      "2": "NPCDefender"
+    },
+    "DragonAbilityConditionType": {
+      "0": "None",
+      "1": "HasLabel",
+      "2": "MeetsTroopThreshold",
+      "3": "MeetsStarRatingThreshold",
+      "4": "MeetsXPLevelThreshold",
+      "5": "MeetsStatThreshold",
+      "6": "MeetsLabelStackThreshold",
+      "7": "HasTroopType",
+      "8": "IsMarchType",
+      "9": "IsBreed",
+      "10": "InDeploymentLane",
+      "11": "IsTerritoryType",
+      "12": "CompoundOR",
+      "13": "CompoundAND",
+      "14": "CompoundNOR",
+      "15": "CompoundNAND",
+      "16": "IsBattleType",
+      "17": "IsSide",
+      "18": "IsCombatantType"
+    },
+    "DragonAbilityDeploymentLane": {
+      "0": "None",
+      "1": "LeftFlank",
+      "2": "Vanguard",
+      "3": "RightFlank"
+    },
+    "DragonAbilityMarchType": {
+      "0": "None"
+    },
+    "DragonAbilityTerritoryType": {
+      "0": "None",
+      "1": "Stone",
+      "2": "Food",
+      "3": "Wood",
+      "4": "Iron",
+      "5": "SeatOfPower",
+      "6": "Town",
+      "7": "Castle",
+      "8": "Landmark",
+      "9": "Capital",
+      "10": "Harbor",
+      "11": "Tunnel",
+      "12": "Ruin",
+      "13": "DragonSanctum",
+      "14": "Bridge",
+      "15": "TownPRG",
+      "16": "Stronghold",
+      "17": "Crossing"
+    },
+    "DragonAbilityType": {
+      "0": "Active",
+      "1": "Passive",
+      "2": "AttackMod"
+    },
+    "DragonActionSourceType": {
+      "0": "None",
+      "1": "BasicAttack",
+      "2": "Habit",
+      "3": "Command",
+      "4": "Affinity",
+      "5": "Property",
+      "6": "Talent"
+    },
+    "DragonEffectBehaviour": {
+      "0": "Damage",
+      "1": "FlatModifier",
+      "2": "PercentModifier",
+      "3": "DirectDamageModifier",
+      "4": "StatusChange",
+      "5": "Recover",
+      "6": "TurnPriorityChange",
+      "7": "FullTargetingModifier",
+      "8": "TargetingParametersModifier",
+      "9": "DoNothing",
+      "10": "LabelsModifier",
+      "11": "SuppressionModifier",
+      "12": "DamageReceivedModifier",
+      "13": "TriggerChanceModifier",
+      "14": "RecoveryOutputModifier",
+      "15": "RecoveryReceivedModifier",
+      "16": "TileDamageModifier",
+      "17": "DeflectionsModifier",
+      "18": "OnActionLifecycleEventWatcher",
+      "19": "TimeWatcher",
+      "20": "CombatantTurnWatcher",
+      "21": "OnEndDurationWatcher"
+    },
+    "DragonEffectDamageType": {
+      "0": "None",
+      "1": "Physical",
+      "2": "Tactical",
+      "3": "DragonFire"
+    },
+    "DragonEffectGroupTargetRange": {
+      "0": "None",
+      "1": "SameLane",
+      "2": "Any",
+      "3": "WithinAdjacency"
+    },
+    "DragonEffectGroupTargetType": {
+      "0": "None",
+      "1": "Enemy",
+      "2": "Self",
+      "3": "OtherAlly",
+      "4": "AnyAlly",
+      "5": "AnyOther",
+      "6": "Any"
+    },
+    "DragonEffectGroupType": {
+      "0": "Instant",
+      "1": "Passive",
+      "2": "Timed"
+    },
+    "DragonEffectStatusChange": {
+      "0": "None",
+      "1": "Stun",
+      "2": "Stagger",
+      "4": "Overwhelm"
+    },
+    "DragonEffectSuppressionType": {
+      "0": "None",
+      "1": "Cleanse",
+      "2": "Immunity"
+    },
+    "DragonEffectTriggerPhase": {
+      "0": "None",
+      "1": "Preparation",
+      "2": "Action"
+    },
+    "DragonEffectTriggerType": {
+      "0": "None",
+      "1": "Auto",
+      "2": "AttackMod"
+    },
+    "DragonTargetPrioritizerType": {
+      "0": "None",
+      "1": "Reverse",
+      "2": "TroopCount",
+      "3": "Stat",
+      "4": "Condition"
+    },
+    "DragonTargetRangeOverride": {
+      "0": "None",
+      "1": "NoOverride",
+      "2": "SameLane",
+      "3": "Any",
+      "4": "WithinAdjacency"
+    },
+    "DragonTargetTypeOverride": {
+      "0": "None",
+      "1": "Enemy",
+      "2": "Self",
+      "3": "OtherAlly",
+      "4": "AnyAlly",
+      "5": "AnyOther",
+      "6": "Any",
+      "7": "NoOverride"
+    },
+    "DragonTriggerPhase": {
+      "0": "None",
+      "1": "Preparation",
+      "2": "Action"
+    },
+    "DragonTriggerType": {
+      "0": "None",
+      "1": "Auto",
+      "2": "AttackMod"
+    },
+    "TargetPoolBehaviorType": {
+      "0": "None",
+      "1": "FromLanes",
+      "2": "CopyLastEffectGroup",
+      "3": "CopyBasicAttack",
+      "4": "ExcludeLastEffectGroup",
+      "5": "ExcludeBasicAttack"
+    }
+  }
+}

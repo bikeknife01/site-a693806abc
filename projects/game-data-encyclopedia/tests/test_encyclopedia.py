@@ -42,6 +42,37 @@ class EncyclopediaDataTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.data = BUILDER.build_data(ROOT)
 
+    def test_installed_ability_catalog_covers_all_web_ability_links(self) -> None:
+        catalog = json.loads((ROOT / "data/dragon_ability_catalog.json").read_bytes())
+        self.assertFalse(catalog["metadata"]["planner_scoring_eligible"])
+        self.assertEqual(catalog["metadata"]["runtime_validation"], "unvalidated")
+        self.assertEqual(set(catalog["dragons"]), {dragon["slug"] for dragon in self.data["dragons"]})
+        for dragon in self.data["dragons"]:
+            templates = catalog["dragons"][dragon["slug"]]["abilities"]
+            self.assertEqual(set(templates), {ability["client_key"] for ability in dragon["abilities"]})
+            self.assertTrue(all(template["name"]["display_text"] for template in templates.values()))
+
+        def walk(value):
+            if isinstance(value, list):
+                for item in value:
+                    walk(item)
+            elif isinstance(value, dict):
+                if {"table", "key"} <= value.keys() and value.get("status") != "unresolved":
+                    self.assertIn(value["key"], catalog["definitions"][value["table"]])
+                else:
+                    for item in value.values():
+                        walk(item)
+
+        walk(catalog)
+        groups = catalog["definitions"]["DragonEffectGroupsTable"]
+        first = groups["effectgroup_habit_epic_instillfear_enemy_01"]["fields"]
+        second = groups["effectgroup_habit_epic_instillfear_enemy_02"]["fields"]
+        progressions = catalog["definitions"]["ProgressionTable"]
+        self.assertEqual(first["ActCheckType"], "TriggerChance")
+        self.assertEqual(progressions[first["TriggerChanceProgression"]["key"]]["values"], [0.25])
+        self.assertEqual(second["ActCheckType"], "PreviousCheckAlsoPass")
+        self.assertEqual(progressions[second["TriggerChanceProgression"]["key"]]["values"], [1.0])
+
     def test_commander_reference_has_separate_sources_and_complete_talents(self) -> None:
         reference = json.loads((ROOT / "data/commanders.json").read_text(encoding="utf-8"))
         audit = json.loads((ROOT / "data/commander_value_audit.json").read_text(encoding="utf-8"))

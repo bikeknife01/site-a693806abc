@@ -1,3 +1,5 @@
+import { configuredAbility, configuredDescription, configuredSearchTerms, loadClientAbilities, renderConfiguredAbility } from "./client-abilities.mjs";
+
 (() => {
   "use strict";
 
@@ -7,6 +9,7 @@
   const version = document.querySelector("#dataset-version");
   const toolSwitcher = document.querySelector("#tool-switcher");
   let data;
+  let catalog;
   let changesData;
   let changesError;
   let commandersData;
@@ -51,12 +54,8 @@
 
   function buildDocuments() {
     const dragonDocs = data.dragons.map(dragon => {
-      const abilityText = dragon.abilities.flatMap(ability => [
-        ability.name,
-        ...ability.exact_text,
-        ...ability.normalized.damage_types,
-        ...ability.normalized.schedules,
-        ...ability.normalized.target_hints,
+      const abilityText = Object.entries(catalog.dragons[dragon.slug]?.abilities || {}).flatMap(([key, ability]) => [
+        key, ability.name?.display_text, configuredDescription(ability), ...configuredSearchTerms(catalog, ability),
       ]);
       const affinities = (dragon.troop_affinities.positive || []).flatMap(item => [item, `${item} affinity`]);
       return {
@@ -216,9 +215,10 @@
     if (item.entity_type === "poi_reference") return `<a class="entity-card" href="${linkFor(item)}"><div class="card-meta"><span class="life-chip staged">Staged</span></div><h2>${escapeHtml(item.name)}</h2><p>Alpha Seat of Power reference · location unverified</p><div class="card-footer"><span>Regional bonuses</span><span>View reference →</span></div></a>`;
     if (item.entity_type === "commander") return `<a class="entity-card" href="${linkFor(item)}"><div class="card-meta"><span class="chip">${item.lifecycle ? escapeHtml(label(item.lifecycle)) : "Official guide · client text"}</span></div><h2>${escapeHtml(item.name)}</h2><p>${escapeHtml(item.traits.join(" · ") || item.evidence_note || "")}</p><div class="card-footer"><span>3 talent descriptions</span><span>View guide →</span></div></a>`;
     if (item.entity_type === "dragon") {
-      const abilityNames = item.abilities.slice(0, 3).map(ability => ability.name).join(" · ");
+      const abilityNames = Object.values(catalog.dragons[item.slug]?.abilities || {}).slice(0, 3)
+        .map(ability => ability.name?.display_text).filter(Boolean).join(" · ");
       return `<a class="entity-card" href="${linkFor(item)}">
-        <div class="card-meta">${evidenceChip(item.evidence)}${lifecycleChip(item.lifecycle)}</div>
+        <div class="card-meta"><span class="chip">Client configuration</span>${lifecycleChip(item.lifecycle)}</div>
         <h2>${escapeHtml(item.name)}</h2>
         <div class="chips"><span class="chip">${escapeHtml(item.breed)}</span><span class="chip">${escapeHtml(item.rarity_tier || item.rarity_label || "Unknown rarity")}</span></div>
         <p>${escapeHtml(abilityNames)}</p>
@@ -327,13 +327,17 @@
     </dl></section>`;
   }
 
-  function renderAbility(ability) {
+  function renderAbility(dragon, ability) {
+    const configured = configuredAbility(catalog, dragon.slug, ability.id);
+    const name = configured?.name?.display_text || ability.name;
     const unlock = ability.unlock.level ? `Level ${ability.unlock.level}` : ability.unlock.star_rank ? `${ability.unlock.star_rank} Stars` : "Core ability";
     return `<article class="ability" id="${escapeHtml(ability.id)}">
-      <div class="ability-header"><div><span class="ability-kind">${escapeHtml(label(ability.kind))}</span><h3>${escapeHtml(ability.name)}</h3></div><span class="chip">${escapeHtml(unlock)}</span></div>
-      ${ability.exact_text.map(text => `<div class="exact-block"><span class="exact-label">Exact source wording</span><p>${escapeHtml(text)}</p></div>`).join("")}
-      <div class="normalized"><span class="normalized-label">Normalized interpretation</span>${relationshipSummary(ability)}</div>
-      ${ability.evidence.uncertainty.length ? `<p class="panel-note">Client template contains unresolved values; see record uncertainty.</p>` : ""}
+      <div class="ability-header"><div><span class="ability-kind">${escapeHtml(label(configured?.kind || ability.kind))}</span><h3>${escapeHtml(name)}</h3></div></div>
+      ${renderConfiguredAbility(catalog, configured)}
+      <details class="normalized"><summary>Historical wording and interpretation</summary>
+        <p class="panel-note">${escapeHtml(unlock)} · retained for scoring compatibility and source comparison.</p>
+        ${ability.exact_text.map(text => `<p>${escapeHtml(text)}</p>`).join("")}${relationshipSummary(ability)}
+      </details>
     </article>`;
   }
 
@@ -350,7 +354,7 @@
       <header class="detail-heading"><div><p class="eyebrow">Dragon record</p><h1>${escapeHtml(dragon.name)}</h1><div class="chips">${evidenceChip(dragon.evidence)}${lifecycleChip(dragon.lifecycle)}<span class="chip">${escapeHtml(dragon.breed)}</span><span class="chip">${escapeHtml(dragon.rarity_tier || "Unknown rarity")}</span></div></div><div class="stable-id">${escapeHtml(dragon.id)}</div></header>
       <div class="detail-layout"><div class="stack">
         ${updates.length ? `<section class="panel"><h2>Client update findings</h2><p>${updates.join(" · ")}</p></section>` : ""}
-        <section class="panel"><h2>Abilities</h2><p class="panel-note">Source wording is preserved verbatim. Structured tags below it are retrieval aids, not replacements.</p>${dragon.abilities.map(renderAbility).join("")}</section>
+        <section class="panel"><h2>Abilities</h2><p class="panel-note">Installed-client configuration from ${escapeHtml(catalog.metadata.snapshot_date)}. Live execution requires separate evidence.</p>${dragon.abilities.map(ability => renderAbility(dragon, ability)).join("")}</section>
       </div><aside class="stack detail-aside">
         <section class="panel"><h2>Classification</h2><dl class="facts">
           <div><dt>Breed</dt><dd>${escapeHtml(dragon.breed)}</dd></div>
@@ -369,7 +373,8 @@
     if (!visible.length) return "";
     return `<div class="relationship-group"><h3>${escapeHtml(title)}</h3><div class="relationship-list">${visible.map(ref => {
       const dragon = data.dragons.find(item => item.id === ref.dragon_id);
-      return `<a class="relationship-link" href="#/dragons/${encodeURIComponent(dragon.slug)}"><span><strong>${escapeHtml(ref.ability_name)}</strong><small>${escapeHtml(ref.dragon_name)} · ${escapeHtml(label(ref.ability_kind))}</small></span><span>→</span></a>`;
+      const ability = configuredAbility(catalog, dragon.slug, ref.ability_id);
+      return `<a class="relationship-link" href="#/dragons/${encodeURIComponent(dragon.slug)}?ability=${encodeURIComponent(ref.ability_id)}"><span><strong>${escapeHtml(ability?.name?.display_text || ref.ability_name)}</strong><small>${escapeHtml(ref.dragon_name)} · ${escapeHtml(label(ref.ability_kind))}</small></span><span>→</span></a>`;
     }).join("")}</div></div>`;
   }
 
@@ -379,11 +384,19 @@
     if (!effect) return renderNotFound();
     searchInput.value = "";
     const rel = effect.relationships;
+    const configuredLabels = Object.entries(catalog.definitions.DragonAbilityLabelTable || {})
+      .filter(([, entry]) => normalize(entry.localized_name?.display_text) === normalize(effect.name));
+    const labelDetails = configuredLabels.length ? `<section class="panel"><h2>Installed label definitions</h2>
+      <p class="panel-note">Exact localized name matches in client ${escapeHtml(catalog.metadata.client_version)}.</p>
+      <dl class="facts">${configuredLabels.map(([key, entry]) => `<div><dt>${escapeHtml(key)}</dt>
+        <dd>${entry.fields.StackLimit == null ? "Stack limit field omitted" : `Configured stack limit ${escapeHtml(entry.fields.StackLimit)}`}</dd>
+      </div>`).join("")}</dl></section>` : "";
     content.innerHTML = `<div class="breadcrumbs"><a href="#/statuses">Effects &amp; statuses</a><span>/</span><span>${escapeHtml(effect.name)}</span></div>
       <header class="detail-heading"><div><p class="eyebrow">Effect / status</p><h1>${escapeHtml(effect.name)}</h1><div class="chips">${evidenceChip(effect.evidence)}${lifecycleChip(effect.lifecycle)}<span class="chip ${escapeHtml(effect.effect_on_target)}">${escapeHtml(label(effect.effect_on_target))}</span></div></div><div class="stable-id">${escapeHtml(effect.id)}</div></header>
       <div class="detail-layout"><div class="stack">
         <section class="panel"><h2>Definition</h2><div class="exact-block"><span class="exact-label">Exact repository wording</span><p>${escapeHtml(effect.exact_text)}</p></div>${effect.scope_note ? `<div class="normalized"><span class="normalized-label">Scope boundary</span>${escapeHtml(effect.scope_note)}</div>` : ""}</section>
-        <section class="panel"><h2>Relationship graph</h2><p class="panel-note">Reverse links are generated from exact ability wording. Category cleanses are shown as possible cleanses, not guaranteed target selection.</p>
+        ${labelDetails}
+        <section class="panel"><h2>Historical ability relationships</h2><p class="panel-note">Links were generated from older wording. Open an ability to check the installed configuration.</p>
           ${relationshipGroup("Sources / appliers", rel.sources)}
           ${relationshipGroup("Consumers / conditional payoffs", rel.consumers)}
           ${relationshipGroup("Counters / immunity", rel.counters)}
@@ -517,7 +530,11 @@
     const [section = "dragons", id, entry] = route.parts;
     if (section === "poi-references" && id) renderPoiReference(id);
     else if (section === "commanders") renderCommanders(id);
-    else if (section === "dragons" && id) renderDragon(id);
+    else if (section === "dragons" && id) {
+      renderDragon(id);
+      const ability = route.params.get("ability");
+      if (ability) requestAnimationFrame(() => document.getElementById(ability)?.scrollIntoView());
+    }
     else if (section === "statuses" && id) renderStatus(id);
     else if (section === "map-nodes" && id) renderMapNode(id);
     else if (section === "dragons" || section === "statuses" || section === "map-nodes" || section === "search") renderIndex(section, route);
@@ -548,6 +565,7 @@
   });
   Promise.all([
     fetchJson("./data/encyclopedia.json"),
+    loadClientAbilities(),
     fetchJson("./data/changes.json").catch(error => {
       changesError = error;
       return null;
@@ -557,15 +575,16 @@
     fetchJson("./data/staged_poi_references.json").catch(() => null),
     fetchJson("./data/client-updates.json").catch(() => []),
   ])
-    .then(([payload, changePayload, commanderPayload, auditPayload, poiPayload, updatePayload]) => {
+    .then(([payload, abilityCatalog, changePayload, commanderPayload, auditPayload, poiPayload, updatePayload]) => {
       data = payload;
+      catalog = abilityCatalog;
       changesData = changePayload;
       commandersData = commanderPayload;
       commanderAudit = auditPayload;
       stagedPoiData = poiPayload;
       clientUpdates = updatePayload;
       buildDocuments();
-      version.textContent = `Schema ${data.metadata.schema_version} · client ${Object.values(data.metadata.client_versions).join("/")}`;
+      version.textContent = `Ability catalog · client ${catalog.metadata.client_version}`;
       render();
     })
     .catch(error => {

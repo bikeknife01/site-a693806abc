@@ -60,6 +60,11 @@ semantic change.
 
 ## Content model decisions (GDE-011 through GDE-015)
 
+Dragon ability details and ability search use the
+[versioned ability catalog](../../wiki/Dragon-Ability-Catalog.md). The original
+wording and normalized interpretation remain available inside the historical
+details panel. The legacy encyclopedia dataset continues to supply scoring inputs.
+
 - **Page types:** the slice has dragon index/detail, effect/status index/detail, map-node index/detail, search,
   and progression-mechanics views. Each entity requires a stable ID, lifecycle,
   evidence object, source version, exact text, normalized fields, and relationships.

@@ -25,6 +25,10 @@ dragon tier score.
 
 ## Build and test
 
+Counter ability links open the
+[versioned ability catalog](../../wiki/Dragon-Ability-Catalog.md) in the encyclopedia.
+The ranking engine continues to use the historical scoring evidence.
+
 ```powershell
 python projects/counter-picking-assistant/scripts/build.py
 node --test projects/counter-picking-assistant/tests/engine.test.mjs

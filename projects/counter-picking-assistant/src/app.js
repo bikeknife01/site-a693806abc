@@ -2,14 +2,23 @@ import { LANES, TROOPS, combatExplorerQuery, compareRecommendations, recommendFo
 import { habitSummary, loadProfile, mountProfileManager, rosterEntries, saveProfile } from "./player-profile.mjs";
 import { OUTCOMES, loadObservations, observationsJson, saveObservation } from "./observations.mjs";
 
+import { configuredAbility, configuredAbilityLink, loadClientAbilities } from "./client-abilities.mjs";
+
 let data;
+let catalog;
 let dragons;
 let profile;
 const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 const dragonLink = slug => `../encyclopedia/#/dragons/${encodeURIComponent(slug)}`;
 
 async function init() {
-  data = await fetch("data/encyclopedia.json").then(response => { if (!response.ok) throw new Error(`Dataset ${response.status}`); return response.json(); });
+  [data, catalog] = await Promise.all([
+    fetch("data/encyclopedia.json").then(response => {
+      if (!response.ok) throw new Error(`Dataset ${response.status}`);
+      return response.json();
+    }),
+    loadClientAbilities(),
+  ]);
   dragons = data.dragons.filter(item => item.lifecycle !== "staged").sort((a, b) => a.name.localeCompare(b.name));
   profile = loadProfile(dragons);
   document.querySelector("#enemy-troop").innerHTML = TROOPS.map(item => `<option>${item}</option>`).join("");
@@ -37,10 +46,14 @@ function render() {
   const owned = rosterEntries(profile);
   const enemyTroop = document.querySelector("#enemy-troop").value;
   const result = recommendFormations(data, enemies, owned, enemyTroop, document.querySelector("#objective").value);
-  document.querySelector("#summary").textContent = `${result.threats.length} explicit threats · ${owned.length} owned dragons · ${result.confidence.level} input confidence`;
+  document.querySelector("#summary").textContent = `${result.threats.length} modeled threats · ${owned.length} owned dragons · ${result.confidence.level} input confidence`;
   document.querySelector("#confidence").innerHTML = `<strong>${esc(result.confidence.level.toUpperCase())} INPUT CONFIDENCE</strong><span>${esc(result.confidence.note)}${result.confidence.missing.length ? ` Missing: ${esc(result.confidence.missing.join("; "))}.` : ""}</span>`;
   document.querySelector("#threats").innerHTML = result.threats.map(threat => {
-    const detail = threat.sources.map(item => `${item.dragon} · ${item.ability} · ${item.timing} · ${item.target}${item.chance_percent == null ? "" : ` · ${item.chance_percent}% chance`}`).join("; ");
+    const detail = threat.sources.map(item => {
+      const ability = configuredAbility(catalog, item.dragon_slug, item.ability_id);
+      const name = ability?.name?.display_text || item.ability;
+      return `${item.dragon} · ${name} · historical model: ${item.timing} · ${item.target}`;
+    }).join("; ");
     return `<span class="threat" title="${esc(detail)}">${esc(threat.name)} · ${esc([...new Set(threat.sources.map(item => item.dragon))].join(", "))}</span>`;
   }).join("");
   document.querySelector("#recommendations").innerHTML = result.recommendations.length ? result.recommendations.map((item, index) => recommendationCard(item, index, enemies)).join("") : `<p class="muted">Select at least three available dragons. If the roster is narrow, the assistant will report only formations it can legally assemble.</p>`;
@@ -89,6 +102,16 @@ function renderObservationLog(result, enemies, enemyTroop) {
   });
 }
 
+function renderCounter(dragon, entry) {
+  const ability = configuredAbility(catalog, dragon.slug, entry.ability_id);
+  const name = ability?.name?.display_text || entry.ability;
+  const link = configuredAbilityLink(dragon.slug, entry.ability_id);
+  return `<li><b>${esc(entry.reason)}</b> via <a href="${link}">${esc(name)}</a>
+    <span class="certainty ${entry.reliability.unresolved ? "unresolved" : ""}">${esc(entry.reliability.label)} · ${esc(entry.timing.note)}</span>
+    <details><summary>Historical scoring evidence</summary><q>${esc(entry.exact_text)}</q></details>
+  </li>`;
+}
+
 function recommendationCard(item, index, enemies) {
   const covered = new Set(item.covered);
   const uncovered = item.threats.filter(threat => !covered.has(threat.id));
@@ -99,7 +122,7 @@ function recommendationCard(item, index, enemies) {
   const reliability = item.habitReliability.length ? item.habitReliability.map(entry => `<li><b>${esc(entry.dragon)} · ${esc(entry.ability)}</b>: ${entry.chance_percent}% at Habit level ${entry.level}</li>`).join("") : `<li>No unlocked chance-based Habit is carrying this recommendation.</li>`;
   const horizon = `<li><b>Opening (rounds 0–3):</b> ${esc(item.combatHorizon.opening.join(", ") || "No explicit scheduled ability")}</li><li><b>Late cycle (rounds 7–10):</b> ${esc(item.combatHorizon.late.join(", ") || "No explicit scheduled ability")}</li>`;
   const breakdown = Object.entries(item.breakdown).map(([key, value]) => `<span>${esc(key.replaceAll("_", " "))}<b>${value >= 0 ? "+" : ""}${value}</b></span>`).join("");
-  return `<article class="recommendation"><div class="rec-head"><div><p class="eyebrow">${index === 0 ? "BEST-SUPPORTED" : index === 1 ? "ALTERNATIVE" : "SECOND ALTERNATIVE"}</p><h2>${item.formation.map(pick => esc(pick.dragon.name)).join(" · ")}</h2></div><span class="coverage">${Math.round(item.coverage * 100)}% confirmed threat coverage</span></div><div class="formation">${item.formation.map(pick => `<div class="pick"><small>${esc(pick.lane)}</small><h3><a href="${dragonLink(pick.dragon.slug)}">${esc(pick.dragon.name)}</a></h3><span>${esc(pick.dragon.breed)} · L${pick.progression.level} · ${pick.progression.stars}★ · Habits ${esc(habitSummary(pick.dragon, pick.progression))}</span>${pick.counters.length ? `<ul class="evidence">${pick.counters.map(entry => `<li><b>${esc(entry.reason)}</b> via ${esc(entry.ability)}<span class="certainty ${entry.reliability.unresolved ? "unresolved" : ""}">${esc(entry.reliability.label)} · ${esc(entry.timing.note)}</span><q>${esc(entry.exact_text)}</q></li>`).join("")}</ul>` : `<p class="muted">Adds formation depth and ${pick.controls.length ? `${esc(pick.controls.map(control => control.name).join("/"))} control pressure` : "shared-troop compatibility"}; no direct counter claim.</p>`}</div>`).join("")}</div><div class="troop"><b>Shared troop: ${esc(item.troop.troop)}</b> — ${esc(troopNotes)}${uncovered.length ? `<br><b>What can go wrong:</b> No confirmed answer found for ${esc(uncovered.map(threat => threat.name).join(", "))}.` : `<br>Every extracted threat has at least one confirmed answer in this formation.`}${conditional.length ? `<br><b>Conditional client evidence:</b> ${esc(conditional.map(threat => threat.name).join(", "))}; unresolved templates do not count as confirmed coverage.` : ""}</div><details class="analysis" ${index === 0 ? "open" : ""}><summary>Timing, lanes, synergies, and reliability</summary><div class="analysis-grid"><section><h3>Verified synergy chains</h3><ul>${synergies}</ul></section><section><h3>Lane plan</h3><ul>${laneNotes}</ul></section><section><h3>Habit reliability</h3><ul>${reliability}</ul></section><section><h3>Combat horizon</h3><ul>${horizon}</ul></section></div><div class="score-breakdown" aria-label="Transparent ranking contributions">${breakdown}</div><p class="muted caveat">Scores rank documented coverage and fit; they do not predict a win or supply unknown damage, proc-order, or adjacency formulas.</p></details><div class="actions"><a href="../combat/?${combatExplorerQuery(item, enemies, item.troop.troop)}">Inspect in Combat Explorer ↗</a></div></article>`;
+  return `<article class="recommendation"><div class="rec-head"><div><p class="eyebrow">${index === 0 ? "BEST-SUPPORTED" : index === 1 ? "ALTERNATIVE" : "SECOND ALTERNATIVE"}</p><h2>${item.formation.map(pick => esc(pick.dragon.name)).join(" · ")}</h2></div><span class="coverage">${Math.round(item.coverage * 100)}% modeled threat coverage</span></div><div class="formation">${item.formation.map(pick => `<div class="pick"><small>${esc(pick.lane)}</small><h3><a href="${dragonLink(pick.dragon.slug)}">${esc(pick.dragon.name)}</a></h3><span>${esc(pick.dragon.breed)} · L${pick.progression.level} · ${pick.progression.stars}★ · Habits ${esc(habitSummary(pick.dragon, pick.progression))}</span>${pick.counters.length ? `<ul class="evidence">${pick.counters.map(entry => renderCounter(pick.dragon, entry)).join("")}</ul>` : `<p class="muted">Adds formation depth and ${pick.controls.length ? `${esc(pick.controls.map(control => control.name).join("/"))} control pressure` : "shared-troop compatibility"}; no direct counter claim.</p>`}</div>`).join("")}</div><div class="troop"><b>Shared troop: ${esc(item.troop.troop)}</b> — ${esc(troopNotes)}${uncovered.length ? `<br><b>What can go wrong:</b> No confirmed answer found for ${esc(uncovered.map(threat => threat.name).join(", "))}.` : `<br>Every extracted threat has at least one confirmed answer in this formation.`}${conditional.length ? `<br><b>Conditional client evidence:</b> ${esc(conditional.map(threat => threat.name).join(", "))}; unresolved templates do not count as confirmed coverage.` : ""}</div><details class="analysis" ${index === 0 ? "open" : ""}><summary>Historical scoring model details</summary><div class="analysis-grid"><section><h3>Verified synergy chains</h3><ul>${synergies}</ul></section><section><h3>Lane plan</h3><ul>${laneNotes}</ul></section><section><h3>Habit reliability</h3><ul>${reliability}</ul></section><section><h3>Combat horizon</h3><ul>${horizon}</ul></section></div><div class="score-breakdown" aria-label="Transparent ranking contributions">${breakdown}</div><p class="muted caveat">Scores use the historical evidence model. Linked abilities show the installed-client configuration. Runtime behavior requires separate validation.</p></details><div class="actions"><a href="../combat/?${combatExplorerQuery(item, enemies, item.troop.troop)}">Inspect in Combat Explorer ↗</a></div></article>`;
 }
 
 init().catch(error => { document.querySelector("#recommendations").innerHTML = `<p class="muted">Unable to load the normalized dataset: ${esc(error.message)}</p>`; });

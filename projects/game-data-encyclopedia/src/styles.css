@@ -105,6 +105,10 @@ p { line-height: 1.65; }
 .exact-block { margin-top: .75rem; padding: .85rem .9rem; border-left: 3px solid var(--gold); background: #0c141e; }
 .exact-label, .normalized-label { display: block; margin-bottom: .45rem; color: var(--gold); font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
 .exact-block p { margin: .4rem 0; font-family: Georgia, "Times New Roman", serif; font-size: 1rem; line-height: 1.6; }
+.exact-block .client-template { white-space: pre-line; }
+.client-configuration { margin: .75rem 0; overflow-wrap: anywhere; }
+.client-configuration details { margin: .45rem 0; }
+.client-configuration summary, .ability > details > summary { cursor: pointer; }
 .normalized { margin-top: .65rem; padding: .7rem .8rem; border: 1px dashed #34465d; border-radius: 6px; color: var(--muted); font-size: .82rem; }
 .normalized-label { color: var(--cyan); }
 .normalized dl, .facts { margin: 0; }

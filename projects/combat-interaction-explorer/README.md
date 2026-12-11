@@ -14,6 +14,10 @@ outcomes or status state before those mechanics are implemented and validated.
 
 ## Build and test
 
+Ability names and configuration links come from the
+[versioned ability catalog](../../wiki/Dragon-Ability-Catalog.md). The timeline is a
+historical projection using the existing evidence model.
+
 ```powershell
 python projects/combat-interaction-explorer/scripts/build.py
 node --test projects/combat-interaction-explorer/tests/engine.test.mjs

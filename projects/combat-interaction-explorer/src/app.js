@@ -1,9 +1,12 @@
 import { LANES, buildTimeline, scenarioFromQuery, scenarioToQuery } from "./engine.mjs";
 import { loadProfile, mountProfileManager, rosterEntries } from "./player-profile.mjs";
 
+import { configuredAbility, configuredAbilityLink, configuredDescription, loadClientAbilities } from "./client-abilities.mjs";
+
 const $ = selector => document.querySelector(selector);
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 let data;
+let catalog;
 let scenario;
 let profile;
 
@@ -27,8 +30,8 @@ function renderMechanics(event) {
 
 function renderStatusState(group) {
   const entries = Object.entries(group.status_after || {});
-  if (!entries.length) return '<div class="status-state empty-state">No guaranteed active statuses after this phase.</div>';
-  return `<div class="status-state"><strong>Guaranteed state after ${escapeHtml(group.label)}</strong>${entries.map(([slug, statuses]) => `<span><b>${escapeHtml(dragonName(slug))}</b> · ${statuses.map(status => `${escapeHtml(status.effect_name)}${status.stacks > 1 ? ` ×${status.stacks}` : ""}${status.expires_before_round != null ? ` (expires before R${status.expires_before_round})` : ""}`).join(", ")}</span>`).join("")}</div>`;
+  if (!entries.length) return '<div class="status-state empty-state">No statuses carried forward by the historical projection.</div>';
+  return `<div class="status-state"><strong>Projected state after ${escapeHtml(group.label)}</strong>${entries.map(([slug, statuses]) => `<span><b>${escapeHtml(dragonName(slug))}</b> · ${statuses.map(status => `${escapeHtml(status.effect_name)}${status.stacks > 1 ? ` ×${status.stacks}` : ""}${status.expires_before_round != null ? ` (expires before R${status.expires_before_round})` : ""}`).join(", ")}</span>`).join("")}</div>`;
 }
 
 function dragonOptions(selected) {
@@ -68,11 +71,31 @@ function renderTimeline() {
   const timeline = buildTimeline(data, readScenario());
   const total = timeline.reduce((sum, group) => sum + group.items.length, 0);
   $("#summary").textContent = `${total} scheduled ability events · ${scenario.troop}`;
-  $("#timeline").innerHTML = timeline.map(group => `<details class="round" ${group.round <= 1 ? "open" : ""}><summary><span>${escapeHtml(group.label)}</span><small>${group.items.length} event${group.items.length === 1 ? "" : "s"}</small></summary><div class="events">${group.items.length ? group.items.map(event => `<article class="event ${event.side.toLowerCase()}"><div class="event-meta"><span class="side ${event.side.toLowerCase()}">${escapeHtml(event.side)}</span><span>${escapeHtml(event.lane)}</span><span>${escapeHtml(event.phase.replaceAll("_", " "))}</span><span>${escapeHtml(event.trigger)}</span><span class="evidence">${escapeHtml(event.evidence.class.replaceAll("_", " "))}</span></div><h3>${escapeHtml(event.dragon_name)} · ${escapeHtml(event.ability_name)}</h3>${event.exact_text.map(text => `<p>${escapeHtml(text)}</p>`).join("")}${renderMechanics(event)}<footer><span>${event.target_hints.length ? `Normalized hints: ${escapeHtml(event.target_hints.join(", "))}` : "No normalized target hint"}</span><a href="../encyclopedia/#/dragons/${encodeURIComponent(event.dragon_slug)}">Evidence record ↗</a></footer></article>`).join("") : '<p class="empty">No scheduled abilities for this phase.</p>'}${renderStatusState(group)}</div></details>`).join("");
+  $("#timeline").innerHTML = timeline.map(group => `<details class="round" ${group.round <= 1 ? "open" : ""}><summary><span>${escapeHtml(group.label)}</span><small>${group.items.length} event${group.items.length === 1 ? "" : "s"}</small></summary><div class="events">${group.items.length ? group.items.map(renderEvent).join("") : '<p class="empty">No scheduled abilities for this phase.</p>'}${renderStatusState(group)}</div></details>`).join("");
+}
+
+
+function renderEvent(event) {
+  const ability = configuredAbility(catalog, event.dragon_slug, event.ability_id);
+  const name = ability?.name?.display_text || event.ability_name;
+  const description = configuredDescription(ability);
+  const link = configuredAbilityLink(event.dragon_slug, event.ability_id);
+  return `<article class="event ${event.side.toLowerCase()}">
+    <div class="event-meta"><span class="side ${event.side.toLowerCase()}">${escapeHtml(event.side)}</span>
+      <span>${escapeHtml(event.lane)}</span><span>Historical projection · ${escapeHtml(event.trigger)}</span>
+    </div>
+    <h3>${escapeHtml(event.dragon_name)} · ${escapeHtml(name)}</h3>
+    <a href="${link}">Client ${escapeHtml(catalog.metadata.client_version)} configuration ↗</a>
+    ${description ? `<details><summary>Client localization template</summary><p>${escapeHtml(description)}</p></details>` : ""}
+    <details><summary>Historical projection details</summary>
+      ${event.exact_text.map(text => `<p>${escapeHtml(text)}</p>`).join("")}${renderMechanics(event)}
+    </details>
+  </article>`;
 }
 
 async function init() {
-  const response = await fetch("data/encyclopedia.json");
+  const [response, clientCatalog] = await Promise.all([fetch("data/encyclopedia.json"), loadClientAbilities()]);
+  catalog = clientCatalog;
   if (!response.ok) throw new Error(`Dataset request failed (${response.status})`);
   data = await response.json();
   profile = loadProfile(data.dragons);

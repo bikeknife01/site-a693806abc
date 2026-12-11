@@ -24,6 +24,7 @@ on:
       - "data/effects.json"
       - "data/game_mechanics.json"
       - "data/dragon_application_knowledge.json"
+      - "data/dragon_ability_catalog.json"
       - "data/commanders.json"
       - "data/commander_value_audit.json"
       - "data/staged_poi_references.json"
@@ -71,6 +72,7 @@ jobs:
             data/effects.json
             data/game_mechanics.json
             data/dragon_application_knowledge.json
+            data/dragon_ability_catalog.json
             data/commanders.json
             data/commander_value_audit.json
             data/staged_poi_references.json
