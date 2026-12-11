@@ -34,7 +34,13 @@
         "No coordinates or server identity are established.",
         "Presence in the client does not establish activation, player availability, ownership, upgrades or defender difficulty.",
         "POI locations and values are server- and season-specific; verify them in your game."
-      ]
+      ],
+      "art_update": {
+        "source_date": "2026-12-10",
+        "client_version": "26.12.59367 / 353",
+        "model": "Env_Map_SOP_Coldmoat_Pf.prefab",
+        "key_art": "Key_SoP_Coldmoat.png"
+      }
     },
     {
       "id": "poi-reference:standfast",
@@ -65,18 +71,61 @@
         "No coordinates or server identity are established.",
         "Presence in the client does not establish activation, player availability, ownership, upgrades or defender difficulty.",
         "POI locations and values are server- and season-specific; verify them in your game."
-      ]
+      ],
+      "art_update": {
+        "source_date": "2026-12-10",
+        "client_version": "26.12.59367 / 353",
+        "model": "Env_Map_SoP_Standfast_Pf.prefab",
+        "key_art": "Key_SoP_Standfast.png"
+      }
     }
   ],
   "other_client_descriptions": [
     {
       "name": "Dragonlord Citadel",
-      "source_date": "2026-11-17",
-      "client_version": "26.11.58533 / 347",
+      "source_date": "2026-12-10",
+      "client_version": "26.12.59367 / 353",
       "locale_key": "POI_DRAGONCITADEL_DESC",
       "lifecycle": "installed_unverified",
-      "summary": "The installed description says alliance-held citadels generate Dragonlord Scrolls for members, describes multiple defender armies and one Durability, and says earned scrolls persist across Reign transitions.",
-      "limitations": "This is client text, not confirmation of activation, coordinates, ownership, rewards, rates, server rules or actual combat behavior. POI locations and values are server- and season-specific."
+      "summary": "Five existing level-4 Alpha Sanctum definitions now use the Dragonlord Citadel display name and description. The text describes alliance ownership, one Durability, multiple defender armies, uncapped Dragonlord Scroll generation, and scrolls that persist between Reigns.",
+      "limitations": "This is client text, not confirmation of activation, coordinates, ownership, rewards, rates, server rules or actual combat behavior. POI locations and values are server- and season-specific.",
+      "update_entry": "dragonlord-citadels",
+      "exact_client_text": "<style=\"Inline_Overview\"><b>Dragonlord Citadels</b> stand as enduring monuments to Valyria’s lost dominion. These formidable strongholds remain coveted prizes for alliances seeking a steady supply of <style=\"Inline_Curr_DurableUp_03\">Dragonlord Scrolls</style> to strengthen their Heirlooms and extend their influence across the realm.</style>\n\n<style=\"Inline_H1\">Overview</style>\n- Dragonlord Citadels are found across the world.\n- Each citadel is <b>alliance-owned</b> and continuously generates <style=\"Inline_Curr_DurableUp_03\">Dragonlord Scrolls</style> for all alliance members while held.\n- There is <b>no cap</b> on <style=\"Inline_Curr_DurableUp_03\">Dragonlord Scroll</style> generation, <style=\"Inline_Positive\">and any you earn are permanent and will not be lost upon Reign transition.</style>\n- Citadels are guarded by <b>multiple powerful armies</b>, and are more difficult than standard resource tiles.\n\n<style=\"Inline_H1\">Claiming a Citadel</style>\n- Citadels have only 1 <style=\"Inline_Durability\">Durability</style>—ownership is decided entirely through combat.\n- Defeat the defenders to claim the citadel before another alliance does.\n- Once captured, generation details are shown in the <b>Rewards</b> section of the Tile panel.\n\n<style=\"Inline_H1\">Strategic Importance</style>\n- Dragonlord Citadels are <b>extremely limited</b> across the map.\n- Control them early to deny powerful upgrades to your enemies.\n- Expect fierce competition! These sites rarely remain uncontested for long.",
+      "client_references": [
+        "poiNode__dragonsanctum_lv04_alpha",
+        "poiNode__dragonsanctum_lv04_crownlands_alpha",
+        "poiNode__dragonsanctum_lv04_dorne_alpha",
+        "poiNode__dragonsanctum_lv04_north_alpha",
+        "poiNode__dragonsanctum_lv04_riverlands_alpha"
+      ]
+    },
+    {
+      "name": "Tumbleton",
+      "source_date": "2026-12-10",
+      "client_version": "26.12.59367 / 353",
+      "locale_key": "POI_SEATSOFPOWER_DESC",
+      "lifecycle": "installed_unverified",
+      "update_entry": "seats-of-power",
+      "summary": "The existing Alpha Seat of Power now references a dedicated map model and still points to shared Crownlands key art.",
+      "client_references": [
+        "poiNode__sop_Tumbleton_alpha",
+        "Env_Map_SoP_Tumbleton_Pf.prefab"
+      ],
+      "limitations": "These asset references leave live placement and ownership unverified."
+    },
+    {
+      "name": "Isle of Faces",
+      "source_date": "2026-12-10",
+      "client_version": "26.12.59367 / 353",
+      "locale_key": "REGION_ISLEOFFACES_DESCRIPTION",
+      "lifecycle": "installed_unverified",
+      "update_entry": "isle-of-faces",
+      "summary": "A Riverlands region definition and matching dioramas appear in the capture.",
+      "exact_client_text": "The Isle of Faces lies in the heart of the Riverlands. Its weirwood groves, carved with a thousand watching faces, were sacred to the children of the forest and later to the First Men.",
+      "client_references": [
+        "region_IsleOfFaces_alpha"
+      ],
+      "limitations": "Live placement, travel access, and campaign availability are unverified."
     }
   ]
 }

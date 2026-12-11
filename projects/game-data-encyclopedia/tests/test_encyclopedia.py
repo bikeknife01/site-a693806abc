@@ -49,15 +49,23 @@ class EncyclopediaDataTests(unittest.TestCase):
         self.assertEqual(reference["source_date"], "2026-11-13")
         self.assertEqual(audit["snapshot_date"], reference["source_date"])
         self.assertTrue(reference["guide_url"].startswith("https://news.gotdragonfire.com/"))
-        self.assertEqual(len(reference["commanders"]), 5)
+        self.assertEqual(len(reference["commanders"]), 8)
         self.assertEqual(len(reference["trait_examples"]), 8)
         for commander in reference["commanders"]:
             self.assertEqual(len(commander["talents"]), 3)
-            self.assertEqual(len(commander["traits"]), 2)
+            if "source_date" not in commander:
+                self.assertEqual(len(commander["traits"]), 2)
             self.assertTrue(set(commander["traits"]).issubset(reference["trait_examples"]))
             for talent in commander["talents"]:
                 self.assertTrue(talent["client_key"].startswith("TALENT_"))
                 self.assertTrue(talent["exact_client_text"])
+                if "source_date" in commander:
+                    self.assertEqual(talent["text_source_date"], commander["source_date"])
+                    self.assertEqual(talent["text_client_version"], commander["client_version"])
+                    self.assertEqual(talent["reviewed_tracks"], [])
+                    self.assertNotIn((commander["name"], talent["name"]), traces)
+                    self.assertTrue(talent["ability_key"].startswith("ability_talent_"))
+                    continue
                 trace = traces[(commander["name"], talent["name"])]
                 self.assertTrue(trace["edges"])
                 for row in talent["reviewed_tracks"]:
@@ -75,6 +83,11 @@ class EncyclopediaDataTests(unittest.TestCase):
         self.assertEqual(citadel["lifecycle"], "installed_unverified")
         self.assertIn("not confirmation of activation", citadel["limitations"])
         self.assertNotIn("coordinates", set(citadel))
+        self.assertEqual(citadel["source_date"], "2026-12-10")
+        self.assertEqual(len(set(citadel["client_references"])), 5)
+        self.assertTrue(all(key.startswith("poiNode__dragonsanctum_lv04") for key in citadel["client_references"]))
+        for item in reference["other_client_descriptions"]:
+            self.assertNotIn("coordinates", item)
         self.assertEqual({item["name"] for item in reference["references"]}, {"Coldmoat", "Standfast"})
         for item in reference["references"]:
             self.assertEqual(item["lifecycle"], "staged")
@@ -88,14 +101,33 @@ class EncyclopediaDataTests(unittest.TestCase):
         reference = json.loads((ROOT / "data/commanders.json").read_text(encoding="utf-8"))
         audit = json.loads((ROOT / "data/commander_value_audit.json").read_text(encoding="utf-8"))
         traces = {(item["commander"], item["talent"]): item for item in audit["talents"]}
-        self.assertEqual(len(reference["commanders"]), 5)
+        self.assertEqual(len(reference["commanders"]), 8)
         for commander in reference["commanders"]:
             self.assertEqual(len(commander["talents"]), 3)
             for talent in commander["talents"]:
-                trace = traces[(commander["name"], talent["name"])]
                 for row in talent["reviewed_tracks"]:
+                    trace = traces[(commander["name"], talent["name"])]
                     self.assertIn(len(trace["tracks"][row["progression_id"]]), (1, 20))
                     self.assertTrue(any(edge["to"] == row["progression_id"] for edge in trace["edges"]))
+
+    def test_client_update_links_point_to_published_records(self) -> None:
+        project = ROOT / "projects/game-data-encyclopedia"
+        updates = json.loads((project / "public/data/client-updates.json").read_text(encoding="utf-8"))
+        commanders = json.loads((ROOT / "data/commanders.json").read_text(encoding="utf-8"))
+        pois = json.loads((ROOT / "data/staged_poi_references.json").read_text(encoding="utf-8"))
+        routes = {"map-nodes"}
+        routes.update(f"dragons/{item['slug']}" for item in self.data["dragons"])
+        routes.update(f"commanders/{item['slug']}" for item in commanders["commanders"])
+        routes.update(f"poi-references/{item['slug']}" for item in pois["references"])
+        self.assertEqual(updates[0]["version_code"], 353)
+        for update in updates:
+            self.assertTrue((ROOT / update["source"]).is_file())
+            entries = [entry for section in update["sections"] for entry in section["entries"]]
+            self.assertEqual(len({entry["id"] for entry in entries}), len(entries))
+            for entry in entries:
+                self.assertTrue({link["route"] for link in entry["related"]}.issubset(routes))
+        latest = {entry["id"] for section in updates[0]["sections"] for entry in section["entries"]}
+        self.assertTrue({item["update_entry"] for item in pois["other_client_descriptions"]}.issubset(latest))
 
     def test_unique_and_present_stable_ids(self) -> None:
         self.assertEqual(len(self.data["dragons"]), 38)

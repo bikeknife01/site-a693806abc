@@ -429,6 +429,141 @@
           "comparison_source": "https://westeroscommand.com/patch-notes/26.9.57184"
         }
       ]
+    },
+    {
+      "id": "commander:aemond",
+      "slug": "aemond",
+      "name": "Aemond Targaryen",
+      "traits": [
+        "Dominant",
+        "Ruthless"
+      ],
+      "client_key": "commander_iconic_aemond",
+      "lifecycle": "installed_unverified",
+      "source_date": "2026-12-10",
+      "client_version": "26.12.59367 / 353",
+      "acquisition": "Unverified for this build.",
+      "evidence_note": "The December table links all three slots to dedicated talents using Sapphire Gaze and Grudge. Acquisition and activation are unverified.",
+      "talents": [
+        {
+          "name": "The Kinslayer",
+          "client_key": "TALENT_THEKINSLAYER_DYNAMIC_DESCRIPTION",
+          "talent_key": "talent_commander_aemond_slot1_01",
+          "ability_key": "ability_talent_thekinslayer_01",
+          "exact_client_text": "<style=\"Inline_Underline\">Start of Each Round</style>: If no Enemy Dragon has <style=\"Inline_Bold\">Sapphire Gaze</style>, mark {effect_group=1:number_of_targets} Enemy Dragon {effect_group=1:target_range} with <style=\"Inline_Bold\">Sapphire Gaze</style> (prioritizes enemies that deal <style=\"Inline_Damage_Physical\">Physical</style> Damage) until the end of Combat.\n\n<style=\"Inline_Underline\">Start of Each Round</style>: {effect_group=2:trigger_chance} chance for the target marked with <style=\"Inline_Bold\">Sapphire Gaze</style> to gain 1 stack of <style=\"Inline_Debuff\">Grudge</style> until the end of Combat. This chance is increased by 2x ({effect_group=4:trigger_chance}) if that target is <style=\"Inline_Debuff\">Taunted</style>.\n\n<style=\"Inline_Underline\">Start of Each Round</style>: If your army contains a <style=\"InlineSprite_DragonTrait_Dominant\">Dominant</style> Dragon, {effect_group=3:trigger_chance} chance for the target marked with <style=\"Inline_Bold\">Sapphire Gaze</style> to gain 1 stack of <style=\"Inline_Debuff\">Grudge</style> until the end of Combat.\nEach stack of <style=\"Inline_Debuff\">Grudge</style> increases the target's Damage Received by {effect_group=2:effect=2:base_mod}. Max 6 stacks.\n\n<style=\"Inline_Bold\">Bonus:</style> This effect only progresses at Ranks 1, 10, and 20.\n<style=\"Inline_Underline\">Start of Combat</style>: If your army contains a <style=\"InlineSprite_DragonTrait_Dominant\">Dominant</style> Dragon, reduce the <style=\"Inline_Buff\"></style><style=\"Inline_Attack\">Basic Attack</style> Damage Received by {effect_group=6:effect=1:base_mod} of {effect_group=6:number_of_targets} Ally Dragons {effect_group=6:target_range} until the end of Combat.",
+          "text_source_date": "2026-12-10",
+          "text_client_version": "26.12.59367 / 353",
+          "reviewed_tracks": []
+        },
+        {
+          "name": "Wounded Pride",
+          "client_key": "TALENT_WOUNDEDPRIDE_DYNAMIC_DESCRIPTION",
+          "talent_key": "talent_commander_aemond_slot2_01",
+          "ability_key": "ability_talent_woundedpride_01",
+          "exact_client_text": "<style=\"Inline_Underline\">Start of Combat</style>: When the target marked with <style=\"Inline_Bold\">Sapphire Gaze</style> deals damage to an Ally Dragon with a <style=\"Inline_Command\">Command</style> or <style=\"Inline_Habit\">Habit</style>, increase the <style=\"Inline_Buff\"></style>Damage Dealt by {ability=ability_talent_woundedpride_wrxn_01:effect_group=1:effect=1:base_mod} of {ability=ability_talent_woundedpride_01:effect_group=1:number_of_targets} Ally Dragons {ability=ability_talent_woundedpride_01:effect_group=1:target_range} for {ability=ability_talent_woundedpride_wrxn_01:effect_group=1:duration_rounds} round(s).\n\n<style=\"Inline_Bold\">Bonus:</style> This effect only progresses at Ranks 1, 10, and 20.\n<style=\"Inline_Underline\">When <style=\"InlineSprite_Talent\">Wounded Pride</style> triggers</style>: Further increase the <style=\"Inline_Buff\"></style>Damage Dealt by {ability=ability_talent_woundedpride_wrxn_01:effect_group=2:effect=1:base_mod} of each Ally Dragon <style=\"Inline_Bold\">below 50% Troop Capacity</style> for {ability=ability_talent_woundedpride_wrxn_01:effect_group=2:duration_rounds} round(s).",
+          "text_source_date": "2026-12-10",
+          "text_client_version": "26.12.59367 / 353",
+          "reviewed_tracks": []
+        },
+        {
+          "name": "Eye for an Eye",
+          "client_key": "TALENT_EYEFORANEYE_DYNAMIC_DESCRIPTION",
+          "talent_key": "talent_commander_aemond_slot3_01",
+          "ability_key": "ability_talent_eyeforaneye_01",
+          "exact_client_text": "<style=\"Inline_Underline\">On Rounds 3 and 6</style>: Command the Ally Dragon with the highest <style=\"Inline_Dragon_Instinct\">Instinct</style> to deal <style=\"Inline_Damage_Tactical\">Tactical</style> Damage (Damage Rate: {ability=ability_talent_eyeforaneye_wrxn_01:effect_group=1:effect=1:base_mod}) to the target marked with <style=\"Inline_Bold\">Sapphire Gaze</style>. This damage is increased by 2x (Damage Rate: {ability=ability_talent_eyeforaneye_wrxn_01:effect_group=2:effect=1:base_mod}) if your army contains a <style=\"InlineSprite_DragonTrait_Ruthless\">Ruthless</style> Dragon.\n\n<style=\"Inline_Bold\">Bonus:</style> This effect only progresses at Ranks 1, 10, and 20.\n<style=\"Inline_Underline\">When an Enemy Dragon gains <style=\"Inline_Bold\">Sapphire Gaze</style></style>: If your army contains a <style=\"InlineSprite_DragonTrait_Ruthless\">Ruthless</style> Dragon, {ability=ability_talent_eyeforaneye_01:effect_group=2:trigger_chance} chance for that target to immediately gain 1 stack of <style=\"Inline_Debuff\">Grudge</style>.\n\n<style=\"Inline_Underline\">On Rounds 3 and 6</style>: If your army contains a <style=\"InlineSprite_DragonTrait_Ruthless\">Ruthless</style> Dragon, each <style=\"InlineSprite_Talent\">Eye for an Eye</style> strike has a {ability=ability_talent_eyeforaneye_wrxn_01:effect_group=3:trigger_chance} chance to add 1 stack of <style=\"Inline_Debuff\">Grudge</style> to the target marked with <style=\"Inline_Bold\">Sapphire Gaze</style>.\n\nEach stack of <style=\"Inline_Debuff\">Grudge</style> increases the target's Damage Received by {ability=ability_talent_eyeforaneye_01:effect_group=2:effect=2:base_mod}. Max 6 stacks.",
+          "text_source_date": "2026-12-10",
+          "text_client_version": "26.12.59367 / 353",
+          "reviewed_tracks": []
+        }
+      ]
+    },
+    {
+      "id": "commander:egg",
+      "slug": "egg",
+      "name": "Egg Targaryen",
+      "traits": [],
+      "client_key": "commander_iconic_egg",
+      "lifecycle": "staged",
+      "source_date": "2026-12-10",
+      "client_version": "26.12.59367 / 353",
+      "acquisition": "Unverified for this build.",
+      "evidence_note": "The definition still references Corlys art. All three talent icons are placeholders, and the Commander description is TBD.",
+      "talents": [
+        {
+          "name": "The Prince Revealed",
+          "client_key": "TALENT_THEPRINCEREVEALED_DYNAMIC_DESCRIPTION",
+          "talent_key": "talent_commander_egg_slot1_01",
+          "ability_key": "ability_talent_theprincerevealed_01",
+          "exact_client_text": "<style=\"Inline_Underline\">Start of Round 4</style>: Reduce the <style=\"Inline_Debuff\"></style>Damage Dealt by {effect_group=1:effect=1:base_mod} of {effect_group=1:number_of_targets} Enemy Dragons {effect_group=1:target_range} for {effect_group=1:duration_rounds} round(s).\n\n<style=\"Inline_Bold\">Bonus:</style> This effect only progresses at Ranks 1, 10, and 20.\n<style=\"Inline_Underline\">Start of Round 4</style>: Reduce the <style=\"Inline_Debuff\"></style><style=\"Inline_Dragon_Speed\">Initiative</style> by {effect_group=2:effect=1:base_mod} of {effect_group=2:number_of_targets} Enemy Dragons {effect_group=2:target_range} for {effect_group=2:duration_rounds} round(s).",
+          "text_source_date": "2026-12-10",
+          "text_client_version": "26.12.59367 / 353",
+          "reviewed_tracks": []
+        },
+        {
+          "name": "The Unlikely",
+          "client_key": "TALENT_THEUNLIKELY_DYNAMIC_DESCRIPTION",
+          "talent_key": "talent_commander_egg_slot2_01",
+          "ability_key": "ability_talent_theunlikely_01",
+          "exact_client_text": "<style=\"Inline_Underline\">Start of Combat</style>: Each time an Ally Dragon is afflicted with a <style=\"Inline_Debuff\">Negative</style> effect from a <style=\"Inline_Command\">Command</style> or <style=\"Inline_Habit\">Habit</style>, there is a {ability=ability_talent_theunlikely_wrxn_01:effect_group=1:trigger_chance} chance it gains 1 stack of <style=\"Inline_Buff\">Hard Lessons</style> (Max 5 stacks) until the end of Combat. This chance is increased by 2x ({ability=ability_talent_theunlikely_wrxn_01:effect_group=3:trigger_chance}) if your army contains a <style=\"InlineSprite_DragonTrait_Nimble\">Nimble</style> Dragon.\n\n<style=\"Inline_Bold\">When leading <style=\"Inline_Troop_Archers\">Archers</style> or <style=\"Inline_Troop_Shields\">Shieldbearers</style></style>\nEach stack of <style=\"Inline_Buff\">Hard Lessons</style> increases the target's <style=\"Inline_Dragon_Intelligence\">Intelligence</style> by {ability=ability_talent_theunlikely_wrxn_01:effect_group=1:effect=1:base_mod}.\n<style=\"Inline_Underline\">Start of Rounds 4 and 7</style>: Apply <style=\"Inline_Recovery\">Recovery</style> to {ability=ability_talent_theunlikely_01:effect_group=4:number_of_targets} Ally Dragons {ability=ability_talent_theunlikely_01:effect_group=4:target_range} (Recovery Rate: {ability=ability_talent_theunlikely_01:effect_group=4:effect=1:base_mod}). This effect is increased by 2x (Recovery Rate: {ability=ability_talent_theunlikely_01:effect_group=5:effect=1:base_mod}) on targets with 4 or more stacks of <style=\"Inline_Buff\">Hard Lessons</style>.\n\n<style=\"Inline_Bold\">When leading <style=\"Inline_Troop_Spears\">Spearmen</style> or <style=\"Inline_Troop_Cavalry\">Cavalry</style></style>\nEach stack of <style=\"Inline_Buff\">Hard Lessons</style> increases the target's <style=\"Inline_Dragon_Speed\">Initiative</style> by {ability=ability_talent_theunlikely_wrxn_01:effect_group=2:effect=1:base_mod}.\n<style=\"Inline_Underline\">Start of Rounds 4 and 7</style>: Increase the <style=\"Inline_Buff\"></style>Damage Dealt by {ability=ability_talent_theunlikely_01:effect_group=6:effect=1:base_mod} of {ability=ability_talent_theunlikely_01:effect_group=6:number_of_targets} Ally Dragons {ability=ability_talent_theunlikely_01:effect_group=6:target_range} for {ability=ability_talent_theunlikely_01:effect_group=6:duration_rounds} round(s). This effect is increased by 2x ({ability=ability_talent_theunlikely_01:effect_group=7:effect=1:base_mod}) on targets with 4 or more stacks of <style=\"Inline_Buff\">Hard Lessons</style>.\n\n<style=\"Inline_Bold\">Bonus:</style> This effect only progresses at Ranks 1, 10, and 20.\n<style=\"Inline_Underline\">Start of Combat</style>: If your army contains a <style=\"InlineSprite_DragonTrait_Nimble\">Nimble</style> Dragon, reduce the <style=\"Inline_Buff\"></style><style=\"Inline_Damage_Fire\">Fire</style> Damage Received by {ability=ability_talent_theunlikely_01:effect_group=8:effect=1:base_mod} of {ability=ability_talent_theunlikely_01:effect_group=8:number_of_targets} Ally Dragons {ability=ability_talent_theunlikely_01:effect_group=8:target_range} until the end of Combat.",
+          "text_source_date": "2026-12-10",
+          "text_client_version": "26.12.59367 / 353",
+          "reviewed_tracks": []
+        },
+        {
+          "name": "Outwit",
+          "client_key": "TALENT_OUTWIT_DYNAMIC_DESCRIPTION",
+          "talent_key": "talent_commander_egg_slot3_01",
+          "ability_key": "ability_talent_outwit_01",
+          "exact_client_text": "<style=\"Inline_Underline\">Start of Combat</style>: Grant <style=\"Inline_Buff\">Deflect</style> ({effect_group=1:effect=1:chance}) versus Enemy <style=\"Inline_Command\">Commands</style> and <style=\"Inline_Habit\">Habits</style> to 3 Ally Dragons in any lane until the end of Combat. This chance is increased by 2x ({effect_group=4:effect=1:chance}) if your army contains a <style=\"InlineSprite_DragonTrait_Cunning\">Cunning</style> Dragon.\nThis <style=\"Inline_Buff\">Deflect</style> causes each Damage Dealt or Damage Received modifier applied to the target by an Enemy Dragon to have a chance to be split evenly between the target and the Enemy Dragon deployed in the same lane.\n\n<style=\"Inline_Bold\">Bonus:</style> This effect only progresses at Ranks 1, 10, and 20.\n<style=\"Inline_Underline\">Start of Combat</style>: If your army contains a <style=\"InlineSprite_DragonTrait_Cunning\">Cunning</style> Dragon, reduce the <style=\"Inline_Buff\"></style><style=\"Inline_Damage_Tactical\">Tactical</style> Damage Received by {effect_group=7:effect=1:base_mod} of {effect_group=7:number_of_targets} Ally Dragons {effect_group=7:target_range} until the end of Combat.",
+          "text_source_date": "2026-12-10",
+          "text_client_version": "26.12.59367 / 353",
+          "reviewed_tracks": []
+        }
+      ]
+    },
+    {
+      "id": "commander:lady-webber",
+      "slug": "lady-webber",
+      "name": "Lady Webber",
+      "traits": [],
+      "client_key": "commander_iconic_ladywebber",
+      "lifecycle": "staged",
+      "source_date": "2026-12-10",
+      "client_version": "26.12.59367 / 353",
+      "acquisition": "Unverified for this build.",
+      "evidence_note": "The definition still references Corlys art. All three talent icons are placeholders, and the Commander description is TBD.",
+      "talents": [
+        {
+          "name": "The Red Widow",
+          "client_key": "TALENT_THEREDWIDOW_DYNAMIC_DESCRIPTION",
+          "talent_key": "talent_commander_ladywebber_slot1_01",
+          "ability_key": "ability_talent_theredwidow_01",
+          "exact_client_text": "<style=\"Inline_Underline\">Start of Each Round</style>: Afflict {effect_group=1:number_of_targets} Enemy Dragons with 1 stack of <style=\"Inline_Debuff\">Spider's Kiss</style> until the end of Combat (Max 10 stacks).\nEach stack of <style=\"Inline_Debuff\">Spider's Kiss</style> reduces the target's <style=\"Inline_Dragon_Strength\">Strength</style> and <style=\"Inline_Dragon_Instinct\">Instinct</style> by {effect_group=1:effect=1:base_mod}.\n\n<style=\"Inline_Bold\">Bonus:</style> This effect only progresses at Ranks 1, 10, and 20.\n<style=\"Inline_Underline\">On Rounds 1 and 5</style>: {ability=ability_talent_theredwidow_wrxn_01:effect_group=1:trigger_chance} chance to Command 3 Ally Dragons to afflict the Enemy Dragon deployed in the same lane with <style=\"Inline_Damage_Tactical\"></style><style=\"Inline_Damage_Fire\"></style><style=\"Inline_Bold\">Malice</style> for {ability=ability_talent_theredwidow_wrxn_01:effect_group=1:duration_rounds} round(s) (chance checked separately per Ally Dragon). When battling at Castles and Towns this chance is increased by 1.5x ({ability=ability_talent_theredwidow_wrxn_01:effect_group=2:trigger_chance}).\n<style=\"Inline_Damage_Tactical\"></style><style=\"Inline_Damage_Fire\"></style><style=\"Inline_Bold\">Malice</style> is a <style=\"Inline_Bold\">Status Effect</style> that deals <style=\"Inline_Damage_Tactical\">Tactical</style> and <style=\"Inline_Damage_Fire\">Fire</style> Damage to the target each round (Damage Rate: {ability=ability_talent_theredwidow_wrxn_01:effect_group=1:effect=1:base_mod} each).",
+          "text_source_date": "2026-12-10",
+          "text_client_version": "26.12.59367 / 353",
+          "reviewed_tracks": []
+        },
+        {
+          "name": "Widow's Wine",
+          "client_key": "TALENT_WIDOWSWINE_DYNAMIC_DESCRIPTION",
+          "talent_key": "talent_commander_ladywebber_slot2_01",
+          "ability_key": "ability_talent_widowswine_01",
+          "exact_client_text": "<style=\"Inline_Underline\">Start of Each Round</style>: {effect_group=1:trigger_chance} chance to <style=\"Inline_Debuff\">Cleanse</style> 1 <style=\"Inline_Buff\">Positive</style> effect from 3 Enemy Dragons and afflict them with 2 stacks of <style=\"Inline_Debuff\">Vulnerable</style> for {effect_group=2:duration_rounds} round(s) (chance checked separately per target). The number of cleansed effects and stacks of <style=\"Inline_Debuff\">Vulnerable</style> is increased by 2x (2 effects and 4 stacks) if your army contains a <style=\"InlineSprite_DragonTrait_Ruthless\">Ruthless</style> Dragon.\nEach stack of <style=\"Inline_Debuff\">Vulnerable</style> increases the target's Damage Received by <style=\"Inline_Negative\">+5%</style>. Max 10 stacks.\n\n<style=\"Inline_Bold\">Bonus:</style> This effect only progresses at Ranks 1, 10, and 20.\n<style=\"Inline_Underline\">Start of Combat</style>: If your army contains a <style=\"InlineSprite_DragonTrait_Ruthless\">Ruthless</style> Dragon, increase the <style=\"Inline_Buff\"></style><style=\"Inline_Damage_Fire\">Fire</style> Damage Dealt by {effect_group=13:effect=1:base_mod} of the Ally Dragon with the highest <style=\"Inline_Dragon_Intelligence\">Intelligence</style> until the end of Combat. This effect is increased by 1.5x ({effect_group=14:effect=1:base_mod}) when battling at Castles and Towns.",
+          "text_source_date": "2026-12-10",
+          "text_client_version": "26.12.59367 / 353",
+          "reviewed_tracks": []
+        },
+        {
+          "name": "Silken Snare",
+          "client_key": "TALENT_SILKENSNARE_DYNAMIC_DESCRIPTION",
+          "talent_key": "talent_commander_ladywebber_slot3_01",
+          "ability_key": "ability_talent_silkensnare_01",
+          "exact_client_text": "<style=\"Inline_Underline\">Start of Each Round</style>: {effect_group=1:trigger_chance} chance to afflict 3 Enemy Dragons with <style=\"Inline_Debuff\">Slow</style> and reduce their <style=\"Inline_Debuff\"></style>Damage Dealt by {effect_group=1:effect=1:base_mod} until the end of the round (chance checked separately per target). This chance is increased by 2x ({effect_group=3:trigger_chance}) if your army contains a <style=\"InlineSprite_DragonTrait_Stubborn\">Willful</style> Dragon. The Damage Dealt reduction is increased by 2x ({effect_group=2:effect=1:base_mod}) when battling at Castles and Towns.\n<style=\"Inline_Debuff\">Slow</style> causes the target to attack after all other combatants each round.\n\n<style=\"Inline_Bold\">Bonus:</style> This effect only progresses at Ranks 1, 10, and 20.\n<style=\"Inline_Underline\">Start of Combat</style>: If your army contains a <style=\"InlineSprite_DragonTrait_Stubborn\">Willful</style> Dragon, increase the <style=\"Inline_Buff\"></style><style=\"Inline_Damage_Physical\">Physical</style> Damage Dealt by {effect_group=13:effect=1:base_mod} of the Ally Dragon with the highest <style=\"Inline_Dragon_Strength\">Strength</style> until the end of Combat. This effect is increased by 1.5x ({effect_group=14:effect=1:base_mod}) when battling at Castles and Towns.",
+          "text_source_date": "2026-12-10",
+          "text_client_version": "26.12.59367 / 353",
+          "reviewed_tracks": []
+        }
+      ]
     }
   ],
   "trait_examples": {

@@ -52,6 +52,8 @@ def main():
     all_rows = {key: (table, value) for table, rows in tables.items() for key, value in rows.items() if key}
     result = {"snapshot_date": "2026-11-13", "client_version": "26.10.58019 / 345", "source_hashes": hashes, "talents": []}
     for commander in reference["commanders"]:
+        if commander.get("source_date", reference["source_date"]) != result["snapshot_date"]:
+            continue
         for talent in commander["talents"]:
             matches = [(key, row) for key, row in tables[TABLES[0]].items() if row.get("2") == talent["client_key"]]
             if len(matches) != 1:

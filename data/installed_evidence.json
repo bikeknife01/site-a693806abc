@@ -20,6 +20,45 @@
   },
   "observations": [
     {
+      "id": "2026-12-10-dragon-configuration",
+      "subjects": [
+        "Meleys",
+        "Rhysarion",
+        "Seasmoke",
+        "Tessarion"
+      ],
+      "evidence_state": "installed_observed",
+      "recommendation_use": "exclude",
+      "claim": "In client 26.12.59367 / 353, the Brisk Might targeter changes to highest Strength, Inspiring Melody splits into separate Initiative and Resistance groups, and Clever Maneuver references Instinct in both scaling rows. These table changes require independent runtime validation before entering recommendation scoring.",
+      "source": "wiki/client-updates/2026-12-10.md"
+    },
+    {
+      "id": "2026-12-10-commanders",
+      "subjects": [
+        "Aemond Targaryen",
+        "Egg Targaryen",
+        "Lady Webber"
+      ],
+      "evidence_state": "installed_unverified",
+      "recommendation_use": "exclude",
+      "claim": "The installed client links three dedicated talents for Aemond and three each for Egg and Lady Webber. Availability and live talent values are unverified. Egg and Lady Webber retain placeholder artwork.",
+      "source": "wiki/client-updates/2026-12-10.md"
+    },
+    {
+      "id": "2026-12-10-poi",
+      "subjects": [
+        "Dragonlord Citadel",
+        "Coldmoat",
+        "Standfast",
+        "Tumbleton",
+        "Isle of Faces"
+      ],
+      "evidence_state": "installed_unverified",
+      "recommendation_use": "exclude",
+      "claim": "Five Alpha Sanctum rows switch to the Citadel display mapping. Three Seats of Power have dedicated model references, and the Isle of Faces has a Riverlands region record. The Charlie POI spatial index is byte-identical. Live placement, availability and values are unverified.",
+      "source": "wiki/client-updates/2026-12-10.md"
+    },
+    {
       "id": "2026-11-07-combat-reference-changes",
       "subjects": ["Tashix", "Seasmoke", "Crimson", "Jagadrix", "Vhagar", "Turncloak"],
       "evidence_state": "installed_observed",

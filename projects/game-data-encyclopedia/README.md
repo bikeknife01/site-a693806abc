@@ -6,11 +6,18 @@ abilities, Habits, effects/statuses, breed and rarity metadata, troop affinities
 Star/Habit gates, evidence, uncertainty, full-text search, structured filters, and
 bidirectional relationship links.
 
-The Commander guide combines official system information and individually dated installed-client talent text with the November 13 progression audit. Its rank selector shows traced values from that audit; unresolved placeholders remain in captured wording. The audit is in `wiki/Commander-Value-Audit-2026-11-13.md`; values are not planner scores. Staged Coldmoat and Standfast POI references include regional property links but no coordinates or asserted live bonuses. A November 17 Dragonlord Citadel description is separately labeled installed and unverified. These maintained references are built from `data/commanders.json`, `data/commander_value_audit.json`, and `data/staged_poi_references.json` and are not part of the generated semantic version-history baseline.
+The Commander guide combines official system information and individually dated installed-client talent text with the November 13 progression audit. Its rank selector shows traced values from that audit; unresolved placeholders remain in captured wording. The audit is in `wiki/Commander-Value-Audit-2026-11-13.md`; values are not planner scores. Staged Coldmoat and Standfast POI references include regional property links but no coordinates or asserted live bonuses. The December 10 review adds the five Citadel display mappings, Tumbleton and Isle of Faces asset references, and dedicated art references for Coldmoat and Standfast. The Citadel description and related assets retain their installed-client evidence status. These maintained references are built from `data/commanders.json`, `data/commander_value_audit.json`, and `data/staged_poi_references.json` and are not part of the generated semantic version-history baseline.
 
 The Atlas integration adds 7,912 captured Bravo map-placement records, searchable map entity
 pages, inferred crossing relationships with explicit uncertainty, and reciprocal deep
 links that preserve the exact selected Atlas node.
+
+`#/client-updates` opens the installed-client build reviews. The December 10
+review indexes UI, combat configuration, POI, event, and package findings for
+26.12.59367 and links to affected encyclopedia records. Its entries are searchable.
+The December Commander records show the exact client talent text. Their rank
+values remain unverified, and the November 13 progression audit continues to
+supply only its reviewed Commander records.
 
 The second milestone adds first-class graph records for schedules, conditions,
 targeters, prioritizers, and status operations, plus a semantic version-history view.

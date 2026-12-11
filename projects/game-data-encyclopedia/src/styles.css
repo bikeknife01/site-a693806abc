@@ -192,3 +192,5 @@ dd { margin: 0; }
   .filters { grid-template-columns: 1fr; }
   .facts > div, .normalized dl > div { grid-template-columns: 1fr; gap: .2rem; }
 }
+
+.client-text { white-space: pre-wrap; overflow-wrap: anywhere; }

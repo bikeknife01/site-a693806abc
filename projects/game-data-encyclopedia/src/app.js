@@ -12,6 +12,7 @@
   let commandersData;
   let commanderAudit;
   let stagedPoiData;
+  let clientUpdates = [];
   let documents = [];
   const repositoryBase = "https://github.com/bikeknife01/site-a693806abc/blob/main/";
 
@@ -42,6 +43,7 @@
   const linkFor = item => item.entity_type === "dragon"
     ? `#/dragons/${encodeURIComponent(item.slug)}`
     : item.entity_type === "commander" ? `#/commanders/${encodeURIComponent(item.slug)}`
+    : item.entity_type === "client_update" ? updateRoute(item.update, item)
     : item.entity_type === "poi_reference" ? `#/poi-references/${encodeURIComponent(item.slug)}`
     : item.entity_type === "map_node"
       ? `#/map-nodes/${encodeURIComponent(item.slug)}`
@@ -73,14 +75,72 @@
         node.coordinates.x, node.coordinates.y, node.level ? `level ${node.level}` : ""].join(" "),
     }));
     const commanderDocs = (commandersData?.commanders || []).map(commander => ({
-      item: { ...commander, entity_type: "commander", lifecycle: "reference", evidence: { class: "official" } },
+      item: { ...commander, entity_type: "commander", lifecycle: commander.lifecycle || "reference", evidence: { class: commander.lifecycle ? "client_inferred" : "official" } },
       text: [commander.name, "commander", ...commander.traits, commander.acquisition, ...commander.talents.flatMap(t => [t.name, t.exact_client_text])].join(" "),
     }));
     const poiDocs = (stagedPoiData?.references || []).map(poi => ({
       item: { ...poi, entity_type: "poi_reference", evidence: { class: "staged" } },
       text: [poi.name, poi.category, poi.region_key, poi.poi_key, ...poi.bonuses.map(bonus => bonus.name)].join(" "),
     }));
-    documents = [...dragonDocs, ...effectDocs, ...mapDocs, ...commanderDocs, ...poiDocs];
+    const updateDocs = clientUpdates.flatMap(update => update.sections.flatMap(section => section.entries.map(entry => ({
+      item: { ...entry, entity_type: "client_update", lifecycle: "reference", evidence: { class: "client_inferred" }, update },
+      text: [update.version, update.version_code, section.name, entry.name, entry.summary].join(" "),
+    }))));
+    documents = [...dragonDocs, ...effectDocs, ...mapDocs, ...commanderDocs, ...poiDocs, ...updateDocs];
+  }
+
+
+  function updateRoute(update, entry) {
+    const path = "#/client-updates/" + encodeURIComponent(update.version);
+    return entry ? path + "/" + encodeURIComponent(entry.id) : path;
+  }
+
+  function updateCard(update, entry, showTitle = true) {
+    const related = entry.related.map(link => '<a href="#/' + escapeHtml(link.route) + '">' + escapeHtml(link.label) + '</a>').join(" · ");
+    return '<article class="ability-card"><div class="card-meta"><span class="chip">' + escapeHtml(entry.evidence) + '</span></div>' + (showTitle ? '<h3><a href="' + updateRoute(update, entry) + '">' + escapeHtml(entry.name) + '</a></h3>' : "") + '<p>' + escapeHtml(entry.summary) + '</p>' + (related ? '<p class="panel-note">' + related + '</p>' : "") + '</article>';
+  }
+
+  function relatedUpdates(route) {
+    return clientUpdates.flatMap(update => update.sections.flatMap(section => section.entries
+      .filter(entry => entry.related.some(link => link.route === route))
+      .map(entry => '<a href="' + updateRoute(update, entry) + '">' + escapeHtml(entry.name) + ' · client ' + escapeHtml(update.version) + '</a>')));
+  }
+
+  function renderClientUpdates(versionId, entryId) {
+    setActiveNav("client-updates");
+    searchInput.value = "";
+    const update = versionId ? clientUpdates.find(item => item.version === versionId) : clientUpdates[0];
+    if (!update) {
+      if (versionId) return renderNotFound();
+      content.innerHTML = '<div class="error"><h1>Client updates unavailable</h1><p>The client review data could not be loaded.</p></div>';
+      return;
+    }
+    const selected = entryId && update.sections.flatMap(section => section.entries).find(entry => entry.id === entryId);
+    if (entryId && !selected) return renderNotFound();
+    const reviews = clientUpdates.length > 1
+      ? '<p>' + clientUpdates.map(item => '<a href="' + updateRoute(item) + '">' + escapeHtml(item.version) + '</a>').join(" · ") + '</p>'
+      : "";
+    const sections = selected ? '<section class="panel"><h2>Finding</h2>' + updateCard(update, selected, false) + '</section>'
+      : update.sections.map(section => '<section class="panel"><h2>' + escapeHtml(section.name) + '</h2>' + section.entries.map(entry => updateCard(update, entry)).join("") + '</section>').join("");
+    const facts = update.metrics.map(([label, value]) => '<div><dt>' + escapeHtml(label) + '</dt><dd>' + escapeHtml(value) + '</dd></div>').join("");
+    content.innerHTML = (selected ? '<div class="breadcrumbs"><a href="' + updateRoute(update) + '">All changes in ' + escapeHtml(update.version) + '</a></div>' : "")
+      + '<div class="page-heading"><div><p class="eyebrow">Installed Android client · ' + escapeHtml(update.snapshot_date) + '</p><h1>'
+      + (selected ? escapeHtml(selected.name) : 'Client update ' + escapeHtml(update.version))
+      + '</h1><p>' + escapeHtml(update.coverage) + '</p>' + reviews + '</div><div class="count">Build ' + escapeHtml(update.version_code) + '</div></div>'
+      + '<div class="detail-layout"><div class="stack">' + sections
+      + '</div><aside class="stack detail-aside"><section class="panel"><h2>Build comparison</h2><p class="panel-note">Resource baseline ' + escapeHtml(update.baseline)
+      + '</p><dl class="facts">' + facts + '</dl><p><a href="' + escapeHtml(repositoryBase + update.source) + '">Read the full audit</a></p></section></aside></div>';
+  }
+
+  function installedMapDescription(item) {
+    const update = clientUpdates.find(build => build.snapshot_date === item.source_date);
+    const entry = update?.sections.flatMap(section => section.entries).find(candidate => candidate.id === item.update_entry);
+    return '<article class="ability-card"><h3>' + escapeHtml(item.name) + '</h3>'
+      + '<p class="panel-note">Installed client · ' + escapeHtml(item.source_date) + ' · ' + escapeHtml(item.client_version) + ' · ' + escapeHtml(item.locale_key) + '</p>'
+      + '<p>' + escapeHtml(item.summary) + '</p><p class="panel-note">' + escapeHtml(item.limitations) + '</p>'
+      + (item.exact_client_text ? '<details><summary>Read client wording</summary><p class="client-text">' + escapeHtml(item.exact_client_text.replace(/<[^>]*>/g, "")) + '</p></details>' : "")
+      + (item.client_references?.length ? '<details><summary>Client references</summary><ul>' + item.client_references.map(key => '<li><code>' + escapeHtml(key) + '</code></li>').join("") + '</ul></details>' : "")
+      + (entry ? '<p><a href="' + updateRoute(update, entry) + '">See the build comparison</a></p>' : "") + '</article>';
   }
 
   function parseRoute() {
@@ -141,7 +201,7 @@
       <input type="hidden" name="type" value="map_node"><input type="hidden" name="section" value="map-nodes">
     </form>`;
     return `<form class="filters" id="filters">
-      <label>Type<select name="type"><option value="all">All entities</option><option value="dragon" ${filters.type === "dragon" ? "selected" : ""}>Dragons</option><option value="commander" ${filters.type === "commander" ? "selected" : ""}>Commanders</option><option value="status" ${filters.type === "status" ? "selected" : ""}>Effects &amp; statuses</option><option value="map_node" ${filters.type === "map_node" ? "selected" : ""}>Atlas locations</option></select></label>
+      <label>Type<select name="type"><option value="all">All entities</option><option value="dragon" ${filters.type === "dragon" ? "selected" : ""}>Dragons</option><option value="commander" ${filters.type === "commander" ? "selected" : ""}>Commanders</option><option value="status" ${filters.type === "status" ? "selected" : ""}>Effects &amp; statuses</option><option value="map_node" ${filters.type === "map_node" ? "selected" : ""}>Atlas locations</option><option value="client_update" ${filters.type === "client_update" ? "selected" : ""}>Client updates</option></select></label>
       <label>Breed<select name="breed"><option value="">All breeds</option>${options(data.facets.breeds, filters.breed)}</select></label>
       <label>Rarity<select name="rarity"><option value="">All rarities</option>${options(data.facets.rarities, filters.rarity)}</select></label>
       <label>Troop affinity<select name="affinity"><option value="">All affinities</option>${options(data.facets.troop_affinities, filters.affinity)}</select></label>
@@ -152,8 +212,9 @@
   }
 
   function entityCard(item) {
+    if (item.entity_type === "client_update") return updateCard(item.update, item);
     if (item.entity_type === "poi_reference") return `<a class="entity-card" href="${linkFor(item)}"><div class="card-meta"><span class="life-chip staged">Staged</span></div><h2>${escapeHtml(item.name)}</h2><p>Alpha Seat of Power reference · location unverified</p><div class="card-footer"><span>Regional bonuses</span><span>View reference →</span></div></a>`;
-    if (item.entity_type === "commander") return `<a class="entity-card" href="${linkFor(item)}"><div class="card-meta"><span class="chip">Official guide · client text</span></div><h2>${escapeHtml(item.name)}</h2><p>${escapeHtml(item.traits.join(" · "))}</p><div class="card-footer"><span>3 talent descriptions</span><span>View guide →</span></div></a>`;
+    if (item.entity_type === "commander") return `<a class="entity-card" href="${linkFor(item)}"><div class="card-meta"><span class="chip">${item.lifecycle ? escapeHtml(label(item.lifecycle)) : "Official guide · client text"}</span></div><h2>${escapeHtml(item.name)}</h2><p>${escapeHtml(item.traits.join(" · ") || item.evidence_note || "")}</p><div class="card-footer"><span>3 talent descriptions</span><span>View guide →</span></div></a>`;
     if (item.entity_type === "dragon") {
       const abilityNames = item.abilities.slice(0, 3).map(ability => ability.name).join(" · ");
       return `<a class="entity-card" href="${linkFor(item)}">
@@ -198,7 +259,7 @@
   }
 
   function renderIndex(section, route) {
-    setActiveNav(section === "statuses" ? "statuses" : "dragons");
+    setActiveNav(section);
     const query = route.params.get("q") || "";
     searchInput.value = query;
     const filters = readFilters(route, section);
@@ -228,7 +289,7 @@
       ${filtersHtml(filters, section)}
       ${section === "map-nodes" && results.length > visibleResults.length ? `<p class="panel-note">Showing the first ${visibleResults.length} records. Use search to locate a name, type, template, instance ID, or coordinate pair.</p>` : ""}
       ${section === "map-nodes" && !query && stagedPoiData ? `<section class="panel"><h2>Staged POI references</h2><p class="panel-note">Client definitions only; no verified coordinates or live availability.</p><div class="entity-grid">${stagedPoiData.references.map(item => entityCard({...item, entity_type: "poi_reference"})).join("")}</div></section>` : ""}
-      ${section === "map-nodes" && !query && stagedPoiData?.other_client_descriptions?.length ? `<section class="panel"><h2>Other installed-client descriptions</h2>${stagedPoiData.other_client_descriptions.map(item => `<article class="ability-card"><h3>${escapeHtml(item.name)}</h3><p class="panel-note">Installed text · ${escapeHtml(item.source_date)} · ${escapeHtml(item.client_version)} · ${escapeHtml(item.locale_key)}</p><p>${escapeHtml(item.summary)}</p><p class="panel-note">${escapeHtml(item.limitations)}</p></article>`).join("")}</section>` : ""}
+      ${section === "map-nodes" && !query && stagedPoiData?.other_client_descriptions?.length ? `<section class="panel"><h2>Other installed-client descriptions</h2>${stagedPoiData.other_client_descriptions.map(installedMapDescription).join("")}</section>` : ""}
       <div class="entity-grid">${visibleResults.map(entityCard).join("") || `<div class="empty">No records match these filters.</div>`}</div>
     </section>`;
     bindFilters(section, query);
@@ -281,12 +342,14 @@
     const dragon = data.dragons.find(item => item.slug === decodeURIComponent(slugValue || ""));
     if (!dragon) return renderNotFound();
     searchInput.value = "";
+    const updates = relatedUpdates("dragons/" + dragon.slug);
     const affinity = dragon.troop_affinities.unknown
       ? "Not established"
       : (dragon.troop_affinities.positive || []).join(", ") || "None recorded";
     content.innerHTML = `<div class="breadcrumbs"><a href="#/dragons">Dragons</a><span>/</span><span>${escapeHtml(dragon.name)}</span></div>
       <header class="detail-heading"><div><p class="eyebrow">Dragon record</p><h1>${escapeHtml(dragon.name)}</h1><div class="chips">${evidenceChip(dragon.evidence)}${lifecycleChip(dragon.lifecycle)}<span class="chip">${escapeHtml(dragon.breed)}</span><span class="chip">${escapeHtml(dragon.rarity_tier || "Unknown rarity")}</span></div></div><div class="stable-id">${escapeHtml(dragon.id)}</div></header>
       <div class="detail-layout"><div class="stack">
+        ${updates.length ? `<section class="panel"><h2>Client update findings</h2><p>${updates.join(" · ")}</p></section>` : ""}
         <section class="panel"><h2>Abilities</h2><p class="panel-note">Source wording is preserved verbatim. Structured tags below it are retrieval aids, not replacements.</p>${dragon.abilities.map(renderAbility).join("")}</section>
       </div><aside class="stack detail-aside">
         <section class="panel"><h2>Classification</h2><dl class="facts">
@@ -393,6 +456,7 @@
         <section class="version-card current"><span>Current</span><h2>${escapeHtml(current.label)}</h2><p>Schema ${escapeHtml(current.dataset_schema_version)} · client ${escapeHtml(versionText(current.client_versions))}</p></section>
       </div>
       <div class="change-metrics"><div><strong>${summary.added}</strong><span>Added</span></div><div><strong>${summary.changed}</strong><span>Changed</span></div><div><strong>${summary.removed}</strong><span>Removed</span></div><div><strong>${summary.source_files_changed}</strong><span>Source files</span></div></div>
+      ${clientUpdates.length ? `<p><a href="#/client-updates">Read the installed-client update reviews</a></p>` : ""}
       <div class="detail-layout"><section class="panel"><h2>Semantic changes</h2><p class="panel-note">A changed record lists the fields requiring review before publication.</p>${changeRows || `<div class="history-empty"><strong>No semantic drift detected.</strong><p>The generated dataset matches the validated baseline. Future source updates will appear here by stable entity ID.</p></div>`}</section>
       <aside class="stack detail-aside"><section class="panel"><h2>Inventory comparison</h2><dl class="inventory-list">${inventoryRows}</dl></section>${changesData.source_changes.length ? `<section class="panel"><h2>Source changes</h2>${changesData.source_changes.map(item => `<div class="source-change"><span>${escapeHtml(label(item.change_type))}</span>${escapeHtml(item.path)}</div>`).join("")}</section>` : ""}</aside></div>`;
   }
@@ -402,7 +466,9 @@
     searchInput.value = "";
     const poi = stagedPoiData?.references.find(item => item.slug === decodeURIComponent(slug || ""));
     if (!poi) return renderNotFound();
-    content.innerHTML = `<div class="breadcrumbs"><a href="#/map-nodes">Atlas locations</a><span>/</span><span>${escapeHtml(poi.name)}</span></div><header class="detail-heading"><div><p class="eyebrow">Installed-client reference · ${escapeHtml(stagedPoiData.snapshot_date)}</p><h1>${escapeHtml(poi.name)}</h1><div class="chips"><span class="life-chip staged">Staged</span><span class="chip">${escapeHtml(poi.campaign_reference)}</span><span class="chip">${escapeHtml(poi.category)}</span></div></div></header><div class="detail-layout"><div class="stack"><section class="panel"><h2>Regional bonus references</h2><p>These are associated client definitions, not established live bonuses.</p>${poi.bonuses.map(bonus => `<article class="ability-card"><h3>${escapeHtml(bonus.name)}</h3><p>${escapeHtml(bonus.evidence)}</p><p class="panel-note">${escapeHtml(bonus.property_key)}</p></article>`).join("")}</section><section class="panel"><h2>Known limitations</h2><ul>${poi.limitations.map(note => `<li>${escapeHtml(note)}</li>`).join("")}</ul><p>Client region description: <code>${escapeHtml(poi.region_description)}</code>.</p></section></div><aside class="stack detail-aside"><section class="panel"><h2>Client references</h2><dl class="facts"><div><dt>POI</dt><dd>${escapeHtml(poi.poi_key)}</dd></div><div><dt>Region</dt><dd>${escapeHtml(poi.region_key)}</dd></div><div><dt>Kingdom reference</dt><dd>${escapeHtml(poi.kingdom_client_reference)}</dd></div><div><dt>Shared template</dt><dd>${escapeHtml(poi.shared_template)}</dd></div><div><dt>Defender group</dt><dd>${escapeHtml(poi.defender_group)}</dd></div></dl><p class="panel-note">Client ${escapeHtml(stagedPoiData.client_version)} / ${escapeHtml(stagedPoiData.version_code)}; compared with ${escapeHtml(stagedPoiData.baseline)}.</p></section></aside></div>`;
+    const art = poi.art_update;
+    const artwork = art ? `<section class="panel"><h2>Map artwork</h2><p class="panel-note">Installed client · ${escapeHtml(art.source_date)} · ${escapeHtml(art.client_version)}</p><dl class="facts"><div><dt>Map model</dt><dd>${escapeHtml(art.model)}</dd></div><div><dt>Key art</dt><dd>${escapeHtml(art.key_art)}</dd></div></dl></section>` : "";
+    content.innerHTML = `<div class="breadcrumbs"><a href="#/map-nodes">Atlas locations</a><span>/</span><span>${escapeHtml(poi.name)}</span></div><header class="detail-heading"><div><p class="eyebrow">Installed-client reference · ${escapeHtml(stagedPoiData.snapshot_date)}</p><h1>${escapeHtml(poi.name)}</h1><div class="chips"><span class="life-chip staged">Staged</span><span class="chip">${escapeHtml(poi.campaign_reference)}</span><span class="chip">${escapeHtml(poi.category)}</span></div></div></header><div class="detail-layout"><div class="stack"><section class="panel"><h2>Regional bonus references</h2><p>These are associated client definitions, not established live bonuses.</p>${poi.bonuses.map(bonus => `<article class="ability-card"><h3>${escapeHtml(bonus.name)}</h3><p>${escapeHtml(bonus.evidence)}</p><p class="panel-note">${escapeHtml(bonus.property_key)}</p></article>`).join("")}</section>${artwork}<section class="panel"><h2>Known limitations</h2><ul>${poi.limitations.map(note => `<li>${escapeHtml(note)}</li>`).join("")}</ul><p>Client region description: <code>${escapeHtml(poi.region_description)}</code>.</p></section></div><aside class="stack detail-aside"><section class="panel"><h2>Client references</h2><dl class="facts"><div><dt>POI</dt><dd>${escapeHtml(poi.poi_key)}</dd></div><div><dt>Region</dt><dd>${escapeHtml(poi.region_key)}</dd></div><div><dt>Kingdom reference</dt><dd>${escapeHtml(poi.kingdom_client_reference)}</dd></div><div><dt>Shared template</dt><dd>${escapeHtml(poi.shared_template)}</dd></div><div><dt>Defender group</dt><dd>${escapeHtml(poi.defender_group)}</dd></div></dl><p class="panel-note">Client ${escapeHtml(stagedPoiData.client_version)} / ${escapeHtml(stagedPoiData.version_code)}; compared with ${escapeHtml(stagedPoiData.baseline)}.</p></section></aside></div>`;
   }
 
   function renderCommanders(slug, rank = 20) {
@@ -416,8 +482,10 @@
     if (slug) {
       const commander = commandersData.commanders.find(item => item.slug === decodeURIComponent(slug));
       if (!commander) return renderNotFound();
+      const hasAuditedTracks = commander.talents.some(talent => talent.reviewed_tracks?.length);
+      const updates = relatedUpdates("commanders/" + commander.slug);
       const talentCards = commander.talents.map(talent => {
-        const audit = commanderAudit?.talents.find(item => item.talent === talent.name && item.commander === commander.name);
+        const audit = hasAuditedTracks && commanderAudit?.talents.find(item => item.talent === talent.name && item.commander === commander.name);
         const values = (talent.reviewed_tracks || []).flatMap(row => {
           const track = audit?.tracks[row.progression_id];
           if (!track || ![1, 20].includes(track.length)) return [];
@@ -429,11 +497,14 @@
         const displayedText = talent.name === "Hightower's Beacon" ? clientText.replace("until the end of Combat.", "until the end of Combat.*") : clientText;
         return `<article class="ability-card"><h3>${escapeHtml(talent.name)}</h3><p class="panel-note">Installed-client text · ${escapeHtml(talent.text_source_date || commandersData.source_date)} · ${escapeHtml(talent.text_client_version || commandersData.client_version)} · ${escapeHtml(talent.client_key)}. Formatting tags removed; placeholders in the text are unresolved.</p><p style="white-space:pre-wrap">${escapeHtml(displayedText)}</p>${talent.name === "Hightower's Beacon" ? `<p class="panel-note">* Damage bonus duration requires confirmation.</p>` : ""}${values ? `<h4>Traced values · rank ${rank}</h4><dl class="facts">${values}</dl><p class="panel-note">Progression audit: ${escapeHtml(commandersData.source_date)}, client ${escapeHtml(commandersData.client_version)}. Signed values are changes, not multipliers. The snapshot's linked 20-entry tracks are interpreted as talent ranks. Refer to the talent text for timing, targets and gates. <a href="${escapeHtml(talent.comparison_source)}">Community comparison</a>; not every displayed rank was independently corroborated.</p>` : ""}${evidence}</article>`;
       }).join("");
-      content.innerHTML = `<div class="breadcrumbs"><a href="#/commanders">Commanders</a><span>/</span><span>${escapeHtml(commander.name)}</span></div><header class="detail-heading"><div><p class="eyebrow">Commander reference</p><h1>${escapeHtml(commander.name)}</h1><div class="chips">${commander.traits.map(trait => `<span class="chip">${escapeHtml(trait)}</span>`).join("")}</div></div></header><div class="detail-layout"><div class="stack"><section class="panel"><h2>Talents</h2><p>Client definitions and progression tracks do not confirm availability, current values, or live combat behavior. Use the talent screen for your current rank. ${commander.slug === "corlys" ? `The publisher also describes these talents in its <a href="${escapeHtml(commandersData.corlys_url)}">Corlys guide</a>.` : ""}</p>${commanderAudit ? `<label>Talent rank <select id="commander-rank">${Array.from({length: 20}, (_, i) => `<option value="${i + 1}" ${rank === i + 1 ? "selected" : ""}>${i + 1}</option>`).join("")}</select></label>` : `<p class="panel-note">Progression audit unavailable; client text remains available.</p>`}${talentCards}</section></div><aside class="stack detail-aside"><section class="panel"><h2>Acquisition</h2><p>${escapeHtml(commander.acquisition)}</p><p class="panel-note">Published route; availability depends on your world and Reign. ${source}</p></section><section class="panel"><h2>Evidence and conflicts</h2><p>Westeros Command reports that descriptions and data were out of sync in earlier builds. Buffer Companion's viewed summary conflicts with this capture and the official Corlys description. Do not combine values across versions.</p><p><a href="../encyclopedia/data/commander_value_audit.json">Download reference chains and source hashes</a></p></section></aside></div>`;
+      const provenance = commander.evidence_note
+        ? `<p>${escapeHtml(commander.evidence_note)}</p><p class="panel-note">${escapeHtml(commander.client_version)} · ${escapeHtml(commander.client_key)}</p>${updates.length ? `<p>${updates.join(" · ")}</p>` : ""}`
+        : `<p>Some earlier builds had mismatches between data and displayed descriptions. Compare each rank against the date of its audit.</p><p><a href="./data/commander_value_audit.json">Download reference chains and source hashes</a></p>`;
+      content.innerHTML = `<div class="breadcrumbs"><a href="#/commanders">Commanders</a><span>/</span><span>${escapeHtml(commander.name)}</span></div><header class="detail-heading"><div><p class="eyebrow">Commander reference</p><h1>${escapeHtml(commander.name)}</h1><div class="chips">${commander.lifecycle ? lifecycleChip(commander.lifecycle) : ""}${commander.traits.map(trait => `<span class="chip">${escapeHtml(trait)}</span>`).join("")}</div></div></header><div class="detail-layout"><div class="stack"><section class="panel"><h2>Talents</h2><p>Client definitions and progression tracks do not confirm availability, current values, or live combat behavior. Use the talent screen for your current rank. ${commander.slug === "corlys" ? `The publisher also describes these talents in its <a href="${escapeHtml(commandersData.corlys_url)}">Corlys guide</a>.` : ""}</p>${hasAuditedTracks && commanderAudit ? `<label>Talent rank <select id="commander-rank">${Array.from({length: 20}, (_, i) => `<option value="${i + 1}" ${rank === i + 1 ? "selected" : ""}>${i + 1}</option>`).join("")}</select></label>` : `<p class="panel-note">Rank values are unverified for these talents.</p>`}${talentCards}</section></div><aside class="stack detail-aside"><section class="panel"><h2>Acquisition</h2><p>${escapeHtml(commander.acquisition)}</p>${commander.lifecycle ? "" : `<p class="panel-note">Published route; availability depends on your world and Reign. ${source}</p>`}</section><section class="panel"><h2>Evidence</h2>${provenance}</section></aside></div>`;
       document.querySelector("#commander-rank")?.addEventListener("change", event => renderCommanders(slug, Number(event.target.value)));
       return;
     }
-    content.innerHTML = `<div class="page-heading"><div><p class="eyebrow">Official guide and installed-client evidence</p><h1>Commanders</h1><p>Assign a Commander to an army to add talents that interact with its dragons and combat conditions.</p></div></div><div class="mechanics-grid"><section class="panel"><h2>Unlock and assign</h2><p>Unlock the Commander’s Seat through Stronghold Upgrades, then assign a Commander in the Army Builder. Manage them in the Commander Grove or Army Builder. If unavailable, the publisher says Commanders become available after your next Reign Transition.</p><p>${source} · Published November 10, 2026</p></section><section class="panel"><h2>Progression and persistence</h2><p>Collect Commander Medals, Commander Honors and Onyx Honors through quests, events and offers to upgrade talents. Commander rank is the sum of talent ranks; rarity progresses from Common through Legendary and some progression may increase Army Size. Commanders and their upgrades persist between Reigns.</p></section><section class="panel"><h2>Build around talents</h2><p>Check the talent’s required trait, lane, trigger, rank and whether it applies to player or non-player battles. A trait anywhere in an army and a trait required specifically in the Vanguard are different conditions. A chance is not a guarantee.</p><p>The formation planner does not model Commander effects or Commander Army Size bonuses.</p></section></div><div class="page-heading" style="margin-top:2rem"><div><h2>Commanders and traits</h2><p>Acquisition and traits are from the official guide; talent descriptions are captured client text.</p></div></div><div class="entity-grid">${commandersData.commanders.map(item => entityCard({...item, entity_type: "commander"})).join("")}</div><section class="panel" style="margin-top:1rem"><h2>Dragon traits</h2><p class="panel-note">Publisher examples; verify the current trait in the Dragon Pit or Army Builder. These are Commander traits, distinct from inferred ability tags.</p><dl class="facts">${Object.entries(commandersData.trait_examples).map(([trait, dragons]) => `<div><dt>${escapeHtml(trait)}</dt><dd>${escapeHtml(dragons.join(", "))}</dd></div>`).join("")}</dl></section>`;
+    content.innerHTML = `<div class="page-heading"><div><p class="eyebrow">Official guide and installed-client evidence</p><h1>Commanders</h1><p>Assign a Commander to an army to add talents that interact with its dragons and combat conditions.</p></div></div><div class="mechanics-grid"><section class="panel"><h2>Unlock and assign</h2><p>Unlock the Commander’s Seat through Stronghold Upgrades, then assign a Commander in the Army Builder. Manage them in the Commander Grove or Army Builder. If unavailable, the publisher says Commanders become available after your next Reign Transition.</p><p>${source} · Published November 10, 2026</p></section><section class="panel"><h2>Progression and persistence</h2><p>Collect Commander Medals, Commander Honors and Onyx Honors through quests, events and offers to upgrade talents. Commander rank is the sum of talent ranks; rarity progresses from Common through Legendary and some progression may increase Army Size. Commanders and their upgrades persist between Reigns.</p></section><section class="panel"><h2>Build around talents</h2><p>Check the talent’s required trait, lane, trigger, rank and whether it applies to player or non-player battles. A trait anywhere in an army and a trait required specifically in the Vanguard are different conditions. A chance is not a guarantee.</p><p>The formation planner does not model Commander effects or Commander Army Size bonuses.</p></section></div><div class="page-heading" style="margin-top:2rem"><div><h2>Commanders and traits</h2><p>Publisher references and installed-build descriptions have individual evidence labels.</p></div></div><div class="entity-grid">${commandersData.commanders.map(item => entityCard({...item, entity_type: "commander"})).join("")}</div><section class="panel" style="margin-top:1rem"><h2>Dragon traits</h2><p class="panel-note">Publisher examples; verify the current trait in the Dragon Pit or Army Builder. These are Commander traits, distinct from inferred ability tags.</p><dl class="facts">${Object.entries(commandersData.trait_examples).map(([trait, dragons]) => `<div><dt>${escapeHtml(trait)}</dt><dd>${escapeHtml(dragons.join(", "))}</dd></div>`).join("")}</dl></section>`;
   }
 
   function renderNotFound() {
@@ -443,7 +514,7 @@
   function render() {
     if (!data) return;
     const route = parseRoute();
-    const [section = "dragons", id] = route.parts;
+    const [section = "dragons", id, entry] = route.parts;
     if (section === "poi-references" && id) renderPoiReference(id);
     else if (section === "commanders") renderCommanders(id);
     else if (section === "dragons" && id) renderDragon(id);
@@ -452,6 +523,7 @@
     else if (section === "dragons" || section === "statuses" || section === "map-nodes" || section === "search") renderIndex(section, route);
     else if (section === "mechanics") renderMechanics();
     else if (section === "history") renderHistory();
+    else if (section === "client-updates") renderClientUpdates(id, entry);
     else renderNotFound();
     content.focus({ preventScroll: true });
   }
@@ -483,13 +555,15 @@
     fetchJson("./data/commanders.json").catch(() => null),
     fetchJson("./data/commander_value_audit.json").catch(() => null),
     fetchJson("./data/staged_poi_references.json").catch(() => null),
+    fetchJson("./data/client-updates.json").catch(() => []),
   ])
-    .then(([payload, changePayload, commanderPayload, auditPayload, poiPayload]) => {
+    .then(([payload, changePayload, commanderPayload, auditPayload, poiPayload, updatePayload]) => {
       data = payload;
       changesData = changePayload;
       commandersData = commanderPayload;
       commanderAudit = auditPayload;
       stagedPoiData = poiPayload;
+      clientUpdates = updatePayload;
       buildDocuments();
       version.textContent = `Schema ${data.metadata.schema_version} · client ${Object.values(data.metadata.client_versions).join("/")}`;
       render();
