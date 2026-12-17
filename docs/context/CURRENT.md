@@ -6,10 +6,11 @@ For the requested change, verify the governing record and the narrowest applicab
 No active implementation task can be inferred from the old plans.
 
 ## Verified now
-The retrofit review used `6f27d3b` on 2026-12-16. It excluded an uncommitted
-provenance correction in `docs/MASTER-PLAN.md`. Preserve concurrent work.
+The retrofit landed locally in `8ba4d0a`. Copilot and Codex discover
+`add-dragon` after the YAML fix. See the [paired tests](../project/AS-BUILT.md)
+for measured usage and grading limits. Preserve the separate provenance
+correction in `docs/MASTER-PLAN.md`.
 Recheck HEAD, local changes and the [relevant contract](CONTEXT-MAP.md) before resuming.
-The [implementation notes](../project/AS-BUILT.md) describe scope and limits.
 
 ## Active decisions and constraints
 Use the [decisions](DECISIONS.md) and the [root](../../AGENTS.md).

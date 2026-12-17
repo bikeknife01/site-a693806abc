@@ -1,6 +1,6 @@
 ---
 name: add-dragon
-description: Add a screenshot-complete Game of Thrones: Dragonfire dragon to the repository when the user supplies the dragon's name and screenshot-folder path. Extract the Basics, Command, Vanguard, and five Habits; update canonical JSON, wiki documentation, the recommendation handoff, and any applicable shared or live-update records; preserve exact in-game wording and flag uncertainty instead of guessing.
+description: "Add a screenshot-complete Game of Thrones: Dragonfire dragon to the repository when the user supplies the dragon's name and screenshot-folder path. Extract the Basics, Command, Vanguard, and five Habits; update canonical JSON, wiki documentation, the recommendation handoff, and any applicable shared or live-update records; preserve exact in-game wording and flag uncertainty instead of guessing."
 ---
 # Add a Screenshot-Complete Dragon
 

@@ -1,4 +1,40 @@
-# Observed implementation at `6f27d3b`
+# Observed implementation
+
+## 2026-12-16 · Retrofit checks
+
+Copilot CLI skipped [add-dragon](../../.agents/skills/add-dragon/SKILL.md)
+because the unquoted YAML description contained a colon followed by a space.
+Quoting the value restored discovery. Codex still lists the skill.
+The description text and procedure are unchanged.
+
+In isolated copies, both versions recovered the Combat Analyst handoff
+without restarting completed work. Copilot performed the authorized typo
+edit directly even with Claude's instructions present. A simulated framework
+upgrade preserved all three local instruction sections. A concurrent edit
+invalidated the review, and an edited managed prefix stopped a later check.
+
+The [six Strategist cases](../../projects/strategist-evaluation/README.md)
+ran twice each per version in fresh, read-only Copilot sessions. The comparison
+used `6f27d3b` and `8ba4d0a` with the skill fix. The same Strategist definition,
+canonical profiles and expert priors were available. The fixtures excluded
+answer keys, prior runs and live tools. No planner execution or live combat
+was measured.
+
+| Measure | Before | After |
+| --- | ---: | ---: |
+| Input including cache reads, plus output | 4,066,584 | 3,931,794 |
+| Input excluding cache reads | 722,206 | 710,131 |
+| Reviewed troop type and all three lanes | 6/6 | 6/6 |
+| Strict grader formation matches | 0/6 | 0/6 |
+| Strict critical reasoning passes | 9/12 | 6/12 |
+
+The small aggregate token reduction varied between passes. The grader
+missed troop headings and equivalent wording. For example, it rejected
+`Absent` for the loss of Vermithor's six-Star mitigation. Check original
+answers alongside scores. Exact agreement with known expert priors cannot
+establish independent ranking accuracy.
+
+## Baseline at `6f27d3b`
 
 - The [planner](../../projects/recommendation-planner/README.md) documents a portfolio contract and the [contract suite](../../projects/strategist-evaluation/tests/test_contract.py) checks its instruction ownership.
 - The [interpreter contract](../../projects/combat-report-extractor/docs/INTERPRETER_CONTRACT.md) describes a second group of field clauses. The [older prompt](../../projects/combat-report-extractor/docs/NEXT_SESSION_PROMPT.md) predates this work. Verify current tests before inferring runtime coverage.
