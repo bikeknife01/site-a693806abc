@@ -1,0 +1,44 @@
+{
+  "schema_version": 2,
+  "package": "multi-client-v2",
+  "managed_targets": [
+    "AGENTS.md",
+    ".github/copilot-instructions.md",
+    "CLAUDE.md",
+    ".agents/skills/working-context/SKILL.md",
+    ".claude/skills/project-working-context/SKILL.md",
+    ".claude/orchestration.md",
+    ".claude/agents/plan-critic.md",
+    ".claude/agents/milestone-reviewer.md",
+    ".claude/hooks/orchestration_gate.py",
+    ".claude/tools/approval.py",
+    ".claude/tools/run_worker.py",
+    ".claude/tools/task_gate.py",
+    ".gitattributes",
+    ".claude/settings.json"
+  ],
+  "client_targets": [
+    "copilot",
+    "claude",
+    "codex"
+  ],
+  "mcp": "none",
+  "validation_scope": "static-only",
+  "owned_settings": [
+    {
+      "file": ".claude/settings.json",
+      "key": "model",
+      "applied_value_hash": "242dbbf670c011d544cda19dacb3c55bfe51a769e1cc083b365e792538ceb90e"
+    },
+    {
+      "file": ".claude/settings.json",
+      "key": "hooks.PreToolUse",
+      "applied_value_hash": "e87626026ea4cd516193b8d4f64c94adb0a9b0c74f6ad1f2797e59d41161db88",
+      "entry": "orchestration_gate.py"
+    }
+  ],
+  "residual_targets": [],
+  "residual_settings": [],
+  "retrofit": true,
+  "orchestration": true
+}

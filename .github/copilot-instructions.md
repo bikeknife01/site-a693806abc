@@ -1,3 +1,12 @@
+# Copilot project entry point
+
+Work independently under `AGENTS.md` and applicable Copilot guidance.
+Treat Claude-specific text as reference only. Leave Claude's dispatch,
+coordination and review roles to Claude Code. Report any unexpected hook
+or plugin effect and continue unaffected work.
+
+<!-- Project-local additions -->
+
 # Dragonfire repository instructions
 
 This repository is an evidence-based knowledge base for formation recommendations
@@ -65,12 +74,11 @@ in *Game of Thrones: Dragonfire*.
   optimal when stronger dragon synergies, control, sustain, timing, troop counters, or
   scenario mechanics outweigh the affinity benefit.
 - For POI assaults, distinguish Defender-clearing armies from Siege armies.
-- For every ordinary combat formation recommendation, retain every legal common
-  formation as a baseline candidate. Treat applicability as comparison evidence, not an
-  omission rule. Evaluate each line under the user's actual progression
-  with the same evidence rules as every other line. Common status provides neither a
-  score bonus nor a penalty: the baseline remains eligible to be recommended when it
-  is the best-supported result.
+- Keep every legal common formation in ordinary combat comparisons and
+  recompute it for the actual roster. Follow `data/recommendation_rules.json`
+  for expert evidence and the unknown-Power default. Expert recommendations
+  carry positive evidence. A name alone earns no fixed bonus or penalty.
+  Keep evaluation-only answers out of selection.
 
 ## Editing and validation
 

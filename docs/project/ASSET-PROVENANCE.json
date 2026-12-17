@@ -1,0 +1,351 @@
+{
+  "schema_version": 2,
+  "library": "github.com/bikeknife01/home-repo",
+  "assets": [
+    {
+      "target": ".agents/skills/working-context/SKILL.md",
+      "source": "skills/working-context/SKILL.md",
+      "ownership": "library-managed",
+      "origin": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "55d9a1f4bf27f6ee268f560345e20984ca42718035462454c1c36fcbe8c19d29",
+        "source_lf_hash": "55d9a1f4bf27f6ee268f560345e20984ca42718035462454c1c36fcbe8c19d29",
+        "installed_hash": "55d9a1f4bf27f6ee268f560345e20984ca42718035462454c1c36fcbe8c19d29"
+      },
+      "last_applied": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "55d9a1f4bf27f6ee268f560345e20984ca42718035462454c1c36fcbe8c19d29",
+        "source_lf_hash": "55d9a1f4bf27f6ee268f560345e20984ca42718035462454c1c36fcbe8c19d29",
+        "installed_hash": "55d9a1f4bf27f6ee268f560345e20984ca42718035462454c1c36fcbe8c19d29"
+      }
+    },
+    {
+      "target": ".claude/agents/milestone-reviewer.md",
+      "source": "project/optional/claude/agents/milestone-reviewer.md",
+      "ownership": "library-managed",
+      "origin": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "c83661d68c628ed63d04c38afa2227c7a7695d6b73d20746209d75d6c25dc4b8",
+        "source_lf_hash": "c83661d68c628ed63d04c38afa2227c7a7695d6b73d20746209d75d6c25dc4b8",
+        "installed_hash": "c83661d68c628ed63d04c38afa2227c7a7695d6b73d20746209d75d6c25dc4b8"
+      },
+      "last_applied": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "c83661d68c628ed63d04c38afa2227c7a7695d6b73d20746209d75d6c25dc4b8",
+        "source_lf_hash": "c83661d68c628ed63d04c38afa2227c7a7695d6b73d20746209d75d6c25dc4b8",
+        "installed_hash": "c83661d68c628ed63d04c38afa2227c7a7695d6b73d20746209d75d6c25dc4b8"
+      }
+    },
+    {
+      "target": ".claude/agents/plan-critic.md",
+      "source": "project/optional/claude/agents/plan-critic.md",
+      "ownership": "library-managed",
+      "origin": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "cc912693bb3e182c6585d82515394d91f10cfe9334c897415d1ee759d6917c73",
+        "source_lf_hash": "cc912693bb3e182c6585d82515394d91f10cfe9334c897415d1ee759d6917c73",
+        "installed_hash": "cc912693bb3e182c6585d82515394d91f10cfe9334c897415d1ee759d6917c73"
+      },
+      "last_applied": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "cc912693bb3e182c6585d82515394d91f10cfe9334c897415d1ee759d6917c73",
+        "source_lf_hash": "cc912693bb3e182c6585d82515394d91f10cfe9334c897415d1ee759d6917c73",
+        "installed_hash": "cc912693bb3e182c6585d82515394d91f10cfe9334c897415d1ee759d6917c73"
+      }
+    },
+    {
+      "target": ".claude/hooks/orchestration_gate.py",
+      "source": "sources/orchestration/orchestration_gate.py",
+      "ownership": "library-managed",
+      "origin": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "c5661f41712e8b6798829b2b66e507a202d0d032cdb31518b4731f63773cb21a",
+        "source_lf_hash": "c5661f41712e8b6798829b2b66e507a202d0d032cdb31518b4731f63773cb21a",
+        "installed_hash": "c5661f41712e8b6798829b2b66e507a202d0d032cdb31518b4731f63773cb21a"
+      },
+      "last_applied": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "c5661f41712e8b6798829b2b66e507a202d0d032cdb31518b4731f63773cb21a",
+        "source_lf_hash": "c5661f41712e8b6798829b2b66e507a202d0d032cdb31518b4731f63773cb21a",
+        "installed_hash": "c5661f41712e8b6798829b2b66e507a202d0d032cdb31518b4731f63773cb21a"
+      }
+    },
+    {
+      "target": ".claude/orchestration.md",
+      "source": "project/optional/claude/orchestration.md",
+      "ownership": "library-managed",
+      "origin": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "d2f00807297766a711f5fdb31b5e35d28b35f3d34b615dd7a5cb0843b9ec2a51",
+        "source_lf_hash": "d2f00807297766a711f5fdb31b5e35d28b35f3d34b615dd7a5cb0843b9ec2a51",
+        "installed_hash": "d2f00807297766a711f5fdb31b5e35d28b35f3d34b615dd7a5cb0843b9ec2a51"
+      },
+      "last_applied": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "d2f00807297766a711f5fdb31b5e35d28b35f3d34b615dd7a5cb0843b9ec2a51",
+        "source_lf_hash": "d2f00807297766a711f5fdb31b5e35d28b35f3d34b615dd7a5cb0843b9ec2a51",
+        "installed_hash": "d2f00807297766a711f5fdb31b5e35d28b35f3d34b615dd7a5cb0843b9ec2a51"
+      }
+    },
+    {
+      "target": ".claude/settings.json",
+      "source": "settings-merge",
+      "ownership": "settings",
+      "origin": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "949ba48a06cfd5f6b5526be211eae60b9d697d0e6c212c090b8d138120e52ed1",
+        "source_lf_hash": "949ba48a06cfd5f6b5526be211eae60b9d697d0e6c212c090b8d138120e52ed1",
+        "installed_hash": "a36b53f202334841263ccc7277ea5a8150011e6159cec46631b93d91f6cd65ff"
+      },
+      "last_applied": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "949ba48a06cfd5f6b5526be211eae60b9d697d0e6c212c090b8d138120e52ed1",
+        "source_lf_hash": "949ba48a06cfd5f6b5526be211eae60b9d697d0e6c212c090b8d138120e52ed1",
+        "installed_hash": "a36b53f202334841263ccc7277ea5a8150011e6159cec46631b93d91f6cd65ff"
+      }
+    },
+    {
+      "target": ".claude/skills/project-working-context/SKILL.md",
+      "source": "sources/composition/claude-working-context.md",
+      "ownership": "library-managed",
+      "origin": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "eacd6dd832fdde192bb0fb6a71ad06386213f77e431f660e8c8041f450e6119f",
+        "source_lf_hash": "eacd6dd832fdde192bb0fb6a71ad06386213f77e431f660e8c8041f450e6119f",
+        "installed_hash": "eacd6dd832fdde192bb0fb6a71ad06386213f77e431f660e8c8041f450e6119f"
+      },
+      "last_applied": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "eacd6dd832fdde192bb0fb6a71ad06386213f77e431f660e8c8041f450e6119f",
+        "source_lf_hash": "eacd6dd832fdde192bb0fb6a71ad06386213f77e431f660e8c8041f450e6119f",
+        "installed_hash": "eacd6dd832fdde192bb0fb6a71ad06386213f77e431f660e8c8041f450e6119f"
+      }
+    },
+    {
+      "target": ".claude/tools/approval.py",
+      "source": "sources/orchestration/approval.py",
+      "ownership": "library-managed",
+      "origin": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "14346f49cfe30556373fb816bb403f21108d10b3ff754ced6030d257ab661e0b",
+        "source_lf_hash": "14346f49cfe30556373fb816bb403f21108d10b3ff754ced6030d257ab661e0b",
+        "installed_hash": "14346f49cfe30556373fb816bb403f21108d10b3ff754ced6030d257ab661e0b"
+      },
+      "last_applied": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "14346f49cfe30556373fb816bb403f21108d10b3ff754ced6030d257ab661e0b",
+        "source_lf_hash": "14346f49cfe30556373fb816bb403f21108d10b3ff754ced6030d257ab661e0b",
+        "installed_hash": "14346f49cfe30556373fb816bb403f21108d10b3ff754ced6030d257ab661e0b"
+      }
+    },
+    {
+      "target": ".claude/tools/run_worker.py",
+      "source": "sources/orchestration/run_worker.py",
+      "ownership": "library-managed",
+      "origin": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "1688fe9902468b1c6d89573e53717c48c4f3edb3172727870e6751dc41f8eafe",
+        "source_lf_hash": "1688fe9902468b1c6d89573e53717c48c4f3edb3172727870e6751dc41f8eafe",
+        "installed_hash": "1688fe9902468b1c6d89573e53717c48c4f3edb3172727870e6751dc41f8eafe"
+      },
+      "last_applied": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "1688fe9902468b1c6d89573e53717c48c4f3edb3172727870e6751dc41f8eafe",
+        "source_lf_hash": "1688fe9902468b1c6d89573e53717c48c4f3edb3172727870e6751dc41f8eafe",
+        "installed_hash": "1688fe9902468b1c6d89573e53717c48c4f3edb3172727870e6751dc41f8eafe"
+      }
+    },
+    {
+      "target": ".claude/tools/task_gate.py",
+      "source": "sources/orchestration/task_gate.py",
+      "ownership": "library-managed",
+      "origin": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "5dbf02684d4554bdf9f1f23734a72e29ad7e56a8f4b3b86de1aa281a74f61004",
+        "source_lf_hash": "5dbf02684d4554bdf9f1f23734a72e29ad7e56a8f4b3b86de1aa281a74f61004",
+        "installed_hash": "5dbf02684d4554bdf9f1f23734a72e29ad7e56a8f4b3b86de1aa281a74f61004"
+      },
+      "last_applied": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "5dbf02684d4554bdf9f1f23734a72e29ad7e56a8f4b3b86de1aa281a74f61004",
+        "source_lf_hash": "5dbf02684d4554bdf9f1f23734a72e29ad7e56a8f4b3b86de1aa281a74f61004",
+        "installed_hash": "5dbf02684d4554bdf9f1f23734a72e29ad7e56a8f4b3b86de1aa281a74f61004"
+      }
+    },
+    {
+      "target": ".gitattributes",
+      "source": "sources/composition/attributes.txt",
+      "ownership": "mixed",
+      "origin": null,
+      "last_applied": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "bed5974bc4ba074b94fcb13a4e1459fb05e8a931237b1af526603d286799e4b5",
+        "source_lf_hash": "bed5974bc4ba074b94fcb13a4e1459fb05e8a931237b1af526603d286799e4b5",
+        "installed_hash": "ff66c41822b0fc7d3ac757ebd5d034b8c3658f49d9da64ee157e2913706fd377"
+      },
+      "region": {
+        "kind": "suffix",
+        "length": 717,
+        "sha256": "801de9b942d797e0d4e2518aaa58eee79826acedb4fe0cb97cde77ac5b044a83"
+      }
+    },
+    {
+      "target": ".github/copilot-instructions.md",
+      "source": "sources/composition/copilot.md",
+      "ownership": "mixed",
+      "origin": null,
+      "last_applied": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "c2529c0e9aaf76e1ecdabe2be93464b866e04aa40c1c0154b6961b719335de1e",
+        "source_lf_hash": "c2529c0e9aaf76e1ecdabe2be93464b866e04aa40c1c0154b6961b719335de1e",
+        "installed_hash": "a0535497233ec35132aad617928146e9ff1279874fe4490c4e055b6a0d95b417"
+      },
+      "region": {
+        "kind": "prefix",
+        "length": 292,
+        "sha256": "c2529c0e9aaf76e1ecdabe2be93464b866e04aa40c1c0154b6961b719335de1e"
+      }
+    },
+    {
+      "target": "AGENTS.md",
+      "source": "project/core/shared/AGENTS.md",
+      "ownership": "mixed",
+      "origin": null,
+      "last_applied": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "aa02a77c1b74c842b20978764da865c306ab16dfcbf98566a84ee9e08b8cc7c8",
+        "source_lf_hash": "aa02a77c1b74c842b20978764da865c306ab16dfcbf98566a84ee9e08b8cc7c8",
+        "installed_hash": "ea168587f16050181210f9676e49777c46f6ef4e2351190a8b86057f1e1175af"
+      },
+      "region": {
+        "kind": "prefix",
+        "length": 4724,
+        "sha256": "aa02a77c1b74c842b20978764da865c306ab16dfcbf98566a84ee9e08b8cc7c8"
+      }
+    },
+    {
+      "target": "CLAUDE.md",
+      "source": "sources/composition/claude-orchestrated.md",
+      "ownership": "mixed",
+      "origin": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "2cf6ec8738a267583fb655f398c0634e60189ba49f6877793932142906eee675",
+        "source_lf_hash": "2cf6ec8738a267583fb655f398c0634e60189ba49f6877793932142906eee675",
+        "installed_hash": "2cf6ec8738a267583fb655f398c0634e60189ba49f6877793932142906eee675"
+      },
+      "last_applied": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "2cf6ec8738a267583fb655f398c0634e60189ba49f6877793932142906eee675",
+        "source_lf_hash": "2cf6ec8738a267583fb655f398c0634e60189ba49f6877793932142906eee675",
+        "installed_hash": "2cf6ec8738a267583fb655f398c0634e60189ba49f6877793932142906eee675"
+      },
+      "region": {
+        "kind": "prefix",
+        "length": 448,
+        "sha256": "2cf6ec8738a267583fb655f398c0634e60189ba49f6877793932142906eee675"
+      }
+    },
+    {
+      "target": "docs/context/CONTEXT-MAP.md",
+      "source": "project/core/context/CONTEXT-MAP.md",
+      "ownership": "project-owned",
+      "origin": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "d7bf0af5ab6344cfd60907b3e4c3ec70d08c1c33d89b7ed0758e58ca728f0249",
+        "source_lf_hash": "d7bf0af5ab6344cfd60907b3e4c3ec70d08c1c33d89b7ed0758e58ca728f0249",
+        "installed_hash": "eed2e508a3ebae9880bf37fb67002b1bf5ace522a25bda93312130e67a4fb22d"
+      },
+      "last_applied": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "d7bf0af5ab6344cfd60907b3e4c3ec70d08c1c33d89b7ed0758e58ca728f0249",
+        "source_lf_hash": "d7bf0af5ab6344cfd60907b3e4c3ec70d08c1c33d89b7ed0758e58ca728f0249",
+        "installed_hash": "eed2e508a3ebae9880bf37fb67002b1bf5ace522a25bda93312130e67a4fb22d"
+      }
+    },
+    {
+      "target": "docs/context/CURRENT.md",
+      "source": "project/core/context/CURRENT.md",
+      "ownership": "project-owned",
+      "origin": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "37b7cd069e3d4e28051e2da5d6501218ef92b8fa7a0438deb5f45c1e7b039a12",
+        "source_lf_hash": "37b7cd069e3d4e28051e2da5d6501218ef92b8fa7a0438deb5f45c1e7b039a12",
+        "installed_hash": "bbb5e68b41a2a6a9737eb11b67686076f1b22571ec152e1d875be9fdcbb9c1ce"
+      },
+      "last_applied": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "37b7cd069e3d4e28051e2da5d6501218ef92b8fa7a0438deb5f45c1e7b039a12",
+        "source_lf_hash": "37b7cd069e3d4e28051e2da5d6501218ef92b8fa7a0438deb5f45c1e7b039a12",
+        "installed_hash": "bbb5e68b41a2a6a9737eb11b67686076f1b22571ec152e1d875be9fdcbb9c1ce"
+      }
+    },
+    {
+      "target": "docs/context/DECISIONS.md",
+      "source": "project/core/context/DECISIONS.md",
+      "ownership": "project-owned",
+      "origin": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "337f47ae70a354d7ce3a0fb14c8ec52cb8ced268cb36b79f2baf1fb38de25c70",
+        "source_lf_hash": "337f47ae70a354d7ce3a0fb14c8ec52cb8ced268cb36b79f2baf1fb38de25c70",
+        "installed_hash": "39f74758c124c89df6c2803a7ddf01d9dbbcbcbb3a3c2cbeaa0011aaa55147d0"
+      },
+      "last_applied": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "337f47ae70a354d7ce3a0fb14c8ec52cb8ced268cb36b79f2baf1fb38de25c70",
+        "source_lf_hash": "337f47ae70a354d7ce3a0fb14c8ec52cb8ced268cb36b79f2baf1fb38de25c70",
+        "installed_hash": "39f74758c124c89df6c2803a7ddf01d9dbbcbcbb3a3c2cbeaa0011aaa55147d0"
+      }
+    },
+    {
+      "target": "docs/project/AS-BUILT.md",
+      "source": "project/core/documentation/AS-BUILT.md",
+      "ownership": "project-owned",
+      "origin": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "f9716adf55c4d37f3a2efc54a7ac38a0f0a21a42a913bd8f5323a5628fe8a967",
+        "source_lf_hash": "f9716adf55c4d37f3a2efc54a7ac38a0f0a21a42a913bd8f5323a5628fe8a967",
+        "installed_hash": "b8cbbdced2c3001a5d5b4e84c8c7ccda790a12f625c1307ea15fdd0b024595cc"
+      },
+      "last_applied": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "f9716adf55c4d37f3a2efc54a7ac38a0f0a21a42a913bd8f5323a5628fe8a967",
+        "source_lf_hash": "f9716adf55c4d37f3a2efc54a7ac38a0f0a21a42a913bd8f5323a5628fe8a967",
+        "installed_hash": "b8cbbdced2c3001a5d5b4e84c8c7ccda790a12f625c1307ea15fdd0b024595cc"
+      }
+    },
+    {
+      "target": "docs/project/DESIGN-SPEC.md",
+      "source": "project/core/documentation/DESIGN-SPEC.md",
+      "ownership": "project-owned",
+      "origin": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "153fe1b25747ea294b0144b846cab4774170166f91715fd0b80b4e0bed157156",
+        "source_lf_hash": "153fe1b25747ea294b0144b846cab4774170166f91715fd0b80b4e0bed157156",
+        "installed_hash": "f1115cb19c445c4e6f2c668282aad02c57ccb5f2a3482521f0d98e4b6ad736ef"
+      },
+      "last_applied": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "153fe1b25747ea294b0144b846cab4774170166f91715fd0b80b4e0bed157156",
+        "source_lf_hash": "153fe1b25747ea294b0144b846cab4774170166f91715fd0b80b4e0bed157156",
+        "installed_hash": "f1115cb19c445c4e6f2c668282aad02c57ccb5f2a3482521f0d98e4b6ad736ef"
+      }
+    },
+    {
+      "target": "docs/project/PROJECT-PLAN.md",
+      "source": "project/core/documentation/PROJECT-PLAN.md",
+      "ownership": "project-owned",
+      "origin": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "096c4af4f51ef22badeb44b2ec35bc32dc2d641f179ae9348d31c0cdc3dd8506",
+        "source_lf_hash": "096c4af4f51ef22badeb44b2ec35bc32dc2d641f179ae9348d31c0cdc3dd8506",
+        "installed_hash": "8662f4bcf57fd1d12761ff89daf9d06cb58e5ef646b213b8b594248e8d844620"
+      },
+      "last_applied": {
+        "revision": "a5d9e8bc6d8f1650010c532bed298874c1bf77ea",
+        "source_hash": "096c4af4f51ef22badeb44b2ec35bc32dc2d641f179ae9348d31c0cdc3dd8506",
+        "source_lf_hash": "096c4af4f51ef22badeb44b2ec35bc32dc2d641f179ae9348d31c0cdc3dd8506",
+        "installed_hash": "8662f4bcf57fd1d12761ff89daf9d06cb58e5ef646b213b8b594248e8d844620"
+      }
+    }
+  ]
+}

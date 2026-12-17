@@ -2,3 +2,21 @@
 Game_Details/Resources/_extracted/seasons/season3/*.html -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 Game_Details/Resources/_extracted/seasons/season3/*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 Game_Details/Resources/_extracted/seasons/season3/*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+
+# Home-repo composition: managed checkout formats.
+/AGENTS.md text eol=lf
+/.github/copilot-instructions.md text eol=lf
+/CLAUDE.md text eol=lf
+/.agents/skills/working-context/SKILL.md text eol=lf
+/.claude/skills/project-working-context/SKILL.md text eol=lf
+/.claude/orchestration.md text eol=lf
+/.claude/agents/plan-critic.md text eol=lf
+/.claude/agents/milestone-reviewer.md text eol=lf
+/.claude/hooks/orchestration_gate.py text eol=lf
+/.claude/tools/approval.py text eol=lf
+/.claude/tools/run_worker.py text eol=lf
+/.claude/tools/task_gate.py text eol=lf
+/.gitattributes text eol=lf
+/docs/project/CLIENT-COMPOSITION.json text eol=lf
+/.claude/settings.json text eol=lf
+/docs/project/ASSET-PROVENANCE.json text eol=lf

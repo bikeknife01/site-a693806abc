@@ -83,3 +83,6 @@ dragon_stars/
 
 # Disposable intermediate output from Strategist response decoding.
 projects/strategist-evaluation/runs/**/*.initial-decode.txt
+
+# Local agent orchestration logs.
+/.orchestration/logs/
