@@ -17,6 +17,7 @@ MAPS = (
     ("season1", EXTRACTED / "seasons" / "season1", "interactive_map.html"),
     ("season2", EXTRACTED, "interactive_map.html"),
     ("season3", EXTRACTED / "seasons" / "season3", "interactive_map.html"),
+    ("season4", EXTRACTED / "seasons" / "season4", "interactive_map.html"),
 )
 
 
@@ -60,15 +61,16 @@ def _map_html(slug: str, source: Path) -> str:
         )
     description = "Explore territories, inspect map nodes, and evaluate routes around mountain barriers."
     warning = "POI locations and values are specific to a server and season, stay fixed for that season, and can differ on your server. Verify before planning. "
-    if slug == "season3":
+    if slug in ("season3", "season4"):
+        title = "Season 3 · Campaign Charlie" if slug == "season3" else "Season 4 · CharlieX · Server 628 (player reported)"
         manifest = json.loads((source.parent / "source_manifest.json").read_text(encoding="utf-8"))
         count = manifest["poi_count"]
         content = _replace_once(
             content,
             description,
-            warning + f"Season 3 · Campaign Charlie · {count:,} captured POIs. Routes are estimates: "
+            warning + f"{title} · {count:,} captured POIs. Routes are estimates: "
             "terrain coverage is partial. Ruin levels may scale in game.",
-            "Charlie map description",
+            f"{slug} map description",
         )
     else:
         content = _replace_once(content, description, warning + description, f"{slug} map description")
@@ -92,7 +94,7 @@ def main() -> int:
     parser.add_argument("--output-dir", required=True, type=Path)
     args = parser.parse_args()
     publish(args.output_dir.resolve())
-    print(f"assembled Atlas seasons 1, 2 and 3 in {args.output_dir.resolve()}")
+    print(f"assembled Atlas seasons 1, 2, 3 and 4 in {args.output_dir.resolve()}")
     return 0
 
 

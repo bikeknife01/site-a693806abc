@@ -20,6 +20,30 @@
   },
   "observations": [
     {
+      "id": "2026-12-21-aemond-availability",
+      "subjects": [
+        "Aemond Targaryen"
+      ],
+      "evidence_state": "user_confirmed",
+      "recommendation_use": "exclude",
+      "claim": "A player confirmed Commander availability including Aemond on day one of Season 4 on server 628. This does not establish an unlock method or live talent behavior.",
+      "source": "wiki/client-updates/2026-12-21.md"
+    },
+    {
+      "id": "2026-12-21-commanders",
+      "subjects": [
+        "Dunk",
+        "Egg Targaryen",
+        "Lady Webber",
+        "Rhaenys",
+        "Aemond Targaryen"
+      ],
+      "evidence_state": "installed_unverified",
+      "recommendation_use": "exclude",
+      "claim": "The December 21 capture adds Dunk and three dedicated talents, changes Rhaenys to Warden, replaces Corlys art references for Egg and Lady Webber and includes Aemond Launch Pack text. Live talent values remain unverified.",
+      "source": "wiki/client-updates/2026-12-21.md"
+    },
+    {
       "id": "2026-12-10-dragon-configuration",
       "subjects": [
         "Meleys",

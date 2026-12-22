@@ -13,6 +13,7 @@ on:
       - "Game_Details/Resources/_extracted/mountain_overlay.png"
       - "Game_Details/Resources/_extracted/seasons/season1/**"
       - "Game_Details/Resources/_extracted/seasons/season3/**"
+      - "Game_Details/Resources/_extracted/seasons/season4/**"
       - "Game_Details/Resources/_publish_atlas_maps.py"
       - "projects/strategic-atlas-overlays/src/map-selector.html"
       - "projects/game-data-encyclopedia/**"
@@ -61,6 +62,7 @@ jobs:
             Game_Details/Resources/_extracted/mountain_overlay.png
             Game_Details/Resources/_extracted/seasons/season1/
             Game_Details/Resources/_extracted/seasons/season3/
+            Game_Details/Resources/_extracted/seasons/season4/
             Game_Details/Resources/_publish_atlas_maps.py
             projects/strategic-atlas-overlays/src/map-selector.html
             projects/game-data-encyclopedia

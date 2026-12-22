@@ -22,10 +22,11 @@ function open(search = '') {
   return { elements, events, window };
 }
 
-test('plain visits open Charlie and disclose partial terrain', () => {
+test('plain visits open CharlieX and disclose partial terrain', () => {
   const { elements } = open();
-  assert.equal(elements.season.value, 'season3');
-  assert.equal(new URL(elements.map.src).pathname, '/map/season3.html');
+  assert.equal(elements.season.value, 'season4');
+  assert.equal(new URL(elements.map.src).pathname, '/map/season4.html');
+  assert.match(elements.sourceNote.textContent, /Server 628/);
   assert.match(elements.sourceNote.textContent, /Partial terrain/);
 });
 
@@ -37,7 +38,7 @@ test('existing encyclopedia node links retain Bravo placement identity', () => {
 });
 
 test('explicit season links select the requested placement namespace', () => {
-  for (const season of ['season1', 'season2', 'season3']) {
+  for (const season of ['season1', 'season2', 'season3', 'season4']) {
     const { elements } = open(`?season=${season}&node=map-node%3A000042`);
     const target = new URL(elements.map.src);
     assert.equal(target.pathname, `/map/${season}.html`);
@@ -61,7 +62,7 @@ test('switching seasons clears incompatible selected-node IDs; back restores the
 
 test('unknown or inherited object keys cannot select an arbitrary page', () => {
   for (const value of ['season99', '__proto__', 'constructor']) {
-    assert.equal(open(`?season=${value}`).elements.season.value, 'season3');
+    assert.equal(open(`?season=${value}`).elements.season.value, 'season4');
     assert.equal(open(`?season=${value}&node=map-node%3A000042`).elements.season.value, 'season2');
   }
 });

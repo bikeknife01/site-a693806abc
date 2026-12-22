@@ -109,7 +109,7 @@ class EncyclopediaDataTests(unittest.TestCase):
         self.assertEqual(reference["source_date"], "2026-11-13")
         self.assertEqual(audit["snapshot_date"], reference["source_date"])
         self.assertTrue(reference["guide_url"].startswith("https://news.gotdragonfire.com/"))
-        self.assertEqual(len(reference["commanders"]), 8)
+        self.assertEqual(len(reference["commanders"]), 9)
         self.assertEqual(len(reference["trait_examples"]), 8)
         for commander in reference["commanders"]:
             self.assertEqual(len(commander["talents"]), 3)
@@ -157,11 +157,23 @@ class EncyclopediaDataTests(unittest.TestCase):
             self.assertEqual(len(item["bonuses"]), 2)
             self.assertTrue(all("unverified" in bonus["evidence"] for bonus in item["bonuses"]))
 
+    def test_season_four_commander_evidence(self) -> None:
+        data = json.loads((ROOT / "data/commanders.json").read_text(encoding="utf-8"))
+        rows = {c["slug"]: c for c in data["commanders"]}
+        self.assertEqual(rows["aemond"]["availability_scope"], "Server 628 · Season 4 · Day 1")
+        self.assertEqual(rows["aemond"]["lifecycle"], "user_confirmed")
+        self.assertEqual(rows["dunk"]["lifecycle"], "staged")
+        self.assertEqual([t["name"] for t in rows["dunk"]["talents"]],
+                         ["The Tall", "Oak and Iron", "Trial of Seven"])
+        self.assertEqual(rows["egg"]["traits"], ["Nimble", "Cunning"])
+        self.assertEqual(rows["lady-webber"]["traits"], ["Ruthless", "Willful"])
+        self.assertIn(("Rhaenys", "Warden"), {(c["name"], c["role"]) for c in data["placeholder_commanders"]})
+
     def test_commander_reference_tracks_have_traceable_progressions(self) -> None:
         reference = json.loads((ROOT / "data/commanders.json").read_text(encoding="utf-8"))
         audit = json.loads((ROOT / "data/commander_value_audit.json").read_text(encoding="utf-8"))
         traces = {(item["commander"], item["talent"]): item for item in audit["talents"]}
-        self.assertEqual(len(reference["commanders"]), 8)
+        self.assertEqual(len(reference["commanders"]), 9)
         for commander in reference["commanders"]:
             self.assertEqual(len(commander["talents"]), 3)
             for talent in commander["talents"]:

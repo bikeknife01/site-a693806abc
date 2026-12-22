@@ -1,15 +1,24 @@
 # Strategic Atlas
 
-The Atlas offers Season 1 / Alpha, Season 2 / Bravo, and Season 3 / Charlie.
-Plain visits open Charlie. Select another campaign from **Map version**, or link
-with `?season=season1`, `?season=season2`, or `?season=season3`.
+Plain visits open Season 4, The Dragon’s Divide II (CharlieX). Select a map
+with **Map version** or use `?season=season4`. Seasons 1 (Alpha), 2 (Bravo)
+and 3 (Charlie) remain available with `?season=season1`, `?season=season2`
+and `?season=season3`.
 
-The user reports that POI locations and values are generated for a particular
-server and season and remain static during that season. They can differ on another
-server even in the same season. These maps are captured examples, and the source
-server identity is not established in the retained manifests. Selecting a season
-does not select or verify a server; confirm locations and values in your own game.
-Ownership, upgrades, and other live state can still change.
+POI locations and values are specific to a server and season. The player
+reports they stay fixed during that season and can differ on another server.
+Verify them in your game. The earlier captures have no established server ID.
+Ownership and upgrades can change.
+
+## Season 4 on server 628
+
+The player identified the server and season. The December 21, 2026 capture
+(26.12.59367 / 353) contains `Westeros_CharlieX_1_alpha`. All 8,231 placements
+resolve to templates. The 383 terrain chunks give partial coverage. Routes
+are estimates with a geographic fallback, and crossings are inferred.
+The region layer has 57,318 trailing zero pixels. The 1,771 placements
+without decoded regions retain blank labels. See the
+[manifest](../../Game_Details/Resources/_extracted/seasons/season4/source_manifest.json).
 
 ## Charlie source and scope
 
@@ -70,7 +79,10 @@ python Game_Details/Resources/_build_atlas_season.py `
 
 After reviewing the build, copy its generated files together into
 `Game_Details/Resources/_extracted/seasons/season3/`. Do not edit generated HTML or
-CSV. Publish all three maps with:
+CSV. For Season 4 use the December 21 Resources directory, fresh work and
+output paths, `--map-prefix Westeros_CharlieX_1_alpha --campaign CharlieX`,
+the manifest source label and `--snapshot-date 2026-12-21`. Keep the complete
+output under `seasons/season4/`. Assemble all four maps with:
 
 ```powershell
 python Game_Details/Resources/_publish_atlas_maps.py --output-dir .tmp-atlas-preview/map
@@ -78,12 +90,12 @@ node --test projects/strategic-atlas-overlays/tests/selector.test.mjs
 python -m unittest discover -s projects/strategic-atlas-overlays/tests -v
 ```
 
-The publisher creates the selector, three HTML pages, and separate image assets.
+The publisher creates the selector, four HTML pages, and separate image assets.
 GitHub Pages and the encyclopedia's local preview use this same publisher.
 
 The encyclopedia catalog still contains Bravo placement IDs. Existing unscoped
 `?node=` links therefore continue to open Bravo. Explicit season links take
-precedence, and changing seasons clears the selected node. Alpha and Charlie
+precedence, and changing seasons clears the selected node. Alpha, Charlie and CharlieX
 offer a link to the general encyclopedia map index rather than an unrelated Bravo
 record. A Charlie link to Antlers is
 `?season=season3&node=map-node%3A003832`.

@@ -32,6 +32,7 @@
         <option value="season1">Season 1 · Campaign Alpha</option>
         <option value="season2">Season 2 · Campaign Bravo</option>
         <option value="season3">Season 3 · Campaign Charlie</option>
+        <option value="season4">Season 4 · The Dragon’s Divide II</option>
       </select>
     </label>
     <a class="client-notes" href="../encyclopedia/#/map-nodes">Installed-client POI notes</a>
@@ -40,7 +41,7 @@
   <iframe id="map" title="Interactive Westeros Atlas"></iframe>
   <script>
     (() => {
-      const pages = { season1: "season1.html", season2: "season2.html", season3: "season3.html" };
+      const pages = { season1: "season1.html", season2: "season2.html", season3: "season3.html", season4: "season4.html" };
       const select = document.getElementById("season");
       const frame = document.getElementById("map");
       const note = document.getElementById("sourceNote");
@@ -49,13 +50,14 @@
         const params = new URLSearchParams(window.location.search);
         const requested = params.get("season");
         // Existing encyclopedia links have unscoped Bravo row IDs. Preserve them;
-        // a plain Atlas visit opens Charlie. Explicit season links always win.
+        // a plain Atlas visit opens CharlieX. Explicit season links always win.
         const season = Object.prototype.hasOwnProperty.call(pages, requested)
-          ? requested : (params.has("node") ? "season2" : "season3");
+          ? requested : (params.has("node") ? "season2" : "season4");
         select.value = season;
         const notes = {
           season1: "Rebuilt from retained Alpha data; small trailing gap in region layer.",
           season2: "",
+          season4: "Server 628 (player reported) · 8,231 POIs · Dec 21, 2026 · Partial terrain, estimated routes.",
           season3: "8,039 POIs · Captured Oct 23 · Partial terrain; routes are estimates.",
         };
         note.textContent = "POI locations and values are server- and season-specific, and stay fixed for that season. Verify on your server. " + notes[season];

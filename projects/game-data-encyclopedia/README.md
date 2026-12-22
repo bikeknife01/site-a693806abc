@@ -15,6 +15,7 @@ links that preserve the exact selected Atlas node.
 `#/client-updates` opens the installed-client build reviews. The December 10
 review indexes UI, combat configuration, POI, event, and package findings for
 26.12.59367 and links to affected encyclopedia records. Its entries are searchable.
+The [December 21 review](../../wiki/client-updates/2026-12-21.md) covers the nine dedicated Commander sets and two placeholder records.
 The December Commander records show the exact client talent text. Their rank
 values remain unverified, and the November 13 progression audit continues to
 supply only its reviewed Commander records.
@@ -33,12 +34,12 @@ python -m http.server 8000 --directory projects/game-data-encyclopedia/preview
 Then open `http://localhost:8000/encyclopedia/`. The preview mirrors the deployed
 layout: `/` serves the tool index, `/map/` serves the season selector for the Atlas,
 and `/encyclopedia/` serves this application. The Atlas offers Season 1 Alpha,
-Season 2 Bravo, and Season 3 Charlie, with Charlie as the default. The Encyclopedia map-node catalog
-continues to describe Bravo placements; Alpha and Charlie map links therefore open its general map
+Season 2 Bravo, Season 3 Charlie and Season 4 CharlieX (default). The Encyclopedia map-node catalog
+continues to describe Bravo placements; Alpha, Charlie and CharlieX map links therefore open its general map
 record index rather than claiming an exact cross-season record match.
 According to the user, POI locations and values are server- and season-specific
-and remain static within that season. The captured server identity is not established;
-these records and row IDs do not establish locations or values on another server.
+and remain static within that season. The player identified server 628 for Season 4 only.
+These records and row IDs do not establish locations or values on another server.
 Existing unscoped `?node=` Atlas links still open Bravo; new Charlie links use
 `?season=season3&node=map-node%3A000000`. Charlie's terrain cache is partial, so routes
 remain estimates. See [Atlas source notes](../strategic-atlas-overlays/README.md).

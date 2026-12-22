@@ -128,7 +128,7 @@ def main() -> None:
         parser.add_argument(f"--{name}", type=Path, required=True)
     for name in ("map-prefix", "source-label", "snapshot-date"):
         parser.add_argument(f"--{name}", required=True)
-    parser.add_argument("--campaign", choices=("Alpha", "Bravo", "Charlie"), required=True)
+    parser.add_argument("--campaign", choices=("Alpha", "Bravo", "Charlie", "CharlieX"), required=True)
     report = build(parser.parse_args())
     print(f"Built {report['poi_count']:,} POIs for {report['map_prefix']}")
 

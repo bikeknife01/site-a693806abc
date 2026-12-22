@@ -6,6 +6,11 @@ For the requested change, verify the governing record and the narrowest applicab
 No active implementation task can be inferred from the old plans.
 
 ## Verified now
+Season 4 on server 628 (player reported) is the local [Atlas](../../projects/strategic-atlas-overlays/README.md)
+default. The [December 21 review](../../wiki/client-updates/2026-12-21.md) records
+the Commander catalog changes and limits. Atlas publication, selector and
+encyclopedia tests passed locally. No deployment or scoring change.
+
 The retrofit landed locally in `8ba4d0a`. Copilot and Codex discover
 `add-dragon` after the YAML fix. See the [paired tests](../project/AS-BUILT.md)
 for measured usage and grading limits. Preserve the separate provenance

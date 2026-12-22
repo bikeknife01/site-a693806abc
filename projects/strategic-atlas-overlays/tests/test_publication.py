@@ -33,9 +33,23 @@ class AtlasPublicationTests(unittest.TestCase):
                 else:
                     self.assertNotIn(exact_link, html)
                     self.assertNotIn('Bravo campaign · Showing', html)
+                if slug == 'season4':
+                    self.assertIn('Season 4 · CharlieX · Server 628 (player reported) · 8,231', html)
                 if slug == 'season3':
                     self.assertIn('Season 3 · Campaign Charlie', html)
                     self.assertIn('terrain coverage is partial', html)
+
+    def test_charliex_capture(self):
+        source = publisher.EXTRACTED / 'seasons/season4'
+        manifest = json.loads((source / 'source_manifest.json').read_text(encoding='utf-8'))
+        self.assertEqual(manifest['map_prefix'], 'Westeros_CharlieX_1_alpha')
+        self.assertEqual(manifest['poi_count'], 8231)
+        for item in manifest['generated']:
+            self.assertEqual(hashlib.sha256((source / item['file']).read_bytes()).hexdigest(), item['sha256'])
+        with (source / 'clean_map_nodes.csv').open(encoding='utf-8') as handle:
+            rows = list(csv.DictReader(handle))
+        self.assertEqual(len(rows), manifest['poi_count'])
+        self.assertTrue(all(r['template_key'] and 'unknown' not in r['type_name'].lower() for r in rows))
 
     def test_charlie_export_matches_manifest_and_contains_new_seats(self):
         source = publisher.EXTRACTED / 'seasons/season3'
