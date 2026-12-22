@@ -1,5 +1,7 @@
 # Thunderstrike
 
+> For installed configuration and localization by build, see the [dragon ability catalog](../Dragon-Ability-Catalog.md).
+
 Warrior · Age label: Elder · Rarity tier: Rare · Cavalry affinity. Same-lane Physical attacker with Bleed and Stagger control.
 
 **Command — Tail Whip:** physical damage on odd rounds; at 6 Stars, an even-round attack can Bleed.

@@ -1,5 +1,7 @@
 # Dawnseeker
 
+> For installed configuration and localization by build, see the [dragon ability catalog](../Dragon-Ability-Catalog.md).
+
 Sentinel · Age label: Elder · Rarity tier: Rare · Positive affinity: Spearmen · Negative affinity: Siege
 
 Dawnseeker is a Tactical/Recovery support dragon and a valuable First-Strike provider. It is likely strongest in Vanguard, where it improves its Recovery and supports a Fire-damage Left Flank.

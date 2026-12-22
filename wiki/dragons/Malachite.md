@@ -1,5 +1,7 @@
 # Malachite
 
+> For installed configuration and localization by build, see the [dragon ability catalog](../Dragon-Ability-Catalog.md).
+
 Sentinel · Age label: Juvenile · Rarity tier: Legendary · Positive affinities: Cavalry, Shieldbearers · Negative affinity: Siege
 
 Malachite is a recovery and ally-buff support dragon. **Warden's Rally** deals

@@ -1,5 +1,7 @@
 # Arrax
 
+> For installed configuration and localization by build, see the [dragon ability catalog](../Dragon-Ability-Catalog.md).
+
 Warrior · Age label: Elder · Rarity tier: Rare · Positive affinities: Shieldbearers, Archers
 
 ## Strategic summary

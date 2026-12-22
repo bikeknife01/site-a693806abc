@@ -1,5 +1,7 @@
 # Vaeldra
 
+> For installed configuration and localization by build, see the [dragon ability catalog](../Dragon-Ability-Catalog.md).
+
 Warrior · Age label: Elder · Rarity tier: Epic · Spearmen affinity. Taunt-focused frontline dragon with Physical Damage amplification and tactical support.
 
 **Command — Lure:** can Taunt three enemies each round and deals adjacent two-target Physical Damage on odd rounds.

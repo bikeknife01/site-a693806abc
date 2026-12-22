@@ -1,5 +1,7 @@
 # Starshower
 
+> For installed configuration and localization by build, see the [dragon ability catalog](../Dragon-Ability-Catalog.md).
+
 Sentinel · Age label: Elder · Rarity tier: Epic · Positive affinity: Shieldbearers
 
 Starshower is a Tactical attacker and support dragon built around **Solar Flare** marks.

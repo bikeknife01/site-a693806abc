@@ -1,5 +1,7 @@
 # Moondancer
 
+> For installed configuration and localization by build, see the [dragon ability catalog](../Dragon-Ability-Catalog.md).
+
 Warrior · Age label: Juvenile · Rarity tier: Legendary · Positive affinities: Shieldbearers, Archers · Negative affinity: Siege
 
 Moondancer is a Sentinel-linked Physical attacker built around **Rising Tide**.

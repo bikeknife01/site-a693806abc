@@ -1,5 +1,7 @@
 # Kalspire
 
+> For installed configuration and localization by build, see the [dragon ability catalog](../Dragon-Ability-Catalog.md).
+
 Champion · Age label: Adult · Rarity tier: Legendary · Positive affinities: Cavalry, Shieldbearers, Siege
 
 Kalspire is a hybrid damage/control Vanguard. **Tactical Strike** follows Basic

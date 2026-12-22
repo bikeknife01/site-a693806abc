@@ -1,5 +1,7 @@
 # Antares
 
+> For installed configuration and localization by build, see the [dragon ability catalog](../Dragon-Ability-Catalog.md).
+
 Hunter · Age label: Elder · Rarity tier: Rare · Positive affinity: Archers · Negative affinity: Siege
 
 ## Strategic summary

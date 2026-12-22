@@ -1,5 +1,7 @@
 # Seasmoke
 
+> For installed configuration and localization by build, see the [dragon ability catalog](../Dragon-Ability-Catalog.md).
+
 Champion · Age label: Juvenile · Rarity tier: Legendary · Positive affinities: Cavalry, Archers · Negative affinity: Siege
 
 Seasmoke removes enemy Positive effects, then turns cleanses into stacking Recovery

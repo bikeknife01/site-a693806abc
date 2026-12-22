@@ -1,5 +1,7 @@
 # Jagadrix
 
+> For installed configuration and localization by build, see the [dragon ability catalog](../Dragon-Ability-Catalog.md).
+
 Hunter · Age label: Elder · Rarity tier: Rare · Positive affinity: Spearmen
 
 Jagadrix is a Vanguard-oriented Fire attacker that weakens enemy Instinct and

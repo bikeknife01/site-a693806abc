@@ -22,6 +22,20 @@ class AnalyzeUpdateTests(unittest.TestCase):
         self.assertIn("localization", result["domains"])
         self.assertIn("projects/recommendation-planner", result["domains"]["dragon_combat"]["consumers"])
 
+    def test_catalog_routing_preserves_canonical_consumers(self):
+        for name, domain in (
+            ("DragonAbilityLabelTable", "dragon_combat"),
+            ("DragonAbilityLabelsTable", "dragon_combat"),
+            ("progressionTable_merged", "dragon_combat"),
+            ("Deltas_enUS", "localization"),
+        ):
+            with self.subTest(name=name):
+                suffix = "txt" if domain == "localization" else "pb"
+                result = resource_impacts([f"{name}.VERSION.{suffix}"])
+                consumers = result["domains"][domain]["consumers"]
+                self.assertIn("data/dragon_ability_catalog.json", consumers)
+                self.assertIn("data/dragons/*.json", consumers)
+
     def test_analysis_distinguishes_content_changes_and_version_only_renames(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

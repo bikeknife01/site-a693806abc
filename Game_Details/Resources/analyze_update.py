@@ -20,7 +20,7 @@ from _parse_locale import parse_deltas
 from _pbdump import dump_file
 
 
-ANALYZER_VERSION = "1.0.0"
+ANALYZER_VERSION = "1.1.0"
 VERSION_PATTERN = re.compile(r"\.\d{10}(?=\.)")
 
 
@@ -34,9 +34,15 @@ class ImpactRule:
 
 IMPACT_RULES = (
     ImpactRule(
-        re.compile(r"dragon(?:Table|Abilities|AbilityConditions|Affinity|Commands|EffectGroups|Effects|Habits|Progression|Targeter)|Dragon(?:AbilityLabels|Breed|Command|Power|Rarity|Settings|Shard|Stat|Status|TargetPrioritizers)", re.I),
+        re.compile(
+            r"dragon(?:Table|Abilities|AbilityConditions|Affinity|Commands|EffectGroups|Effects|Habits|Progression|Targeter)"
+            r"|Dragon(?:AbilityLabels?|Breed|Command|Power|Rarity|Settings|Shard|Stat|Status|TargetPrioritizers)"
+            r"|^progressionTable_merged",
+            re.I,
+        ),
         "dragon_combat",
         (
+            "data/dragon_ability_catalog.json",
             "data/dragons/*.json",
             "data/effects.json",
             "data/game_mechanics.json",
@@ -48,7 +54,7 @@ IMPACT_RULES = (
             "projects/counter-picking-assistant",
             "projects/recommendation-planner",
         ),
-        "Review row-level mechanics, lifecycle, unlock gates, normalized graph records, recommendation behavior, and all combat consumers.",
+        "Review the ability catalog for this build, record lifecycle evidence separately, and validate mechanics before changing scoring inputs.",
     ),
     ImpactRule(
         re.compile(r"Commander|commander", re.I),
@@ -87,6 +93,7 @@ IMPACT_RULES = (
         re.compile(r"(?:Deltas_)?[a-z]{2}[A-Z]{2}\.VERSION\.txt$", re.I),
         "localization",
         (
+            "data/dragon_ability_catalog.json",
             "data/dragons/*.json",
             "data/effects.json",
             "data/dragon_application_knowledge.json",

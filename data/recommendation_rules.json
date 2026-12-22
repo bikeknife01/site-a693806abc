@@ -2,7 +2,7 @@
   "metadata": {
     "purpose": "Canonical decision contract for three-dragon formation recommendations and multi-formation portfolios.",
     "schema_version": "1.5.0",
-    "updated": "2026-10-13",
+    "updated": "2026-12-21",
     "policy": "Hard eligibility and evidence constraints are applied before comparative judgment. Strategic weights remain scenario-dependent and are not a universal tier score."
   },
   "evidence_order": [
@@ -13,6 +13,12 @@
     "explicitly_reviewed_cross_site_verification",
     "community_hypothesis"
   ],
+  "ability_evidence": {
+    "source": "data/dragon_ability_catalog.json",
+    "guide": "wiki/Dragon-Ability-Catalog.md",
+    "scope": "Installed dragon ability configuration and localization for the stated build.",
+    "planner_scoring_eligible": false
+  },
   "required_context": {
     "formation_minimum_for_planner": ["objective", "candidate_roster", "dragon_level", "star_rank"],
     "recommended_when_known": ["habit_skill_levels", "visible_power", "available_troop_types", "dragons_army_progression"],

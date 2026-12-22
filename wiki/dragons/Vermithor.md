@@ -1,5 +1,7 @@
 # Vermithor
 
+> For installed configuration and localization by build, see the [dragon ability catalog](../Dragon-Ability-Catalog.md).
+
 Champion · Age label: Elder · Rarity tier: Legendary · Positive affinities: Spearmen, Shieldbearers
 
 Vermithor is a hybrid Physical/Tactical attacker with adjacent-ally **Protect**,

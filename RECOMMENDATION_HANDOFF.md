@@ -307,6 +307,10 @@ request them when a close comparison cannot be resolved from dragon kits and Sta
   strategic credibility.
 - Cite the relevant dragon file and fields, for example: `data/dragons/antares.json → command.verbatim[2]`, `vanguard.verbatim`, or `habits[0].upgrade_levels["5"]`. For level-sensitive claims, also cite `data/dragon_application_knowledge.json → dragons[name=Antares].level_model.base_stats_by_level.strength.values_by_level[level - 1]`.
 - State whether a claim is transcribed or derived. Roles, scenario bias, synergies, counters, and preferred position are derived; timings, values, targets, affinities, and effect text are transcribed.
+- Consult `data/dragon_ability_catalog.json` for installed configuration and
+  localization. Cite the build and flag discrepancies with current screenshots.
+  Keep the existing recommendation evidence order and exclude catalog values
+  from planner scoring. See `wiki/Dragon-Ability-Catalog.md` for lookup instructions.
 - Check `data/installed_evidence.json` before using client-derived changes. Respect its
   `recommendation_use`: `exclude` never affects live recommendations,
   `corroboration_only` cannot create a mechanic absent from explicit wording, and

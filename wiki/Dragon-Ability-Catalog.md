@@ -56,6 +56,34 @@ The encyclopedia displays configuration and localization first. The Combat Explo
 and Counter Assistant link to the same records and label their existing projections
 and scoring evidence as historical.
 
+## November 22 offline report audit
+
+The local audit for build `26.11.58533` deduplicated 50 exports into 18 report
+contexts. It matched 817 Command and 1,764 Habit rows to 59 abilities. Of 922
+Command rows, 64 were outside the catalog and 41 lacked a source mapping.
+Rows can share an activation, so these counts cannot establish proc rates.
+
+Of 840 Apply rows with an explicit schedule, 817 fell on listed rounds.
+The 23 exceptions fell within earlier Shadowflame or Fearsome Reach status
+windows. In context R13, round 7, the Instill Fear label rows at ordinals 25
+and 27 recorded different target sets. The cause remains unresolved.
+
+The local evidence is in
+`Game_Details/Resources/_snapshots/2026-11-17/analysis/catalog-report-validation-2026-11-22/results.json`.
+These observations apply only to the saved reports. They do not establish
+behavior in build 59367 or qualify for planner scoring.
+
+## Tests still needed
+
+| Question | Comparison | Evidence to retain |
+| --- | --- | --- |
+| Proc rates and dependencies | Repeat comparable eligible opportunities at a known Habit rank. For Instill Fear, compare opportunities where the first check passes and fails, and separate status application from later damage ticks and expiries. | A denominator of independently observable eligible checks, their pass/fail outcomes, and grouping of result rows by activation. Leave unobserved opportunities out of the denominator and report them separately. |
+| Target filters and priority | Swap which eligible enemy occupies the Right Flank while holding progression and other relevant inputs fixed. Include a missing or ineligible Right Flank and a priority tie. For Instill Fear, compare the candidate set and selected target for each group in the same turn. | The actual lane and eligibility of each candidate at each selection, both groups' target IDs, and the final effect recipients. This distinguishes a shared target from separate selections that can diverge. |
+| Star gates and Habit progression | Compare Kalspire at 5 and 6 Stars to test branch eligibility. At a fixed Star Rank, vary only the relevant Habit skill level. Use Blazing Fury Recovery to test the value track with the same target state and known modifiers. | Independently recorded Star and Habit ranks, a qualified opportunity for the gated group, the exact effect and source slot, and the applied coefficient or a controlled outcome that distinguishes adjacent track values. |
+
+Keep the report corroboration scoped to the saved build and observations. Use
+the existing empirical review gate before any scoring change.
+
 ## Offline rebuild
 
 ```powershell

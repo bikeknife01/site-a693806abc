@@ -130,7 +130,7 @@ def build(resources: Path, snapshot_manifest: Path | None = None) -> dict[str, A
         record = json.loads(path.read_text(encoding="utf-8"))
         documented[record["name"]] = record
 
-    client_only = {
+    confirmed_availability = {
         "Meleys": {
             "availability_status": "user_confirmed_available",
             "availability": "User confirmed Meleys as a Season 3 available dragon on 2026-10-01.",
@@ -206,15 +206,19 @@ def build(resources: Path, snapshot_manifest: Path | None = None) -> dict[str, A
             if documented_record
             else "client_discovered"
         )
+        confirmed = confirmed_availability.get(name)
+        availability_basis = documented_evidence.get("basis", "Established by a reviewed profile.")
+        if confirmed:
+            availability_basis = confirmed["availability"]
+        elif status == "screenshot_audited":
+            availability_basis = "Established by screenshot-audited record."
         availability = ({
-            "availability_status": documented_evidence.get("availability_status", "screenshot_observed"),
-            "availability": (
-                "Established by screenshot-audited record."
-                if status == "screenshot_audited"
-                else documented_evidence.get("basis", "Established by a reviewed canonical record.")
+            "availability_status": documented_evidence.get(
+                "availability_status", confirmed["availability_status"] if confirmed else "screenshot_observed"
             ),
+            "availability": availability_basis,
             "missing": [],
-        } if documented_record else client_only.get(name, {
+        } if documented_record else confirmed_availability.get(name, {
             "availability_status": "installed_unverified",
             "availability": "Present in the installed client; player availability is not established.",
             "missing": ["Release and availability confirmation", "Exact numeric values", "Habit upgrade levels", "current screenshot verification"],
@@ -238,7 +242,7 @@ def build(resources: Path, snapshot_manifest: Path | None = None) -> dict[str, A
                 "vanguard_unlock_level": 16,
                 "base_stats_by_level": stats,
                 "star_scalars": star_scalars,
-                "interpretation": "Use values_by_level at the player's reported dragon level. Star scaling is separate; do not compare raw base stats across different Star Ranks without applying the displayed star scalar.",
+                "interpretation": "Use values_by_level at the player's reported dragon level as a level-curve comparison. Star scaling is separate, but the complete final-stat formula is unverified; disclose the recorded scalar without applying it or claiming a current final stat.",
             },
             "client_ability_slots": {
                 "command": {

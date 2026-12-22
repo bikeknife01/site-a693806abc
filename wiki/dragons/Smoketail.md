@@ -1,5 +1,7 @@
 # Smoketail
 
+> For installed configuration and localization by build, see the [dragon ability catalog](../Dragon-Ability-Catalog.md).
+
 Hunter · Age label: Elder · Epic tier (installed-client evidence) · Spearmen positive affinity. Smoketail combines Fire Damage, Burn, and stat suppression with payoffs against Weakened enemies and Champions. A Weakened source supports Ashen Phantom and Unraveled; a Right Flank ally benefits from Hunter's Wrath when Smoketail is deployed in the Vanguard.
 
 Exact wording and all five Habit upgrade tracks: [canonical JSON](../../data/dragons/smoketail.json).

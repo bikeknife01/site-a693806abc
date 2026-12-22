@@ -1,5 +1,7 @@
 # Shadowrend
 
+> For installed configuration and localization by build, see the [dragon ability catalog](../Dragon-Ability-Catalog.md).
+
 Warrior · Age label: Elder · Rarity tier: Rare · Positive affinities: Shieldbearers, Siege
 
 Shadowrend is a Vanguard Physical attacker with recurring Panic and a Round-9

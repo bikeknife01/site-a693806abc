@@ -1,5 +1,7 @@
 # Crimson
 
+> For installed configuration and localization by build, see the [dragon ability catalog](../Dragon-Ability-Catalog.md).
+
 Hunter · Age label: Adult · Rarity tier: Legendary · Positive affinities: Spearmen, Archers, Siege
 
 Crimson is a Fire attacker and Stun/Weakened controller. In Vanguard, it gains Recovery Received and Intelligence while strengthening the Right Flank's Physical Damage. Taunt enables its stronger Weakened chance.

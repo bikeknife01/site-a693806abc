@@ -1,5 +1,7 @@
 # Rhysarion
 
+> For installed configuration and localization by build, see the [dragon ability catalog](../Dragon-Ability-Catalog.md).
+
 Champion · Age label: Adult · Rarity tier: Epic · Positive affinities: Spearmen, Shieldbearers, Siege
 
 Rhysarion is a hybrid attacker/recovery support. **Dawnsong** rewards Control

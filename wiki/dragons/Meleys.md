@@ -1,5 +1,7 @@
 # Meleys
 
+> For installed configuration and localization by build, see the [dragon ability catalog](../Dragon-Ability-Catalog.md).
+
 Warrior · Age label: Elder · Legendary tier (installed-client evidence) · Cavalry and Archers positive affinity · Siege negative affinity. Meleys combines Physical Damage and Initiative pressure with Bleed payoffs, Reflect, and ally support. A Tactical Damage ally in the Left Flank benefits when she is deployed in the Vanguard.
 
 Exact wording and all five upgrade tracks: [canonical JSON](../../data/dragons/meleys.json).

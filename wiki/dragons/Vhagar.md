@@ -1,5 +1,7 @@
 # Vhagar
 
+> For installed configuration and localization by build, see the [dragon ability catalog](../Dragon-Ability-Catalog.md).
+
 Warrior · Age label: Elder · Rarity tier: Legendary · Shieldbearers, Archers, and Siege affinity. Durable Physical attacker with broad Taunt, recovery support, Advantage/Weakened control, and Bulwark stacking.
 
 **Command — Fiery Bonds:** can Taunt three enemies every round—at double chance against Burn targets—and deals adjacency Physical Damage on even rounds.

@@ -1,5 +1,7 @@
 # Zivern
 
+> For installed configuration and localization by build, see the [dragon ability catalog](../Dragon-Ability-Catalog.md).
+
 Sentinel · Age label: Elder · Rarity tier: Epic · Archers and Siege affinity. Tactical-control dragon with multi-target Panic, enemy stat reduction, ally mitigation, and Overwhelm.
 
 **Command — Silent Shade:** on rounds 1, 4, 6, and 9, can increase same-lane Tactical Damage Received and deals adjacency Tactical Damage to two enemies.

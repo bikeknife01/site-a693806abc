@@ -1,5 +1,7 @@
 # Caraxes
 
+> For installed configuration and localization by build, see the [dragon ability catalog](../Dragon-Ability-Catalog.md).
+
 Hunter · Age label: Juvenile · Rarity tier: Legendary · Positive affinities: Spearmen, Cavalry
 
 ## Strategic summary
