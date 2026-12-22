@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { createCompetitivePolicy } from "../shared-data-foundation/src/competitive-policy.mjs";
+import { commanderRoster, matches, describeCommander } from "../shared-data-foundation/src/commanders.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,6 +26,7 @@ const BASELINES_PATH = path.join(ROOT, "data/common_formations.json");
 const RECOMMENDATION_RULES_PATH = path.join(ROOT, "data/recommendation_rules.json");
 const APPLICATION_KNOWLEDGE_PATH = path.join(ROOT, "data/dragon_application_knowledge.json");
 const GAME_MECHANICS_PATH = path.join(ROOT, "data/game_mechanics.json");
+const commanderCatalog = JSON.parse(fs.readFileSync(path.join(ROOT, "data/commanders.json"), "utf8"));
 const DEFAULT_MAX_FINALISTS = 12;
 const COMBAT_TROOPS = TROOPS.filter(troop => troop !== "Siege");
 const APPLICATION_DRAGONS = new Map(JSON.parse(fs.readFileSync(APPLICATION_KNOWLEDGE_PATH, "utf8")).dragons.map(dragon => [dragon.client_key, dragon]));
@@ -196,6 +198,7 @@ export function validatePlannerInput(data, input) {
   return {
     objective,
     availableTroops,
+    commanders: commanderRoster(commanderCatalog, input.commanders ?? input.profile?.commanders),
     availableTroopsSource: input.available_troops == null ? "planner_default_assumption" : "explicit_request",
     roster: owned,
     enemies,
@@ -513,6 +516,7 @@ function metricsFor(data, result, objective, context) {
   const preservation = preservationAssessment(data, result);
   const objectiveEvaluation = objectiveAssessment(data, result, objective, coverageCounts, preservation);
   return {
+    commander_fit: 0,
     direct_threat_coverage: result.threats.length ? coverageCounts.direct / result.threats.length : 0,
     covered_threat_count: coverageCounts.direct,
     conditional_threat_count: coverageCounts.probabilistic + coverageCounts.partial,
@@ -540,7 +544,7 @@ function metricsFor(data, result, objective, context) {
   };
 }
 
-const MAXIMIZE = ["direct_threat_coverage", "objective_fit", "counter_reliability", "timing_alignment", "explicit_synergy", "lane_fit", "troop_fit", "affinity_count"];
+const MAXIMIZE = ["commander_fit", "direct_threat_coverage", "objective_fit", "counter_reliability", "timing_alignment", "explicit_synergy", "lane_fit", "troop_fit", "affinity_count"];
 const MINIMIZE = ["affinity_penalty_count", "troop_disadvantage"];
 
 function dominates(left, right, { includePower, includeCapacity, includeMinimumCapacity }) {
@@ -590,12 +594,14 @@ function policyCompare(left, right, { includeCapacity = false, troopPreservation
     || right.metrics.direct_threat_coverage - left.metrics.direct_threat_coverage
     || left.metrics.troop_disadvantage - right.metrics.troop_disadvantage
     || objectiveAndCapacity
+    || strongFit(right) - strongFit(left)
     || affinityAndSynergy
     || right.metrics.counter_reliability - left.metrics.counter_reliability
     || right.metrics.troop_fit - left.metrics.troop_fit
     || right.metrics.lane_fit - left.metrics.lane_fit
     || (right.metrics.known_team_power ?? -1) - (left.metrics.known_team_power ?? -1)
     || right.metrics.diagnostic_proxy_score - left.metrics.diagnostic_proxy_score
+    || (right.metrics.commander_fit || 0) - (left.metrics.commander_fit || 0)
     || left.id.localeCompare(right.id)
   );
 }
@@ -613,6 +619,7 @@ function summarizeCandidate(data, candidate, { includeTimeline = true } = {}) {
   const threatCoverage = coverageMatrix(data, result);
   return {
     id: candidate.id,
+    commander: candidate.commander || null,
     expert_prior: candidate.expert_prior || null,
     formation: {
       troop_type: result.troop.troop,
@@ -776,7 +783,7 @@ function decisionEvidence(data, result) {
 }
 
 function riskRegister(data, result, coverage, rosterPreflight = null, dragonsArmy = null) {
-  const risks = [{ type: "commanders_not_modeled", detail: "Commander talents, trait synergies, assignment and Commander Army Size bonuses are not modeled; they may change formation comparisons and capacity." }];
+  const risks = [{ type: "commander_limits", detail: "Commander talents, trait synergies and seats use confirmed availability and guide-based pairing only. Rank values, enemy Commanders and Commander Army Size bonuses remain unmodeled." }];
   const noPower = result.formation.filter(pick => pick.progression.power == null).map(pick => pick.dragon.name);
   if (noPower.length) risks.push({ type: "unknown_power", detail: `Current Power is unknown for ${noPower.join(", ")}.` });
   if (dragonsArmy?.additional_troops_per_dragon === 0 && ["ingestion_default", "planner_default_assumption"].includes(dragonsArmy.basis)) {
@@ -795,6 +802,62 @@ function riskRegister(data, result, coverage, rosterPreflight = null, dragonsArm
 function resultForOrder(data, dragons, troop, context, cache) {
   const formation = dragons.map((dragon, index) => cache.get(`${dragon.slug}|${LANES[index]}`));
   return scoreFormation(data, formation, context.threats, context.enemyTroop, context.objective, troop);
+}
+
+function strongFit(candidate) {
+  return candidate?.metrics.commander_fit >= 2 ? candidate.metrics.commander_fit : 0;
+}
+
+function distinctLines(pool) {
+  const seen = new Set();
+  return pool.filter(c => {
+    const id = c.baseId || c.id;
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+}
+
+function resources(candidate) {
+  const ids = candidate.result.formation.map(pick => pick.dragon.slug);
+  if (candidate.commander) ids.push("commander:" + candidate.commander.slug);
+  return ids;
+}
+
+function seatOptions(candidate, input) {
+  if (!input.commanders.length) return [candidate];
+  const options = matches(candidate.result.formation, input.commanders, input.troopPreservation);
+  return [candidate, ...options.map(commander => ({
+    ...candidate, commander, baseId: candidate.id, id: candidate.id + "@" + commander.slug,
+    metrics: { ...candidate.metrics, commander_fit: commander.strength },
+  }))];
+}
+
+// Keep Power comparable without assigning a combat multiplier to a trait.
+// Below 90% of the best observed team Power, only use a match as a tiebreak.
+function boundPower(candidates) {
+  let peak = 0;
+  for (const item of candidates) peak = Math.max(peak, item.metrics.known_team_power || 0);
+  for (const item of candidates) {
+    if (item.commander && item.metrics.known_team_power < peak * RECOMMENDATION_RULES.commander_policy.minimum_relative_power) item.metrics.commander_fit = 1;
+  }
+  return candidates;
+}
+
+function beatsPrior(challenger, prior) {
+  return strongFit(challenger) > strongFit(prior)
+    && challenger.metrics.direct_threat_coverage >= prior.metrics.direct_threat_coverage
+    && challenger.metrics.troop_disadvantage <= prior.metrics.troop_disadvantage
+    && challenger.metrics.objective_fit >= prior.metrics.objective_fit
+    && (challenger.metrics.minimum_modeled_dragon_capacity ?? 0) >= (prior.metrics.minimum_modeled_dragon_capacity ?? 0);
+}
+
+function portfolioBeatsPrior(challenger, prior) {
+  const total = (allocation, measure) => sum(allocation.selected.map(item => measure(item.candidate)));
+  return total(challenger, strongFit) > total(prior, strongFit)
+    && ["direct_threat_coverage", "objective_fit", "minimum_modeled_dragon_capacity"].every(key =>
+      total(challenger, c => c.metrics[key] ?? 0) >= total(prior, c => c.metrics[key] ?? 0))
+    && total(challenger, c => c.metrics.troop_disadvantage) <= total(prior, c => c.metrics.troop_disadvantage);
 }
 
 function exhaustiveCandidates(data, context) {
@@ -820,11 +883,19 @@ function exhaustiveCandidates(data, context) {
       for (const troop of context.availableTroops) {
         const result = resultForOrder(data, order, troop, scoringContext, cache);
         const evaluated = { id: candidateId(result), result, metrics: metricsFor(data, result, context.objective, context) };
-        const current = bestByTroop.get(troop);
-        if (!current || policyCompare(evaluated, current, { includeCapacity: context.capacitySensitive, troopPreservation: context.troopPreservation }) < 0) bestByTroop.set(troop, evaluated);
+        for (const option of seatOptions(evaluated, context)) {
+          const key = troop + (option.commander?.slug || "");
+          const current = bestByTroop.get(key);
+          if (!current || policyCompare(option, current, { includeCapacity: context.capacitySensitive, troopPreservation: context.troopPreservation }) < 0) bestByTroop.set(key, option);
+        }
       }
     }
-    for (const evaluated of bestByTroop.values()) candidates.push({ ...evaluated, provenance: provenanceFor(data, evaluated.result) });
+    const provenance = new Map();
+    for (const evaluated of bestByTroop.values()) {
+      const key = evaluated.baseId || evaluated.id;
+      if (!provenance.has(key)) provenance.set(key, provenanceFor(data, evaluated.result));
+      candidates.push({ ...evaluated, provenance: provenance.get(key) });
+    }
   }
   return { candidates, pool, progression, cache, context: scoringContext, laneOrdersEvaluated };
 }
@@ -934,6 +1005,7 @@ function ledger(data, candidates, baselines, availableTroops, hasEnemy, comparis
 function reversalConditions(primary, alternative, { includeCapacity = false } = {}) {
   if (!primary || !alternative) return [];
   const messages = [];
+  if (primary.commander) messages.push("Recalculate if " + primary.commander.name + " is unavailable or the seat is locked.");
   const left = primary.metrics;
   const right = alternative.metrics;
   if (right.explicit_synergy > left.explicit_synergy) messages.push(`${alternative.id} becomes preferable when explicit producer/payoff synergy is weighted above direct coverage and troop safety.`);
@@ -945,7 +1017,17 @@ function reversalConditions(primary, alternative, { includeCapacity = false } = 
   return messages;
 }
 
-export function planRecommendations(data, commonFormations, rawInput) {
+function withExpertSeats(candidates, baselines, input) {
+  if (!input.commanders.length) return candidates;
+  const byId = new Map(candidates.map(c => [c.id, c]));
+  for (const baseline of baselines) {
+    if (!baseline.candidate) continue;
+    for (const option of seatOptions(baseline.candidate, input)) byId.set(option.id, option);
+  }
+  return boundPower([...byId.values()]);
+}
+
+export function planRecommendations(data, commonFormations, rawInput, disjointBatch = false) {
   const input = validatePlannerInput(data, rawInput);
   const search = exhaustiveCandidates(data, input);
   const baselines = commonFormations.formations.map(baseline => baselineCandidate(data, baseline, search));
@@ -959,19 +1041,33 @@ export function planRecommendations(data, commonFormations, rawInput) {
     }
     else candidateMap.set(candidate.id, candidate);
   }
-  const allCandidates = [...candidateMap.values()];
+  const allCandidates = withExpertSeats([...candidateMap.values()], baselines, input);
   const affinityEligibleCandidates = applyAffinityPolicy(allCandidates);
   const comparison = { includeCapacity: input.capacitySensitive, troopPreservation: input.troopPreservation };
   const qualifiedCandidates = affinityEligibleCandidates.filter(candidate => candidate.metrics.competitive_viability.qualified);
   const selectionPool = qualifiedCandidates.length ? qualifiedCandidates : affinityEligibleCandidates;
   const pareto = paretoFront(selectionPool, comparison).sort((left, right) => policyCompare(left, right, comparison));
   const mechanicalPrimary = pareto[0] || null;
+  const expertIds = new Set(baselines.filter(item => expertPriorEligible(item, input)).map(item => item.candidate.id));
   const expertPrimary = !input.powerComparable && input.competitive.resolved === "endgame"
-    ? baselines.filter(item => expertPriorEligible(item, input) && affinityEligibleCandidates.includes(item.candidate)).map(item => item.candidate).sort((left, right) => policyCompare(left, right, comparison))[0] || null
-    : null;
-  const primary = expertPrimary || mechanicalPrimary;
-  const selectionBasis = expertPrimary ? "expert_prior_default" : qualifiedCandidates.length ? "mechanically_ranked_qualified" : "mechanically_ranked_fallback";
+    ? best(affinityEligibleCandidates, c => expertIds.has(c.baseId || c.id), comparison) : null;
+  const override = expertPrimary && beatsPrior(mechanicalPrimary, expertPrimary);
+  const primary = override ? mechanicalPrimary : expertPrimary || mechanicalPrimary;
+  const selectionBasis = override ? "commander_override" : expertPrimary ? "expert_prior_default"
+    : qualifiedCandidates.length ? "mechanically_ranked_qualified" : "mechanically_ranked_fallback";
   const finalists = unique([primary, ...pareto].filter(Boolean).map(candidate => candidate.id)).slice(0, input.maxFinalists).map(id => [primary, ...pareto].find(candidate => candidate?.id === id));
+  // Empty seats and alternate owners are distinct resources across matchups.
+  // Preserve each seat's own frontier even if another seat dominates it locally.
+  if (disjointBatch && input.commanders.length) {
+    const seen = new Set(finalists.map(c => c.id));
+    for (const seat of [undefined, ...input.commanders.map(c => c.slug)]) {
+      const pool = selectionPool.filter(c => c.commander?.slug === seat);
+      const frontier = paretoFront(pool, comparison).sort((a, b) => policyCompare(a, b, comparison));
+      for (const candidate of frontier.slice(0, input.maxFinalists)) {
+        if (!seen.has(candidate.id)) finalists.push(candidate);
+      }
+    }
+  }
   const alternative = finalists.find(candidate => candidate.id !== primary?.id) || null;
   const primaryCoverage = primary ? coverageMatrix(data, primary.result) : [];
   const primaryGates = primary ? gateReport(data, primary.result) : [];
@@ -980,12 +1076,13 @@ export function planRecommendations(data, commonFormations, rawInput) {
       model: "dragonfire_deterministic_recommendation_planner_v1",
       evidence_source: path.relative(ROOT, DATA_PATH).replaceAll("\\", "/"),
       common_baselines_source: path.relative(ROOT, BASELINES_PATH).replaceAll("\\", "/"),
+      commander_source: commanderCatalog.guide_url,
       recommendation_rules_source: path.relative(ROOT, RECOMMENDATION_RULES_PATH).replaceAll("\\", "/"),
       objective: input.objective,
-      selection_policy: `Require 3-of-3 shared affinity unless a documented explicit-synergy advantage exceeds the affinity gap; then Pareto filter and order by direct threat coverage, troop safety${input.troopPreservation ? ", weakest-lane level-curve capacity floor, documented preservation tier, total level-curve capacity proxy, exact preservation score" : `, documented objective fit${input.capacitySensitive ? ", level-curve capacity proxy" : ""}`}, affinity/synergy policy, counter reliability, troop fit, lane fit, comparable known team Power, and diagnostic proxy score.`,
+      selection_policy: `Require 3-of-3 shared affinity unless documented synergy covers the gap or a stronger full Commander pairing offsets one missing affinity; then Pareto filter and order by direct threat coverage, troop safety${input.troopPreservation ? ", weakest-lane level-curve capacity floor, documented preservation tier, total level-curve capacity proxy, exact preservation score" : `, documented objective fit${input.capacitySensitive ? ", level-curve capacity proxy" : ""}`}, strong Commander match, affinity/synergy policy, counter reliability, troop fit, lane fit, comparable known team Power, and diagnostic proxy score.`,
     },
     limitations: [
-      "Commander talents, trait synergies, assignment and Commander Army Size bonuses are not modeled; they may change formation comparisons and capacity.",
+      "Commander talents, trait synergies and seats use confirmed availability and guide-based pairing only. Rank values, enemy Commanders and Commander Army Size bonuses remain unmodeled.",
       "This planner enumerates documented mechanics; it is not a battle-outcome or win-rate simulator.",
       "Troop-preservation weights are ordinal planning policy, not estimated casualties or equivalent troop counts.",
       "Diagnostic proxy scores are search aids and are not treated as universal formation strength.",
@@ -1070,7 +1167,7 @@ export function globalDisjointPortfolio(rankedCandidates, formationCount, fullRa
   const greedy = [];
   const greedyUsed = new Set();
   for (const [rank, candidate] of rankedCandidates.entries()) {
-    const dragons = candidate.result.formation.map(pick => pick.dragon.slug);
+    const dragons = resources(candidate);
     if (dragons.some(slug => greedyUsed.has(slug))) continue;
     dragons.forEach(slug => greedyUsed.add(slug));
     greedy.push({ candidate, rank: fullRank(candidate, rank) });
@@ -1090,7 +1187,7 @@ export function globalDisjointPortfolio(rankedCandidates, formationCount, fullRa
       const optimistic = rankCost + sum(rankedCandidates.slice(index, index + needed).map((candidate, offset) => fullRank(candidate, index + offset)));
       if (optimistic > currentBound) break;
       const candidate = rankedCandidates[index];
-      const dragons = candidate.result.formation.map(pick => pick.dragon.slug);
+      const dragons = resources(candidate);
       if (dragons.some(slug => used.has(slug))) continue;
       const rank = fullRank(candidate, index);
       visit(index + 1, new Set([...used, ...dragons]), [...selected, { candidate, rank }], rankCost + rank);
@@ -1168,8 +1265,10 @@ export function applyAffinityPolicy(candidates) {
   // Compare against the strongest documented synergy among eligible perfect-affinity
   // candidates of the same competitive qualification, not an absolute score.
   const perfectByQualification = new Map();
+  const strongestSeat = new Map();
   for (const candidate of candidates.filter(item => item.metrics.affinity_count === 3)) {
     const key = candidate.metrics.competitive_viability.qualified;
+    strongestSeat.set(key, Math.max(strongestSeat.get(key) || 0, strongFit(candidate)));
     const best = perfectByQualification.get(key);
     if (!best || candidate.metrics.explicit_synergy > best.metrics.explicit_synergy || (candidate.metrics.explicit_synergy === best.metrics.explicit_synergy && candidate.id.localeCompare(best.id) < 0)) perfectByQualification.set(key, candidate);
   }
@@ -1177,7 +1276,8 @@ export function applyAffinityPolicy(candidates) {
     const comparator = perfectByQualification.get(candidate.metrics.competitive_viability.qualified) || null;
     const gap = 3 - candidate.metrics.affinity_count;
     const advantage = comparator ? candidate.metrics.explicit_synergy - comparator.metrics.explicit_synergy : null;
-    candidate.affinity_evaluation = { comparator_id: comparator?.id || null, comparator_synergy_score: comparator?.metrics.explicit_synergy ?? null, synergy_advantage: advantage, eligible: gap <= 0 || !comparator || advantage > gap };
+    const commanderOverride = gap === 1 && comparator && strongFit(candidate) > strongestSeat.get(candidate.metrics.competitive_viability.qualified) && beatsPrior(candidate, comparator);
+    candidate.affinity_evaluation = { commanderOverride, comparator_id: comparator?.id || null, comparator_synergy_score: comparator?.metrics.explicit_synergy ?? null, synergy_advantage: advantage, eligible: gap <= 0 || !comparator || advantage > gap || commanderOverride };
   }
   return candidates.filter(candidate => candidate.affinity_evaluation.eligible);
 }
@@ -1199,7 +1299,7 @@ function affinityPolicyAttestation(candidate, group) {
     affinity_gap: affinityGap, override_applied: false,
     justification: "No eligible comparison pool was evaluated for this candidate.",
   };
-  const overrideApplied = Boolean(evaluation?.comparator_id && evaluation.synergy_advantage > affinityGap);
+  const overrideApplied = Boolean(evaluation.commanderOverride || evaluation?.comparator_id && evaluation.synergy_advantage > affinityGap);
   return {
     target_positive_affinities: 3,
     status: overrideApplied ? "documented_synergy_override" : !evaluation?.comparator_id ? "no_affinity_perfect_available" : "below_affinity_target",
@@ -1209,7 +1309,7 @@ function affinityPolicyAttestation(candidate, group) {
     comparator_id: evaluation?.comparator_id || null,
     comparator_synergy_score: evaluation?.comparator_synergy_score ?? null,
     synergy_advantage: evaluation?.synergy_advantage ?? null,
-    justification: overrideApplied
+    justification: evaluation.commanderOverride ? describeCommander(candidate.commander) + " offsets one missing affinity against " + evaluation.comparator_id + "." : overrideApplied
       ? `Documented synergy advantage ${evaluation.synergy_advantage} over ${evaluation.comparator_id} exceeds the ${affinityGap}-point shared-affinity gap.`
       : !evaluation?.comparator_id ? "No eligible affinity-perfect formation exists in this comparison pool; no synergy override is claimed." : "No documented explicit-synergy advantage outweighs the missing shared affinity.",
     documented_synergies: candidate.result.synergies,
@@ -1229,7 +1329,7 @@ export function rankPortfolioGroupCandidates(candidates, group, comparison = {})
   const eligible = applyAffinityPolicy(candidates.filter(candidate => candidateMeetsPortfolioGroup(candidate, group)));
   const bestByTrio = new Map();
   for (const candidate of eligible) {
-    const key = candidate.expert_prior ? `expert:${candidate.id}` : portfolioCandidateKey(candidate);
+    const key = candidate.expert_prior ? `expert:${candidate.id}` : portfolioCandidateKey(candidate) + (candidate.commander?.slug || "");
     const current = bestByTrio.get(key);
     if (!current || portfolioGroupCompare(candidate, current, group, comparison) < 0) bestByTrio.set(key, candidate);
   }
@@ -1262,7 +1362,7 @@ export function globalConstrainedPortfolio(groupPools) {
     let chosen = null;
     for (let index = minimumIndex; index < slot.ranked.length; index += 1) {
       const candidate = slot.ranked[index];
-      const dragons = candidate.result.formation.map(pick => pick.dragon.slug);
+      const dragons = resources(candidate);
       if (dragons.some(slug => greedyUsed.has(slug))) continue;
       chosen = { candidate, rank: slot.fullRanks.get(candidate.id), group: slot.group, slot_index: slot.slotIndex };
       dragons.forEach(slug => greedyUsed.add(slug));
@@ -1286,7 +1386,7 @@ export function globalConstrainedPortfolio(groupPools) {
       const candidate = slot.ranked[index];
       const rank = slot.fullRanks.get(candidate.id);
       if (rankCost + rank > currentBound) break;
-      const dragons = candidate.result.formation.map(pick => pick.dragon.slug);
+      const dragons = resources(candidate);
       if (dragons.some(slug => used.has(slug))) continue;
       const nextLast = new Map(lastIndexByGroup);
       nextLast.set(slot.group.id, index);
@@ -1297,10 +1397,16 @@ export function globalConstrainedPortfolio(groupPools) {
   return { primary: best[0] || null, alternative: best[1] || null };
 }
 
+function checkSeats(candidates, failures) {
+  const seats = candidates.map(c => c?.commander?.slug).filter(Boolean);
+  if (new Set(seats).size !== seats.length) failures.push("A Commander is assigned twice.");
+}
+
 function validatePortfolioResult(result) {
   const failures = [];
   if (result.selected_formations.length !== result.request_interpretation.formation_count) failures.push("Selected formation count does not match the request.");
   if (result.request_interpretation.reuse_policy === "disjoint_armies") {
+    checkSeats(result.selected_formations.map(item => item.candidate), failures);
     const dragons = result.selected_formations.flatMap(item => item.candidate.progression.map(entry => entry.slug));
     if (new Set(dragons).size !== dragons.length) failures.push("The selected portfolio reuses a dragon.");
   }
@@ -1326,23 +1432,25 @@ function planGroupedFormationPortfolio(data, commonFormations, rawInput, formati
       } else all.push(expertCandidate);
     }
     const comparison = { includeCapacity: input.capacitySensitive, troopPreservation: input.troopPreservation };
-    const ranked = rankPortfolioGroupCandidates(all, group, comparison);
+    const ranked = rankPortfolioGroupCandidates(withExpertSeats(all, baselines, input), group, comparison);
     if (ranked.length < group.count) throw new Error(`Portfolio group ${group.id} has only ${ranked.length} eligible formations for ${group.count} requested slots.`);
     const fullRanks = new Map(ranked.map((candidate, index) => [candidate.id, index]));
     const qualifiedRanked = ranked.filter(candidate => candidate.metrics.competitive_viability.qualified);
     const expertIds = new Set(baselines.filter(baseline => expertPriorEligible(baseline, input)).map(baseline => baseline.candidate.id));
-    return { group, input, search, baselines, ranked, fullRanks, qualifiedRanked, expertRanked: qualifiedRanked.filter(candidate => expertIds.has(candidate.id)) };
+    return { group, input, search, baselines, ranked, fullRanks, qualifiedRanked, expertRanked: qualifiedRanked.filter(candidate => expertIds.has(candidate.baseId || candidate.id)) };
   });
   const pools = field => groupPlans.map(plan => ({ group: plan.group, ranked: plan[field], fullRanks: plan.fullRanks }));
   const qualifiedSearch = globalConstrainedPortfolio(pools("qualifiedRanked"));
   const allSearch = qualifiedSearch.primary ? qualifiedSearch : globalConstrainedPortfolio(pools("ranked"));
   if (!allSearch.primary) throw new Error("No globally valid disjoint formation portfolio satisfies every portfolio-group constraint.");
   const expertSearch = globalConstrainedPortfolio(pools("expertRanked"));
-  const useExpertPrior = groupPlans[0].input.competitive.resolved === "endgame" && !groupPlans[0].input.powerComparable && expertSearch.primary;
+  const prior = groupPlans[0].input.competitive.resolved === "endgame" && !groupPlans[0].input.powerComparable && expertSearch.primary;
+  const useExpertPrior = prior && !portfolioBeatsPrior(allSearch.primary, prior) ? prior : null;
   const allocation = useExpertPrior || allSearch.primary;
   const alternative = useExpertPrior && constrainedAllocationSignature(useExpertPrior) !== constrainedAllocationSignature(allSearch.primary) ? allSearch.primary : allSearch.alternative;
   const qualifiedAllocationUsed = Boolean(qualifiedSearch.primary);
-  const selectionBasis = useExpertPrior ? "expert_prior_default" : qualifiedAllocationUsed ? "globally_grouped_qualified" : "globally_grouped_fallback";
+  const selectionBasis = useExpertPrior ? "expert_prior_default" : prior ? "commander_override"
+    : qualifiedAllocationUsed ? "globally_grouped_qualified" : "globally_grouped_fallback";
   const inputByGroup = new Map(groupPlans.map(plan => [plan.group.id, plan.input]));
   const selectedFormations = allocation.selected.map((item, index) => {
     const input = inputByGroup.get(item.group.id);
@@ -1383,12 +1491,13 @@ function planGroupedFormationPortfolio(data, commonFormations, rawInput, formati
       model: "dragonfire_grouped_formation_portfolio_v1",
       evidence_source: path.relative(ROOT, DATA_PATH).replaceAll("\\", "/"),
       common_baselines_source: path.relative(ROOT, BASELINES_PATH).replaceAll("\\", "/"),
+      commander_source: commanderCatalog.guide_url,
       recommendation_rules_source: path.relative(ROOT, RECOMMENDATION_RULES_PATH).replaceAll("\\", "/"),
       objective: "heterogeneous_portfolio",
       selection_policy: "Apply each portfolio group's hard constraints and ordered preferences, then globally minimize the sum of group-local full-search candidate ranks while enforcing disjoint armies.",
     },
     limitations: [
-      "Commander talents, trait synergies, assignment and Commander Army Size bonuses are not modeled; they may change formation comparisons and capacity.",
+      "Commander talents, trait synergies and seats use confirmed availability and guide-based pairing only. Rank values, enemy Commanders and Commander Army Size bonuses remain unmodeled.",
       "This planner enumerates documented mechanics; it is not a battle-outcome, win-rate, or casualty simulator.",
       "Group rarity preferences are explicit request priorities, not a universal rarity score.",
       "Troop-preservation weights are ordinal planning policy, not estimated casualties or equivalent troop counts.",
@@ -1471,8 +1580,8 @@ export function planFormationPortfolio(data, commonFormations, rawInput) {
   }
   const comparison = { includeCapacity: input.capacitySensitive, troopPreservation: input.troopPreservation };
   const bestByTrio = new Map();
-  for (const candidate of applyAffinityPolicy(all)) {
-    const key = candidate.expert_prior ? `expert:${candidate.id}` : portfolioCandidateKey(candidate);
+  for (const candidate of applyAffinityPolicy(withExpertSeats(all, baselines, input))) {
+    const key = candidate.expert_prior ? `expert:${candidate.id}` : portfolioCandidateKey(candidate) + (candidate.commander?.slug || "");
     const current = bestByTrio.get(key);
     if (!current || policyCompare(candidate, current, comparison) < 0) bestByTrio.set(key, candidate);
   }
@@ -1483,10 +1592,11 @@ export function planFormationPortfolio(data, commonFormations, rawInput) {
   let alternative = null;
   let qualifiedAllocationUsed = false;
   if (reusePolicy === "allow_reuse") {
-    const allocationPool = qualifiedRanked.length >= formationCount ? qualifiedRanked : ranked;
+    const qualifiedLines = distinctLines(qualifiedRanked);
+    const allocationPool = qualifiedLines.length >= formationCount ? qualifiedLines : distinctLines(ranked);
     if (allocationPool.length < formationCount) throw new Error("Not enough distinct candidate formations exist for the requested portfolio.");
     mechanicalAllocation = { selected: allocationPool.slice(0, formationCount).map(candidate => ({ candidate, rank: ranked.indexOf(candidate) })), rankCost: sum(allocationPool.slice(0, formationCount).map(candidate => ranked.indexOf(candidate))) };
-    qualifiedAllocationUsed = allocationPool === qualifiedRanked;
+    qualifiedAllocationUsed = allocationPool === qualifiedLines;
   } else {
     let selected = globalDisjointPortfolio(qualifiedRanked, formationCount, fullRanks);
     qualifiedAllocationUsed = Boolean(selected.primary);
@@ -1499,10 +1609,9 @@ export function planFormationPortfolio(data, commonFormations, rawInput) {
     alternative = remap(selected.alternative);
     if (!mechanicalAllocation) throw new Error("No globally valid disjoint formation portfolio exists for the supplied roster.");
   }
-  const expertCandidates = baselines
-    .filter(item => expertPriorEligible(item, input) && ranked.includes(item.candidate))
-    .map(item => item.candidate)
-    .sort((left, right) => policyCompare(left, right, comparison));
+  const expertIds = new Set(baselines.filter(item => expertPriorEligible(item, input)).map(item => item.candidate.id));
+  const expertLines = ranked.filter(c => expertIds.has(c.baseId || c.id));
+  const expertCandidates = reusePolicy === "allow_reuse" ? distinctLines(expertLines) : expertLines;
   const expertSearch = reusePolicy === "allow_reuse"
     ? expertCandidates.length >= formationCount ? { primary: { selected: expertCandidates.slice(0, formationCount).map(candidate => ({ candidate, rank: ranked.indexOf(candidate) })) } } : { primary: null }
     : globalDisjointPortfolio(expertCandidates, formationCount, fullRanks);
@@ -1510,10 +1619,12 @@ export function planFormationPortfolio(data, commonFormations, rawInput) {
     selected: expertSearch.primary.selected.map(item => ({ candidate: item.candidate, rank: ranked.indexOf(item.candidate) })),
     rankCost: sum(expertSearch.primary.selected.map(item => ranked.indexOf(item.candidate))),
   } : null;
-  const useExpertPrior = input.competitive.resolved === "endgame" && !input.powerComparable && expertAllocation;
+  const prior = input.competitive.resolved === "endgame" && !input.powerComparable && expertAllocation;
+  const useExpertPrior = prior && !portfolioBeatsPrior(mechanicalAllocation, prior);
   const allocation = useExpertPrior ? expertAllocation : mechanicalAllocation;
   if (useExpertPrior && allocationSignature(mechanicalAllocation) !== allocationSignature(expertAllocation)) alternative = mechanicalAllocation;
-  const selectionBasis = useExpertPrior ? "expert_prior_default" : qualifiedAllocationUsed ? "globally_ranked_qualified" : "globally_ranked_fallback";
+  const selectionBasis = useExpertPrior ? "expert_prior_default" : prior ? "commander_override"
+    : qualifiedAllocationUsed ? "globally_ranked_qualified" : "globally_ranked_fallback";
   const selectedFormations = allocation.selected.map((item, index) => ({
     priority: index + 1,
     global_candidate_rank: item.rank + 1,
@@ -1530,12 +1641,13 @@ export function planFormationPortfolio(data, commonFormations, rawInput) {
       model: "dragonfire_global_formation_portfolio_v1",
       evidence_source: path.relative(ROOT, DATA_PATH).replaceAll("\\", "/"),
       common_baselines_source: path.relative(ROOT, BASELINES_PATH).replaceAll("\\", "/"),
+      commander_source: commanderCatalog.guide_url,
       recommendation_rules_source: path.relative(ROOT, RECOMMENDATION_RULES_PATH).replaceAll("\\", "/"),
       objective: input.objective,
-      selection_policy: "Apply competitive-viability gates, then globally minimize the sum of full-search candidate ranks subject to the requested dragon-reuse policy. When endgame Power is not comparable, a complete legal expert-recommended portfolio is the conservative default and the mechanically ranked portfolio is retained as an alternative.",
+      selection_policy: "Apply competitive-viability gates, then globally minimize the sum of full-search candidate ranks subject to the requested dragon-reuse policy. When endgame Power is not comparable, a complete legal expert-recommended portfolio is the conservative default unless a stronger full Commander allocation passes the protected comparisons.",
     },
     limitations: [
-      "Commander talents, trait synergies, assignment and Commander Army Size bonuses are not modeled; they may change formation comparisons and capacity.",
+      "Commander talents, trait synergies and seats use confirmed availability and guide-based pairing only. Rank values, enemy Commanders and Commander Army Size bonuses remain unmodeled.",
       "This planner enumerates documented mechanics; it is not a battle-outcome, win-rate, or casualty simulator.",
       "Troop-preservation weights are ordinal planning policy, not estimated casualties or equivalent troop counts.",
       "Unknown Habit levels and variable Habit proc rates remain unknown and receive no invented reliability value.",
@@ -1691,6 +1803,7 @@ function disjointSelection(scenarios) {
     }
     for (const [rank, candidate] of uniqueCandidateChoices(scenarios[index].planner_result).entries()) {
       const dragons = summaryDragonSlugs(candidate);
+      if (candidate.commander) dragons.push("commander:" + candidate.commander.slug);
       if (dragons.some(slug => used.has(slug))) continue;
       const nextUsed = new Set([...used, ...dragons]);
       visit(index + 1, nextUsed, [...selected, { candidate, rank }], rankCost + rank);
@@ -1714,6 +1827,7 @@ function validateBatchResult(result) {
     if (!scenario.planner_result.common_baselines.length) failures.push(`${scenario.scenario_id}: common baselines are missing.`);
   }
   if (result.request_interpretation.reuse_policy === "disjoint_armies") {
+    checkSeats(result.scenarios.map(item => item.selected_candidates[0]), failures);
     const dragons = result.scenarios.flatMap(scenario => summaryDragonSlugs(scenario.selected_candidates[0] || { progression: [] }));
     if (new Set(dragons).size !== dragons.length) failures.push("disjoint_armies selection reuses a dragon.");
   }
@@ -1735,7 +1849,7 @@ export function planBatchRecommendations(data, commonFormations, raw) {
   const prepared = raw.scenarios.map((scenario, index) => scenarioInput(data, commonFormations, raw, scenario, index));
   const duplicateScenario = prepared.find((item, index) => prepared.findIndex(other => other.id === item.id) !== index);
   if (duplicateScenario) throw new Error(`Scenario IDs must be unique; duplicate: ${duplicateScenario.id}`);
-  const planned = prepared.map(item => ({ ...item, planner_result: planRecommendations(data, commonFormations, item.input) }));
+  const planned = prepared.map(item => ({ ...item, planner_result: planRecommendations(data, commonFormations, item.input, reusePolicy === "disjoint_armies") }));
   let selected = planned.map(item => ({ candidate: item.planner_result.primary_candidate, rank: 0 }));
   if (reusePolicy === "disjoint_armies") {
     const allocation = disjointSelection(planned);
@@ -1784,7 +1898,7 @@ export function planBatchRecommendations(data, commonFormations, raw) {
           planner_primary_id: primary.id,
           selection: chosen.id === primary.id ? "planner_primary" : "pareto_override_for_disjoint_armies",
           pareto_rank: selected[index].rank + 1,
-          selection_policy: reusePolicy === "disjoint_armies" ? "Lowest-total-rank allocation across documented Pareto finalists with no dragon reused between scenarios." : "Planner primary under the documented deterministic lexicographic policy.",
+          selection_policy: reusePolicy === "disjoint_armies" ? "Lowest-total-rank allocation across documented Pareto finalists with no dragon or Commander reused between scenarios." : "Planner primary under the documented deterministic lexicographic policy.",
         },
         strategic_qualification: qualification,
         coverage_matrix: chosen.threat_coverage,
@@ -1798,7 +1912,7 @@ export function planBatchRecommendations(data, commonFormations, raw) {
     }),
   };
   result.cross_scenario_summary = {
-    selected_formations: result.scenarios.map(scenario => ({ scenario_id: scenario.scenario_id, candidate_id: scenario.selected_candidates[0].id, dragons: summaryDragonSlugs(scenario.selected_candidates[0]), troop_type: scenario.selected_candidates[0].formation.troop_type })),
+    selected_formations: result.scenarios.map(scenario => ({ scenario_id: scenario.scenario_id, candidate_id: scenario.selected_candidates[0].id, commander: scenario.selected_candidates[0].commander?.slug || null, dragons: summaryDragonSlugs(scenario.selected_candidates[0]), troop_type: scenario.selected_candidates[0].formation.troop_type })),
     repeated_dragons: Object.entries(result.scenarios.flatMap(scenario => summaryDragonSlugs(scenario.selected_candidates[0])).reduce((counts, slug) => ({ ...counts, [slug]: (counts[slug] || 0) + 1 }), {})).filter(([, count]) => count > 1).map(([slug]) => slug),
   };
   result.strategic_qualification = {
@@ -1819,13 +1933,14 @@ function markdownCell(value) {
 function formatFormationTable(candidate) {
   const labels = { "Left Flank": "Left Flank", Vanguard: "Vanguard", "Right Flank": "Right Flank" };
   const rows = candidate.progression.map(item => `| ${labels[item.lane] || item.lane} | ${markdownCell(item.dragon)} | ${markdownCell(item.level)} | ${markdownCell(item.stars)} | ${markdownCell(item.power)} | ${markdownCell(Object.entries(item.habit_levels || {}).map(([key, level]) => `${key}=${level}`).join(", ") || "Unknown")} |`);
-  return ["| Position | Dragon | Level | Star rank | Current Power | Habit levels |", "|---|---|---:|---:|---:|---|", ...rows].join("\n");
+  const limited = candidate.commander?.strength > candidate.metrics.commander_fit;
+  return [describeCommander(candidate.commander) + (limited ? " (Power limit, tiebreak only)" : ""), "", "| Position | Dragon | Level | Star rank | Current Power | Habit levels |", "|---|---|---:|---:|---:|---|", ...rows].join("\n");
 }
 
 function affinityPolicyLines(policy) {
   if (!policy) return [];
   const lines = [`Affinity policy: **${policy.status}**. ${policy.justification}`];
-  if (policy.override_applied) {
+  if (policy.override_applied && policy.documented_synergies?.length) {
     lines.push("", "Compensating documented synergy:");
     for (const synergy of policy.documented_synergies || []) lines.push(`- ${synergy.producer} **${synergy.producerAbility}** → ${synergy.consumer} **${synergy.consumerAbility}** through ${synergy.effect}; reliability: ${synergy.reliability}; prerequisite: ${synergy.prerequisite}.`);
   }

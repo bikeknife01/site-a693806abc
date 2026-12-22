@@ -299,6 +299,8 @@ export function candidateEvidence(data, dragon, threats, progression = { stars: 
   const conditionalCounters = counters.filter(item => item.reliability.unresolved);
   return {
     dragon, progression, lane, abilities, counters, controls,
+    dealsFire: abilities.some(ability => eligibleDamageEvents(ability, progression).some(event => event.damage_type === "Fire Damage")),
+    tauntCommand: textAbilities.some(({ ability, text }) => ability.kind === "command" && /\b(?:to )?Taunt \d+ Enem/i.test(text)),
     covered: unique(confirmedCounters.map(item => item.threat_id)),
     conditionalCovered: unique(conditionalCounters.map(item => item.threat_id)),
     laneNotes: lanePlan.notes, laneScore: lanePlan.score,
@@ -418,7 +420,7 @@ export function scoreFormation(data, formation, threats, enemyTroop, objective, 
   };
 }
 
-export function recommendFormations(data, enemySlots, ownedRoster, enemyTroop, objective = "pvp", policy) {
+export function recommendFormations(data, enemySlots, ownedRoster, enemyTroop, objective = "pvp", policy, pairing = null) {
   const enrichedEnemies = enemySlots.map(slot => {
     const dragon = data.dragons.find(item => item.slug === slot.dragon);
     return { ...slot, name: dragon?.name, breed: dragon?.breed };
@@ -444,11 +446,12 @@ export function recommendFormations(data, enemySlots, ownedRoster, enemyTroop, o
     for (const order of permutations(trio)) {
       const formation = order.map((dragon, index) => positioned(dragon, LANES[index]));
       const result = scoreFormation(data, formation, threats, enemyTroop, objective);
-      if (!best || result.score > best.score) best = result;
+      if (pairing) result.commander = pairing.choose(formation);
+      if (!best || (pairing ? pairing.compare(result, best) < 0 : result.score > best.score)) best = result;
     }
     candidates.push({ ...best, signature: trio.map(item => item.slug).sort().join("|") });
   }
-  candidates.sort((a, b) => b.score - a.score || b.coverage - a.coverage || a.signature.localeCompare(b.signature));
+  candidates.sort((a, b) => (pairing ? pairing.compare(a, b) : b.score - a.score || b.coverage - a.coverage) || a.signature.localeCompare(b.signature));
   if (objective !== "pvp") return { threats, recommendations: candidates.slice(0, 3), confidence };
 
   const competitive = policy.competitiveContext({}, pool.map(dragon => roster.get(dragon.slug)), objective);
@@ -501,5 +504,6 @@ export function combatExplorerQuery(recommendation, enemies, troop) {
   recommendation.formation.forEach((item, index) => { params.set(`a${index + 1}`, item.dragon.slug); params.set(`a${index + 1}s`, String(item.progression.stars)); params.set(`a${index + 1}l`, String(item.progression.level)); });
   enemies.forEach((item, index) => { params.set(`e${index + 1}`, item.dragon); params.set(`e${index + 1}s`, String(item.stars)); params.set(`e${index + 1}l`, String(item.level)); });
   params.set("troop", troop);
+  if (recommendation.commander) params.set("commander", recommendation.commander.slug);
   return params.toString();
 }

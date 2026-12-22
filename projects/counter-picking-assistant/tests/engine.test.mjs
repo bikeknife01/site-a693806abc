@@ -347,3 +347,19 @@ test("PvP searches past the first three tactical suggestions and separates exclu
   const siege = policy.competitiveViability({ ...blocked.excluded[0], troop: { troop: "Siege" } }, { competitive: blocked.competitive });
   assert.ok(siege.qualified && siege.siege_exception_applied);
 });
+
+test("Counter protects coverage and troop safety and carries Commander into Explorer", async () => {
+  const { comparePairings, commanderRoster, matches } = await import("../../shared-data-foundation/src/commanders.mjs");
+  const guide = JSON.parse(fs.readFileSync(new URL("../../../data/commanders.json", import.meta.url)));
+  const roster = commanderRoster(guide, ["rhaenyra"]);
+  const formation = [{ dragon: { name: "Syrax", slug: "syrax" }, progression: { level: 50, stars: 5 } }];
+  const commander = matches(formation, roster)[0];
+  assert.equal(commander.strength, 2);
+  assert.equal(matches([...formation, { dragon: { name: "Malachite" } }], roster)[0].strength, 2);
+  const staffed = { commander, formation, coverage: 1, score: 1, troop: { positive: ["a", "b"] } };
+  const empty = { ...staffed, commander: null, score: 20 };
+  assert.ok(comparePairings(staffed, empty) < 0);
+  assert.ok(comparePairings({ ...staffed, coverage: 0 }, empty) > 0);
+  assert.ok(comparePairings({ ...staffed, troop: { ...staffed.troop, disadvantage: true } }, empty) > 0);
+  assert.equal(new URLSearchParams(combatExplorerQuery(staffed, [], "Cavalry")).get("commander"), "rhaenyra");
+});

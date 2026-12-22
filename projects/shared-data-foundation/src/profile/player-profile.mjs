@@ -31,6 +31,7 @@ export function normalizeProfile(raw, dragons) {
   const sourceDragons = source.dragons && typeof source.dragons === "object" ? source.dragons : {};
   const normalized = {
     version: PROFILE_VERSION,
+    commanders: Array.isArray(source.commanders) ? [...new Set(source.commanders)] : [],
     updated_at: source.updated_at || null,
     dragons: {},
   };
@@ -80,22 +81,30 @@ export function profileSummary(profile) {
   return { owned: owned.length, total: entries.length, assumed };
 }
 
-export function mountProfileManager({ dragons, getProfile, setProfile, onSave = () => {} }) {
+export function mountProfileManager({ commanders = [], dragons, getProfile, setProfile, onSave = () => {} }) {
   const host = document.createElement("div");
   host.className = "profile-manager";
   host.innerHTML = `<div class="profile-strip"><div><strong>Your local roster</strong><span id="profile-summary"></span></div><button type="button" id="profile-open">Manage profile</button></div>
-    <dialog id="profile-dialog"><form method="dialog" class="profile-dialog-card"><div class="profile-heading"><div><p>LOCAL PLAYER PROFILE</p><h2>Roster and progression</h2></div><button value="cancel" aria-label="Close profile">Close</button></div><p class="profile-note">Saved only in this browser. Habit levels are retained for context; current recommendations use verified level and Star gates rather than estimating numeric power.</p><div class="profile-actions"><button type="button" id="profile-all">Own all</button><button type="button" id="profile-none">Own none</button><button type="button" id="profile-export">Export JSON</button><button type="button" id="profile-import">Import JSON</button><input id="profile-file" type="file" accept="application/json" hidden></div><div class="profile-table"><div class="profile-row profile-labels"><span>Owned</span><span>Dragon</span><span>Level</span><span>Stars</span><span>Habit levels</span></div><div id="profile-rows"></div></div><div class="profile-footer"><span id="profile-message" aria-live="polite"></span><button type="button" class="profile-save" id="profile-save">Save profile</button></div></form></dialog>`;
+    <dialog id="profile-dialog"><form method="dialog" class="profile-dialog-card"><div class="profile-heading"><div><p>LOCAL PLAYER PROFILE</p><h2>Roster and progression</h2></div><button value="cancel" aria-label="Close profile">Close</button></div><p class="profile-note">Saved only in this browser. Habit levels are retained for context; current recommendations use verified level and Star gates rather than estimating numeric power.</p><fieldset id="profile-commanders"><legend>Available Commanders</legend><p class="profile-note">Select only owned Commanders you can deploy. Leave all unchecked for no Commander or a locked seat.</p></fieldset><div class="profile-actions"><button type="button" id="profile-all">Own all</button><button type="button" id="profile-none">Own none</button><button type="button" id="profile-export">Export JSON</button><button type="button" id="profile-import">Import JSON</button><input id="profile-file" type="file" accept="application/json" hidden></div><div class="profile-table"><div class="profile-row profile-labels"><span>Owned</span><span>Dragon</span><span>Level</span><span>Stars</span><span>Habit levels</span></div><div id="profile-rows"></div></div><div class="profile-footer"><span id="profile-message" aria-live="polite"></span><button type="button" class="profile-save" id="profile-save">Save profile</button></div></form></dialog>`;
   document.querySelector("main").prepend(host);
+  const seats = host.querySelector("#profile-commanders");
+  seats.hidden = !commanders.length;
+  for (const commander of commanders) {
+    const label = document.createElement("label");
+    label.append(Object.assign(document.createElement("input"), { type: "checkbox", value: commander.slug }), commander.name);
+    seats.append(label);
+  }
   const dialog = host.querySelector("#profile-dialog");
   const rows = host.querySelector("#profile-rows");
   const message = host.querySelector("#profile-message");
 
   function updateSummary() {
     const summary = profileSummary(getProfile());
-    host.querySelector("#profile-summary").textContent = `${summary.owned} of ${summary.total} dragons owned${summary.assumed ? " · starter assumptions active" : ""}`;
+    host.querySelector("#profile-summary").textContent = `${summary.owned} of ${summary.total} dragons owned · ${getProfile().commanders.length} Commanders${summary.assumed ? " · starter assumptions active" : ""}`;
   }
 
   function renderRows() {
+    for (const box of seats.querySelectorAll("input")) box.checked = getProfile().commanders.includes(box.value);
     const profile = getProfile();
     rows.innerHTML = dragons.filter(item => item.lifecycle !== "staged").sort((a, b) => a.name.localeCompare(b.name)).map(dragon => {
       const entry = profile.dragons[dragon.slug];
@@ -105,6 +114,7 @@ export function mountProfileManager({ dragons, getProfile, setProfile, onSave = 
 
   function readRows() {
     const profile = structuredClone(getProfile());
+    if (commanders.length) profile.commanders = Array.from(seats.querySelectorAll("input:checked"), box => box.value);
     for (const row of rows.querySelectorAll(".profile-row")) {
       const dragon = dragons.find(item => item.slug === row.dataset.slug);
       const entry = profile.dragons[row.dataset.slug];

@@ -117,12 +117,18 @@ Ask concise follow-up questions only for missing facts that could materially cha
 	reliability, explicit synergy, placement, shared troop fit, threat coverage, and timing
 	without collapsing them into a universal numeric score. Do not claim a full-roster
 	optimum from an opaque preselection.
+   Record only confirmed deployable Commanders in `commanders` using the planner's
+   Commander seats contract. Never infer them from dragon ownership. Keep an
+   empty seat legal for every army. Preserve the selected Commander or empty
+   seat, trait and lane evidence, and any Power limit in the answer. Enforce
+   disjoint assignments across simultaneous armies. Use `commander_policy` for
+   affinity and expert overrides. Keep unverified ranks and Army Size out.
    Recompute each expert baseline under the user's actual levels, Stars, Habit levels,
    Power, troop availability, and matchup. Preserve its expert prior. When the request is
    endgame ordinary combat, Power is not comparable, and enough legal expert lines form
    the requested portfolio, use that expert portfolio as the conservative default and
    retain the mechanically ranked portfolio as an alternative. Comparable Power or
-   material objective, matchup, progression, or availability evidence may displace it.
+   material objective, matchup, progression, Commander or availability evidence may displace it.
 4. Apply the objective profile before comparing finalists. For high damage, emphasize
 	reliable damage uptime, explicit amplification, producer-to-damage-payoff chains, and
 	opening/late-cycle pressure. For damage plus survivability, require meaningful damage

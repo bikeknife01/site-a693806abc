@@ -30,13 +30,13 @@
     <section class="scenario-controls">
       <label>Shared troop type <select id="troop"></select></label>
       <button id="generate" class="primary" type="button">Generate timeline</button>
-      <span id="summary" aria-live="polite"></span>
+      <label>Commander<select id="commander"></select></label><span id="pairing" aria-live="polite"></span><span id="summary" aria-live="polite"></span>
     </section>
 
-    <section class="assumptions"><strong>Current scope</strong><span>Schedules, Star/level/Vanguard eligibility and lane candidates are evaluated. Only deterministic, persistent status applications with one unambiguous resolved target group enter guaranteed state. Recovery is shown as an instant interaction and never stacked as an active status. Chance effects remain branches; ambiguous operations, exact action order and damage totals remain unresolved. Commander talents and trait synergies are not modeled. <a href="../encyclopedia/#/commanders">Commander guide</a>.</span></section>
+    <section class="assumptions"><strong>Current scope</strong><span>Schedules, Star/level/Vanguard eligibility and lane candidates are evaluated. Only deterministic, persistent status applications with one unambiguous resolved target group enter guaranteed state. Recovery is shown as an instant interaction and never stacked as an active status. Chance effects remain branches; ambiguous operations, exact action order and damage totals remain unresolved. Commander matches are shown separately. The timeline excludes talent events and rank bonuses. <a href="../encyclopedia/#/commanders">Commander guide</a>.</span></section>
 
     <section aria-labelledby="timeline-title"><div class="timeline-heading"><div><p class="eyebrow">Combat cycle</p><h2 id="timeline-title">Ten-round timeline</h2></div><div class="legend"><span class="dot allied"></span> Allied <span class="dot enemy"></span> Enemy</div></div><div id="timeline" class="timeline"><p class="loading">Loading normalized combat records…</p></div></section>
   </main>
-  <script type="module" src="app.js?v=profile-1"></script>
+  <script type="module" src="app.js?v=commander-1"></script>
 </body>
 </html>

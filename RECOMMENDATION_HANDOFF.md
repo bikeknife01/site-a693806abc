@@ -330,3 +330,10 @@ request them when a close comparison cannot be resolved from dragon kits and Sta
   upgrade tracks, release status, availability, or a final-stat formula.
 - For POI assaults, distinguish the combat formation that clears Defenders from the
   Siege formation that reduces Durability.
+
+## Commander assignments
+
+Use [Commander seats](projects/recommendation-planner/README.md#commander-seats) and
+`commander_policy` in the rules. Report the assigned Commander or empty seat,
+matched dragons, conditions and any override. A guide-based opportunity does
+not establish unlocked talents, rank, trigger success or a numeric Army Size bonus.

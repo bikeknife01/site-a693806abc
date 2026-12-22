@@ -58,3 +58,12 @@ test("the simulator rejects more than two strawmen", () => {
     objective: "pvp",
   }), /one or two/);
 });
+
+test("Aemond uses distinct traits and an active Taunt Command", () => {
+  const result = simulate(data, parseArgs(["--commander", "aemond", "--strawman", "Velar,Vhagar,Moondancer|Shieldbearers",
+    "--candidate", "Vhagar,Venator,Kalspire|Cavalry", "--candidate", "Vermithor,Vhagar,Kalspire|Cavalry"]));
+  const [full, partial] = result.scenarios[0].candidates;
+  assert.equal(full.commander.strength, 3);
+  assert.match(full.commander.context[0], /Taunt/);
+  assert.equal(partial.commander.strength, 1);
+});

@@ -36,3 +36,11 @@ because they originated in an installed snapshot:
 Consult `data/installed_evidence.json`, the local snapshot report, and machine-readable
 manifests for exact IDs and row-level changes. New findings still require lifecycle and
 recommendation-use classification before incorporation.
+
+## December 22 — optional Commander assignments
+
+Andy approved full Commander pairings overriding one missing affinity and
+expert defaults under protected comparisons. Every army may remain unstaffed.
+The [planner contract](../../projects/recommendation-planner/README.md#commander-seats)
+uses official guide evidence and confirmed availability. Previously excluded
+installed changes retain their classification.

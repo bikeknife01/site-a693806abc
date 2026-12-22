@@ -1,3 +1,5 @@
+import { supported, matches, commanderRoster, describeCommander } from "./commanders.mjs";
+import { candidateEvidence } from "./counter-engine.mjs";
 import { LANES, buildTimeline, scenarioFromQuery, scenarioToQuery } from "./engine.mjs";
 import { loadProfile, mountProfileManager, rosterEntries } from "./player-profile.mjs";
 
@@ -7,6 +9,7 @@ const $ = selector => document.querySelector(selector);
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 let data;
 let catalog;
+let guide;
 let scenario;
 let profile;
 
@@ -63,12 +66,31 @@ function readScenario() {
     });
   }
   scenario.troop = $("#troop").value;
-  history.replaceState(null, "", `?${scenarioToQuery(scenario)}`);
+  const params = new URLSearchParams(scenarioToQuery(scenario));
+  if ($("#commander").value) params.set("commander", $("#commander").value);
+  history.replaceState(null, "", "?" + params);
   return scenario;
+}
+
+function renderSeats() {
+  const selected = new URLSearchParams(location.search).get("commander");
+  const select = $("#commander");
+  select.replaceChildren(new Option("No Commander", ""));
+  for (const item of commanderRoster(guide, supported)) {
+    const label = item.name + (profile.commanders.includes(item.slug) ? "" : " (hypothetical)");
+    select.add(new Option(label, item.slug, false, selected === item.slug));
+  }
 }
 
 function renderTimeline() {
   const timeline = buildTimeline(data, readScenario());
+  const slug = $("#commander").value;
+  const allies = scenario.allies.flatMap(slot => {
+    const dragon = data.dragons.find(item => item.slug === slot.dragon);
+    return dragon ? [candidateEvidence(data, dragon, [], slot, slot.lane)] : [];
+  });
+  const match = matches(allies, commanderRoster(guide, slug ? [slug] : []))[0];
+  $("#pairing").textContent = slug && !match ? "No confirmed trait match" : describeCommander(match);
   const total = timeline.reduce((sum, group) => sum + group.items.length, 0);
   $("#summary").textContent = `${total} scheduled ability events · ${scenario.troop}`;
   $("#timeline").innerHTML = timeline.map(group => `<details class="round" ${group.round <= 1 ? "open" : ""}><summary><span>${escapeHtml(group.label)}</span><small>${group.items.length} event${group.items.length === 1 ? "" : "s"}</small></summary><div class="events">${group.items.length ? group.items.map(renderEvent).join("") : '<p class="empty">No scheduled abilities for this phase.</p>'}${renderStatusState(group)}</div></details>`).join("");
@@ -94,6 +116,7 @@ function renderEvent(event) {
 }
 
 async function init() {
+  guide = await fetch("data/commanders.json").then(response => response.json());
   const [response, clientCatalog] = await Promise.all([fetch("data/encyclopedia.json"), loadClientAbilities()]);
   catalog = clientCatalog;
   if (!response.ok) throw new Error(`Dataset request failed (${response.status})`);
@@ -104,7 +127,9 @@ async function init() {
   $("#troop").innerHTML = data.facets.troop_affinities.map(troop => `<option ${troop === scenario.troop ? "selected" : ""}>${escapeHtml(troop)}</option>`).join("");
   renderFormation("allies");
   renderFormation("enemies");
-  mountProfileManager({ dragons: data.dragons, getProfile: () => profile, setProfile: value => { profile = value; }, onSave: () => { applyProfileToAllies(); renderFormation("allies"); renderTimeline(); } });
+  renderSeats();
+  $("#commander").addEventListener("change", renderTimeline);
+  mountProfileManager({ commanders: commanderRoster(guide, supported), dragons: data.dragons, getProfile: () => profile, setProfile: value => { profile = value; }, onSave: () => { renderSeats(); applyProfileToAllies(); renderFormation("allies"); renderTimeline(); } });
   renderTimeline();
 }
 

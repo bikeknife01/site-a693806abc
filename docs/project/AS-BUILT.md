@@ -63,3 +63,11 @@ establish independent ranking accuracy.
 - The [collector plan](../MASTER-PLAN.md) is historical and carried an unstaged provenance edit during review. Keep that edit out of migration changes.
 
 These are repository observations. No live player state, deployment, account access or collector compatibility was established.
+
+## December 22 — Commander seats based on 3b2f62b
+
+The planner, Counter, Combat Explorer and simulator share guide-based matching.
+Planner tests cover changed picks, empty seats, disjoint allocations,
+affinity gates and Power. Simulator and profile tests cover active Taunt
+and saved availability. Local static builds exercise packaging. No deployment,
+live battle verification or rank-based scoring. See the [contract](../../projects/recommendation-planner/README.md#commander-seats).

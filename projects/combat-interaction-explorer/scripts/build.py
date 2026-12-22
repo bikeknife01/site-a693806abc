@@ -23,8 +23,11 @@ def main() -> int:
     shutil.copy2(PROFILE_STYLES, DIST / "player-profile.css")
     (DIST / "data").mkdir()
     shutil.copy2(DATA, DIST / "data" / DATA.name)
+    shutil.copy2(ROOT / "data" / "commanders.json", DIST / "data")
+    shutil.copy2(ROOT / "projects" / "shared-data-foundation" / "src" / "commanders.mjs", DIST)
     shutil.copy2(ROOT / "data" / "dragon_ability_catalog.json", DIST / "data")
     shutil.copy2(ROOT / "projects" / "shared-data-foundation" / "src" / "client-abilities.mjs", DIST)
+    shutil.copy2(ROOT / "projects/counter-picking-assistant/src/engine.mjs", DIST / "counter-engine.mjs")
     (DIST / ".nojekyll").touch()
     print(f"built {DIST}")
     return 0

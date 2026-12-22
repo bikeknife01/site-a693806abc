@@ -5,6 +5,14 @@
     "updated": "2026-12-21",
     "policy": "Hard eligibility and evidence constraints are applied before comparative judgment. Strategic weights remain scenario-dependent and are not a universal tier score."
   },
+  "commander_policy": {
+    "available": "Use only supplied deployable Commanders. An empty seat is always legal. Never reuse a Commander in simultaneous armies.",
+    "source": "https://news.gotdragonfire.com/a-guide-to-commanders/",
+    "minimum_relative_power": 0.9,
+    "full_match": "Both distinct traits, except Rhaenyra requires either. Active Command or lane interactions can strengthen a full match. A partial match only breaks ties.",
+    "override": "A stronger full match can displace a 3/3 comparator by one positive affinity or displace an expert prior. Preserve eligibility, hard constraints, direct coverage, troop safety, objective and preservation gates. Unknown endgame Power without the expert default remains unqualified.",
+    "exclusions": "No staged talent changes, assumed ownership, rank multipliers or Commander Army Size estimates."
+  },
   "evidence_order": [
     "current_user_or_repository_screenshot",
     "screenshot_audited_canonical_json",
@@ -48,7 +56,7 @@
     "heterogeneous_group_rule": "When ordered subsets of a deployable portfolio have different objectives, hard eligibility rules, or explicit preferences, encode them as portfolio_groups. Apply each group's constraints before ranking and allocate all group slots jointly; do not validate the request with a single global objective followed by a manual audit.",
     "supported_group_constraints": ["minimum_dragon_level", "minimum_positive_affinities"],
     "supported_group_preferences": ["rarity_order", "affinity_policy: perfect_unless_explicit_synergy"],
-    "shared_affinity_default": "Prefer 3-of-3 positive affinity for the formation's one shared troop. Compare a lower-affinity formation against the highest-synergy hard-constraint-eligible 3-of-3 candidate with the same competitive qualification; permit it only when its documented synergy advantage exceeds the missing-affinity count. When no such candidate exists, disclose that no perfect comparator is available rather than asserting a synergy override. For grouped portfolios this candidate-level comparison does not establish a feasible substitute for the complete disjoint allocation. Use minimum_positive_affinities: 3 when the caller requires affinity-perfect formations without exception.",
+    "shared_affinity_default": "Prefer 3-of-3 positive affinity for the formation's one shared troop. Compare a lower-affinity formation against the highest-synergy hard-constraint-eligible 3-of-3 candidate with the same competitive qualification; permit it when its documented synergy advantage exceeds the missing-affinity count or the commander_policy override applies. When no such candidate exists, disclose that no perfect comparator is available rather than asserting a synergy override. For grouped portfolios this candidate-level comparison does not establish a feasible substitute for the complete disjoint allocation. Use minimum_positive_affinities: 3 when the caller requires affinity-perfect formations without exception.",
     "required_input": ["request_mode: formation_portfolio", "formation_count", "reuse_policy"],
     "required_output": ["candidate_ids", "global_candidate_ranks_or_group_candidate_ranks", "allocation_attestation", "constraint_attestation_when_grouped", "validation.valid", "strategic_qualification.qualified"]
   },
@@ -77,7 +85,7 @@
     "siege_exception": "Rare dragons remain eligible when the requested objective or selected shared troop is Siege; this exception does not carry into ordinary combat.",
     "explicit_override": "allow_unproven_rare",
     "fallback_rule": "Retain strategically unqualified candidates in the audit. Select one only when no qualified candidate or complete qualified portfolio exists, and mark the result strategically unqualified.",
-    "unknown_power_rule": "When endgame Power is not comparable and a complete legal disjoint expert portfolio exists, use that expert portfolio as the conservative default. Preserve the mechanically ranked portfolio as an alternative rather than claiming it supersedes expert evidence."
+    "unknown_power_rule": "When endgame Power is not comparable and a complete legal disjoint expert portfolio exists, use that expert portfolio as the conservative default subject to commander_policy. Preserve the mechanically ranked portfolio as an alternative rather than claiming it supersedes expert evidence."
   },
   "decision_flow": [
     {

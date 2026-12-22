@@ -6,6 +6,9 @@ For the requested change, verify the governing record and the narrowest applicab
 No active implementation task can be inferred from the old plans.
 
 ## Verified now
+December 22 local work based on 3b2f62b adds [optional Commander seats](../../projects/recommendation-planner/README.md#commander-seats).
+Use the [verification record](../project/AS-BUILT.md) for limits. No deployment.
+
 The [Counter PvP check](../../projects/counter-picking-assistant/README.md#pvp-eligibility)
 now shares Rare eligibility with the planner. See [verification](../project/AS-BUILT.md)
 for the local change based on 0d0d850. Deployment remains separate.

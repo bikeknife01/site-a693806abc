@@ -44,3 +44,11 @@ test("saving removes starter assumptions and writes the shared storage key", () 
   assert.equal(JSON.parse(saved.value).version, 2);
   assert.deepEqual(JSON.parse(saved.value).dragons.alpha.preferred_troops, ["Archers", "Spearmen"]);
 });
+
+test("legacy profiles assume no Commanders and explicit seats survive save", () => {
+  assert.deepEqual(normalizeProfile({}, dragons).commanders, []);
+  let saved;
+  const storage = { setItem: (_, value) => { saved = value; }, getItem: () => saved };
+  saveProfile({ commanders: ["aemond"] }, dragons, storage);
+  assert.deepEqual(loadProfile(dragons, storage).commanders, ["aemond"]);
+});

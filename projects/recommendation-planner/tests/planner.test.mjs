@@ -606,3 +606,70 @@ test("shared Counter fixture preserves the qualified expert Cavalry selection", 
   assert.equal(result.strategic_qualification.status, "qualified_with_expert_prior");
   assert.equal(result.primary_candidate.id, "dragon_generic_malachite/dragon_iconic_seasmoke/dragon_generic_kalspire|Cavalry");
 });
+
+test("empty seats retain original picks and only confirmed Commanders enter search", () => {
+  const input = { roster: baselineRoster, objective: "pvp" };
+  const original = planRecommendations(data, common, input).primary_candidate;
+  assert.equal(original.commander, null);
+  assert.equal(planRecommendations(data, common, { ...input, commanders: [] }).primary_candidate.id, original.id);
+  for (const commanders of [["dunk"], ["aemond", "aemond"], "aemond"]) {
+    assert.throws(() => validatePlannerInput(data, { ...input, commanders }), /commanders/);
+  }
+  const pick = planRecommendations(data, common, { ...input, commanders: ["aemond"] }).primary_candidate;
+  assert.notDeepEqual(pick.formation, original.formation);
+  assert.equal(pick.commander.slug, "aemond");
+  assert.equal(pick.commander.hits.length, 2);
+  const weak = baselineRoster.map(item => item.dragon === "Venator" ? { ...item, power: 10000 } : item);
+  assert.ok(planRecommendations(data, common, { roster: weak, commanders: ["aemond"] }).primary_candidate.metrics.commander_fit < 2);
+});
+
+test("global portfolios retain unstaffed lines alongside staffed lines", () => {
+  for (const grouped of [false, true]) {
+    const result = planFormationPortfolio(data, common, {
+      formation_count: 3, roster: baselineRoster, objective: "pvp", commanders: ["aemond"],
+      roster_preflight: { completeness: "complete", expected_visible_dragons: 9 },
+      ...(grouped ? { portfolio_groups: [{ id: "first", count: 1, objective: "pvp" }, { id: "rest", count: 2, objective: "pvp" }] } : {}),
+    });
+    assert.equal(result.validation.valid, true);
+    assert.deepEqual(result.selected_formations.map(item => item.candidate.commander?.slug).filter(Boolean), ["aemond"]);
+    const report = renderPortfolioMarkdown(result);
+    assert.match(report, /Aemond Targaryen/);
+    assert.equal(report.match(/Commander seat empty/g).length, 2);
+  }
+});
+
+test("disjoint matchup reports do not reuse a Commander", () => {
+  const result = planBatchRecommendations(data, common, {
+    roster: baselineRoster, objective: "counter", commanders: ["aemond"],
+    roster_preflight: { completeness: "complete", expected_visible_dragons: 9 },
+    reuse_policy: "disjoint_armies",
+    scenarios: common.formations.slice(0, 2).map(item => ({ id: item.id, common_formation_id: item.id })),
+  });
+  assert.equal(result.validation.valid, true);
+  assert.match(renderBatchMarkdown(result), /Commander seat empty/);
+});
+
+test("full Commander pairing can offset one affinity only within protected comparisons", () => {
+  const candidate = (id, overrides) => ({ id, metrics: {
+    competitive_viability: { qualified: true }, affinity_count: 3, explicit_synergy: 0, commander_fit: 0,
+    troop_disadvantage: 0, direct_threat_coverage: 1, objective_fit: 10, ...overrides,
+  } });
+  const perfect = candidate("perfect", {});
+  const pair = overrides => candidate("pair", { affinity_count: 2, commander_fit: 2, ...overrides });
+  assert.equal(applyAffinityPolicy([perfect, pair({})]).length, 2);
+  for (const change of [{ commander_fit: 1 }, { affinity_count: 1 }, { direct_threat_coverage: 0 }, { troop_disadvantage: 1 }, { objective_fit: 9 }]) {
+    assert.deepEqual(applyAffinityPolicy([perfect, pair(change)]), [perfect]);
+  }
+});
+
+test("a stronger pairing can displace the expert default without inventing Power", () => {
+  const input = { roster: baselineRoster.map(item => ({ ...item, power: null, habit_levels: {} })),
+    competitive_context: "endgame", objective: "pvp" };
+  const original = planRecommendations(data, common, input);
+  const paired = planRecommendations(data, common, { ...input, commanders: ["aemond"] });
+  assert.equal(original.strategic_qualification.selection_basis, "expert_prior_default");
+  assert.equal(paired.strategic_qualification.selection_basis, "commander_override");
+  assert.equal(paired.strategic_qualification.qualified, false);
+  assert.equal(paired.primary_candidate.commander.slug, "aemond");
+  assert.notDeepEqual(paired.primary_candidate.formation, original.primary_candidate.formation);
+});

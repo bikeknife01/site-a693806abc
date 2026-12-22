@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { matches, commanderRoster } from "../shared-data-foundation/src/commanders.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,11 +21,12 @@ const LANES = ["Left Flank", "Vanguard", "Right Flank"];
 const TROOPS = new Set(["Cavalry", "Shieldbearers", "Archers", "Spearmen", "Siege"]);
 
 export function parseArgs(argv) {
-  const result = { strawmen: [], candidates: [], level: 50, stars: 6, habitLevel: 5, objective: "pvp", pretty: false };
+  const result = { commanders: [], strawmen: [], candidates: [], level: 50, stars: 6, habitLevel: 5, objective: "pvp", pretty: false };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--strawman") result.strawmen.push(argv[++index]);
     else if (arg === "--candidate") result.candidates.push(argv[++index]);
+    else if (arg === "--commander") result.commanders.push(argv[++index]);
     else if (arg === "--level") result.level = Number(argv[++index]);
     else if (arg === "--stars") result.stars = Number(argv[++index]);
     else if (arg === "--habit-level") result.habitLevel = Number(argv[++index]);
@@ -43,7 +45,7 @@ function usage() {
     "    --strawman \"Velar,Vhagar,Moondancer|Shieldbearers\" \\",
     "    [--strawman \"Dragon,Dragon,Dragon|Troop\"] \\",
     "    --candidate \"Malachite,Seasmoke,Kalspire|Cavalry\" \\",
-    "    [--candidate \"Dragon,Dragon,Dragon|Troop\"] [--stars 6] [--habit-level 5] [--pretty]",
+    "    [--candidate \"Dragon,Dragon,Dragon|Troop\"] [--commander aemond] [--stars 6] [--habit-level 5] [--pretty]",
     "",
     "Dragon order is Left Flank, Vanguard, Right Flank. One or two strawmen and one to eight candidates are allowed.",
   ].join("\n");
@@ -175,6 +177,7 @@ export function simulate(data, options) {
 
   const strawmen = options.strawmen.map((spec, index) => parseFormationSpec(data, spec, `strawman ${index + 1}`));
   const candidates = options.candidates.map((spec, index) => parseFormationSpec(data, spec, `candidate ${index + 1}`));
+  const roster = commanderRoster(JSON.parse(fs.readFileSync(path.join(ROOT, "data/commanders.json"), "utf8")), options.commanders);
   const scenarios = strawmen.map((strawman, index) => {
     const enemies = enemySlots(strawman, options);
     const threats = extractThreats(data, enemies);
@@ -189,7 +192,8 @@ export function simulate(data, options) {
       threats: threats.map(item => ({ id: item.id, category: item.category, name: item.name, source_count: item.sources.length })),
       candidates: candidates.map(candidate => {
         const formation = candidateFormation(data, candidate, threats, enemies, options);
-        return summarizeResult(data, candidate, scoreFormation(data, formation, threats, strawman.troop, options.objective, candidate.troop), options);
+        const commander = matches(formation, roster, options.objective === "poi" || options.objective.includes("preserv"))[0] || null;
+        return { ...summarizeResult(data, candidate, scoreFormation(data, formation, threats, strawman.troop, options.objective, candidate.troop), options), commander };
       }),
     };
   });
@@ -206,6 +210,7 @@ export function simulate(data, options) {
     const scores = results.map(item => item.diagnostic_proxy_score);
     return {
       candidate: signature,
+      commander: results[0].commander,
       minimum_direct_coverage_ratio: Math.min(...ratios),
       mean_direct_coverage_ratio: ratios.reduce((sum, value) => sum + value, 0) / ratios.length,
       minimum_diagnostic_proxy_score: Math.min(...scores),
@@ -216,6 +221,8 @@ export function simulate(data, options) {
   }).sort((left, right) => (
     right.minimum_direct_coverage_ratio - left.minimum_direct_coverage_ratio
     || right.mean_direct_coverage_ratio - left.mean_direct_coverage_ratio
+    || (roster.length && Number(left.has_troop_disadvantage) - Number(right.has_troop_disadvantage))
+    || (right.commander?.strength >= 2 ? right.commander.strength : 0) - (left.commander?.strength >= 2 ? left.commander.strength : 0)
     || right.minimum_diagnostic_proxy_score - left.minimum_diagnostic_proxy_score
     || left.candidate.localeCompare(right.candidate)
   ));
@@ -229,6 +236,7 @@ export function simulate(data, options) {
     },
     limitations: [
       "This is a mechanics-coverage and timing comparison, not a battle-outcome or win-rate simulation.",
+      "Commander fit compares guide conditions only. Talent ranks, Army Size and enemy Commander effects are excluded.",
       "Diagnostic proxy scores are search aids, not universal formation strength values.",
       "No hidden damage, Recovery, troop-advantage, action-order, target-tiebreak, stacking, or Cleanse-priority formula is invented.",
       "Chance-based effects remain reliability evidence; the output does not claim that any proc occurs in a particular battle.",

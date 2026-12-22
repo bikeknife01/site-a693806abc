@@ -20,6 +20,7 @@ export function normalizeObservation(raw) {
       lane: String(slot.lane || "unknown"), dragon: String(slot.dragon || "unknown"),
       level: slot.level == null ? null : clamp(slot.level, 1, 50, null), stars: slot.stars == null ? null : clamp(slot.stars, 1, 10, null),
     })) : [],
+    recommended_commander: source.recommended_commander === undefined ? "unknown" : source.recommended_commander,
     recommended_signature: String(source.recommended_signature || ""),
     recommended_formation: Array.isArray(source.recommended_formation) ? source.recommended_formation.slice(0, 3).map(slot => ({ lane: String(slot.lane), dragon: String(slot.dragon) })) : [],
     recommended_troop: String(source.recommended_troop || "unknown"),

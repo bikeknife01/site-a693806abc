@@ -4,7 +4,44 @@ The planner exhaustively evaluates every legal owned trio, all six lane orders, 
 
 It applies each dragon's own level, Star Rank, Habit levels, optional visible Power, and the account-level Dragon's Army capacity upgrade. The result contains the mandatory candidate ledger, a Pareto frontier, deterministic finalists, timing windows, an explicitly limited capacity proxy, and source locators. It does not estimate win rates or invent undocumented combat formulas.
 
-Commanders are not yet inputs to the planner. Their talents, trait synergies, assignments and possible Army Size bonuses are not scored or included in capacity; they can change the practical comparison between formations. Reports disclose this limitation. See the Encyclopedia Commander guide for the official system description and separately labeled installed-client talent text.
+## Commander seats
+
+Supply deployable slugs in `"commanders": ["aemond", "corlys"]` at the request root
+or in `profile.commanders`. The request overrides the profile. Use `[]` for a
+locked seat or to exclude all Commanders. Missing lists default to empty.
+A batch scenario can override the list. No dragon screenshot establishes availability.
+
+The planner compares an empty seat and each matching Commander. Occupied IDs
+end in `@slug`. Every disjoint search treats the Commander as a unique resource.
+For disjoint matchups the finalist limit also applies separately to each seat's
+Pareto frontier so a local winner cannot eliminate all empty alternatives.
+An empty seat has `commander: null`. This means no assignment was made.
+A missing match does not imply that an unmatched Commander has no base effects.
+
+The [official guide](https://news.gotdragonfire.com/a-guide-to-commanders/) and
+[local trait catalog](../../data/commanders.json) support six pairings.
+The following are qualitative opportunities, conditional on available talents.
+
+- [Aemond](https://news.gotdragonfire.com/aemond-targaryen-one-eyed-king/) benefits from a Taunt Command.
+- [Alicent](https://news.gotdragonfire.com/alicent-hightower-devoted-light/) benefits from Vanguard Control.
+- [Criston](https://news.gotdragonfire.com/criston-cole-the-kingmaker/) distinguishes Dominant and Stalwart Vanguards.
+- [Daemon](https://news.gotdragonfire.com/daemon-targaryen-the-rouge-prince/) benefits from right-flank Fire damage.
+- [Corlys](https://news.gotdragonfire.com/corlys-velaryon-the-sea-snake/) pairs with Cunning and Relentless.
+- [Rhaenyra](https://news.gotdragonfire.com/rhaenyra-the-realms-delight/) needs either Nimble or Stalwart. Matching both adds no credit.
+
+A partial match breaks ties. A full match requires both distinct traits except for
+Rhaenyra. A relevant lane or Command interaction strengthens a full match.
+The ordinal values 0–3 describe those cases, never damage or proc probabilities.
+At comparable Power, teams below 90% of peak candidate team Power receive at most
+tie credit. This is a planning threshold. Direct coverage, troop safety, objective
+and preservation comparisons precede full matches. A stronger full pairing can
+offset one lost affinity against the perfect pool or displace the expert default
+under [commander_policy](../../data/recommendation_rules.json). Hard constraints
+remain binding. An unknown-Power endgame override is provisional.
+No talent rank scaling, Commander Army Size, enemy Commander simulations or
+installed-only updates enter the model.
+
+## Formation scoring
 
 The objective-fit axis uses only documented active mechanics. Damage and amplification
 components are de-duplicated and use stated magnitudes, target scope, conditions, and
@@ -77,7 +114,7 @@ universal score. Preservation component weights are an ordinal planner policy fo
 comparing documented mechanics; they are not a casualty formula or estimates of saved
 troops.
 
-Expert formations are loaded from `data/common_formations.json`. A baseline is reported as `evaluated`, `illegal`, or `inapplicable`, with reasons. Applicability never removes a legal ordinary-combat baseline from the ledger. For endgame portfolios with unknown or partial Power, a complete legal expert portfolio is the conservative default; the strongest mechanics-ranked portfolio remains an explicit alternative.
+Expert formations are loaded from `data/common_formations.json`. A baseline is reported as `evaluated`, `illegal`, or `inapplicable`, with reasons. Applicability never removes a legal ordinary-combat baseline from the ledger. For endgame portfolios with unknown or partial Power, a complete legal expert portfolio is the conservative default subject to the Commander exception above, and the strongest mechanics-ranked portfolio remains an explicit alternative.
 
 `competitive_context` accepts `auto`, `endgame`, or `unrestricted`. `auto` resolves to
 endgame when at least nine owned dragons are Level 45+ and Rank 6+. In endgame ordinary
@@ -202,7 +239,7 @@ structured result includes each slot's group-local candidate rank and a constrai
 attestation; output validation fails if any selected formation violates its group.
 Group ranks and allocation cost refer to the complete ranked group pool before
 competitive or expert filtering. At endgame with incomparable Power, a complete legal,
-group-compatible expert portfolio is the conservative default; the mechanics-ranked
+group-compatible expert portfolio is the conservative default subject to the Commander exception above, and the mechanics-ranked
 portfolio remains the alternative if different.
 
 ## Multi-matchup batch input

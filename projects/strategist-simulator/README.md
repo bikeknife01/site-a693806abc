@@ -25,3 +25,5 @@ Run tests with:
 ```powershell
 node --test projects/strategist-simulator/tests/simulator.test.mjs
 ```
+
+Repeat `--commander aemond` with different [available slugs](../recommendation-planner/README.md#commander-seats) to compare pairings. Omit the option for empty seats. A full pairing can change robustness order after coverage and troop safety. It does not add damage or capacity.

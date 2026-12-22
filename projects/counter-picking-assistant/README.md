@@ -37,7 +37,7 @@ cards and separately lists up to three excluded higher-ranked options with reaso
 Only eligible cards feed comparisons and new observations. Input confidence describes
 enemy information. For expert priors, Power comparison, strategic qualification or
 disjoint deployments use the [planner](../recommendation-planner/README.md).
-Neither workflow scores Commanders.
+Manage profile records deployable Commanders. The counter list compares direct coverage and troop safety before full pairings with at least two positive affinities, then dragon score and partial matches. Commander evidence appears separately in comparisons and observations. The Rare check itself is unchanged. See [Commander seats](../recommendation-planner/README.md#commander-seats).
 
 The [nine-dragon regression](../shared-data-foundation/tests/endgame-counter.json)
 is also a saved planner CLI input. The first three tactical options fail the endgame

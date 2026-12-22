@@ -25,3 +25,5 @@ node --test projects/combat-interaction-explorer/tests/engine.test.mjs
 
 The build consumes the generated normalized dataset at
 `projects/game-data-encyclopedia/public/data/encyclopedia.json` and writes `dist/`.
+
+The Commander selector defaults to an empty seat. A shared link can specify a Commander. Unconfirmed selections are hypothetical. [Trait and lane matches](../recommendation-planner/README.md#commander-seats) are separate from the event timeline.
