@@ -1,6 +1,6 @@
 # MuMu host-memory telemetry: master plan
 
-Status: planning and source audit, 2026-10-16 (America/Los_Angeles). No collector or host-memory probe has been run. The reference source is pinned at commit `de6fc62a868c52f21b0f059f4c53e75b10f2f809`. Its local clone is in the ignored `Game_Details/Resources/_snapshots/mumu-memory-reference-audit/` folder. All project evidence remains local to the user's authorized `TrikePistol` research instance.
+Status: planning and source audit, 2026-10-16 (America/Los_Angeles). No collector or host-memory probe has been run. The reference source is pinned at commit `de6fc62a868c52f21b0f059f4c53e75b10f2f809`. The collector repository preserves the complete clone, including Git metadata, in the [migration archive](../../android-mem-collector/runs/_migration/legacy-mumu-memory-reference-audit/). The seven source files and MIT notice are also preserved in the [pinned upstream snapshot](../../android-mem-collector/third_party/mumu-memory-reference/). See the [collector migration record](../../android-mem-collector/docs/MIGRATION.md) for provenance. All project evidence remains local to the user's authorized `TrikePistol` research instance.
 
 ## Decision
 
