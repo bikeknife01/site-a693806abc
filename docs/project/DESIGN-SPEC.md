@@ -6,6 +6,11 @@ The [handoff](../../RECOMMENDATION_HANDOFF.md) explains mechanics. The
 The [Strategist](../../.github/agents/dragonfire-strategist.agent.md) owns response behavior.
 The [root](../../AGENTS.md) governs repository workflow. Each change starts at its owner.
 
+Counter and the planner share [competitive eligibility](../../projects/shared-data-foundation/src/competitive-policy.mjs).
+[Counter](../../projects/counter-picking-assistant/README.md#pvp-eligibility) applies
+the PvP Rare rule before limiting tactical results. The planner owns strategic
+qualification and expert-prior selection.
+
 Local combat evidence stays separate from canonical data. Follow the [report route](../workflows/COMBAT-REPORTS.md).
 Preserve contradictory evidence, uncertainty and review decisions. Verify the impacted
 consumer before describing a change as effective. Keep published outputs reproducible from

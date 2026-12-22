@@ -365,6 +365,13 @@ test("group constraints retain a legal troop variant before choosing a trio repr
   assert.deepEqual(rankPortfolioGroupCandidates([betterButIllegal, valid], group).map(item => item.id), ["three-affinities"]);
 });
 
+function assertRankCosts(result) {
+  for (const item of [result.allocation_attestation.selected, result.allocation_attestation.strongest_alternative]) {
+    assert.equal(item.total_rank_cost, item.candidate_ranks.reduce((sum, rank) => sum + rank - 1, 0));
+  }
+  assert.match(renderPortfolioMarkdown(result), /sum of each (group|global) rank minus one/);
+}
+
 test("grouped unknown-Power endgame defaults to a complete eligible expert portfolio", () => {
   const roster = baselineRoster.map(dragon => ({ ...dragon, power: null }));
   const result = planFormationPortfolio(data, common, {
@@ -378,6 +385,7 @@ test("grouped unknown-Power endgame defaults to a complete eligible expert portf
   assert.ok(result.selected_formations.every(item => item.group_candidate_rank > 0));
   assert.equal(result.allocation_attestation.selected.total_rank_cost, result.selected_formations.reduce((sum, item) => sum + item.group_candidate_rank - 1, 0));
   assert.ok(result.allocation_attestation.strongest_alternative);
+  assertRankCosts(result);
   assert.deepEqual(new Set(result.selected_formations.map(item => item.candidate.expert_prior?.formation_id)), new Set(common.formations.map(item => item.id)));
 });
 
@@ -397,6 +405,7 @@ test("unknown-Power endgame portfolios conservatively select the complete expert
   assert.ok(result.selected_formations.every(item => item.candidate.metrics.competitive_viability.qualified));
   assert.ok(result.selected_formations.every(item => item.global_candidate_rank > 0));
   assert.ok(result.allocation_attestation.strongest_alternative);
+  assertRankCosts(result);
   const report = renderPortfolioMarkdown(result);
   assert.match(report, /Strategic qualification/);
   assert.match(report, /qualified_with_expert_prior/);
@@ -590,3 +599,10 @@ test("counter coverage does not call chance or target limited effects direct", (
   assert.match(report, /validation.valid: true/);
 });
 
+
+test("shared Counter fixture preserves the qualified expert Cavalry selection", () => {
+  const input = JSON.parse(fs.readFileSync(new URL("../../shared-data-foundation/tests/endgame-counter.json", import.meta.url)));
+  const result = planRecommendations(data, common, input);
+  assert.equal(result.strategic_qualification.status, "qualified_with_expert_prior");
+  assert.equal(result.primary_candidate.id, "dragon_generic_malachite/dragon_iconic_seasmoke/dragon_generic_kalspire|Cavalry");
+});

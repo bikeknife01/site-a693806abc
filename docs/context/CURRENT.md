@@ -6,6 +6,10 @@ For the requested change, verify the governing record and the narrowest applicab
 No active implementation task can be inferred from the old plans.
 
 ## Verified now
+The [Counter PvP check](../../projects/counter-picking-assistant/README.md#pvp-eligibility)
+now shares Rare eligibility with the planner. See [verification](../project/AS-BUILT.md)
+for the local change based on 0d0d850. Deployment remains separate.
+
 Season 4 on server 628 (player reported) is the local [Atlas](../../projects/strategic-atlas-overlays/README.md)
 default. The [December 21 review](../../wiki/client-updates/2026-12-21.md) records
 the Commander catalog changes and limits. Atlas publication, selector and

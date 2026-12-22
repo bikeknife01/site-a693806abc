@@ -418,7 +418,7 @@ export function scoreFormation(data, formation, threats, enemyTroop, objective, 
   };
 }
 
-export function recommendFormations(data, enemySlots, ownedRoster, enemyTroop, objective = "pvp") {
+export function recommendFormations(data, enemySlots, ownedRoster, enemyTroop, objective = "pvp", policy) {
   const enrichedEnemies = enemySlots.map(slot => {
     const dragon = data.dragons.find(item => item.slug === slot.dragon);
     return { ...slot, name: dragon?.name, breed: dragon?.breed };
@@ -427,6 +427,9 @@ export function recommendFormations(data, enemySlots, ownedRoster, enemyTroop, o
   const roster = new Map((ownedRoster || []).map(item => typeof item === "string" ? [item, { slug: item, owned: true, level: 50, stars: 10, habit_levels: {} }] : [item.slug, item]));
   const pool = data.dragons.filter(item => item.lifecycle !== "staged" && roster.has(item.slug) && roster.get(item.slug)?.owned !== false);
   const confidence = recommendationConfidence(enrichedEnemies);
+  if (objective === "pvp" && !policy) {
+    return { threats, recommendations: [], confidence, eligibilityUnavailable: true };
+  }
   if (pool.length < 3) return { threats, recommendations: [], confidence };
   const cache = new Map();
   const positioned = (dragon, lane) => {
@@ -446,7 +449,19 @@ export function recommendFormations(data, enemySlots, ownedRoster, enemyTroop, o
     candidates.push({ ...best, signature: trio.map(item => item.slug).sort().join("|") });
   }
   candidates.sort((a, b) => b.score - a.score || b.coverage - a.coverage || a.signature.localeCompare(b.signature));
-  return { threats, recommendations: candidates.slice(0, 3), confidence };
+  if (objective !== "pvp") return { threats, recommendations: candidates.slice(0, 3), confidence };
+
+  const competitive = policy.competitiveContext({}, pool.map(dragon => roster.get(dragon.slug)), objective);
+  const recommendations = [];
+  const excluded = [];
+  // Preserve tactical order within each list. A legal option can rank below all three leaders.
+  for (const candidate of candidates) {
+    const eligibility = policy.competitiveViability(candidate, { competitive });
+    if (eligibility.qualified) recommendations.push(candidate);
+    else if (excluded.length < 3) excluded.push({ ...candidate, eligibility });
+    if (recommendations.length === 3) break;
+  }
+  return { threats, recommendations, confidence, competitive, excluded };
 }
 
 export function recommendationConfidence(enemySlots) {

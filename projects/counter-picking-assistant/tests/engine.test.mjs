@@ -1,8 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createCompetitivePolicy } from "../../shared-data-foundation/src/competitive-policy.mjs";
 import fs from "node:fs";
 import { candidateEvidence, chooseTroop, combatExplorerQuery, compareRecommendations, currentHabitValue, extractThreats, formationSynergies, operationRecords, recommendationConfidence, recommendFormations } from "../src/engine.mjs";
 import { loadObservations, normalizeObservation, saveObservation } from "../src/observations.mjs";
+
+const rules = JSON.parse(fs.readFileSync(new URL("../../../data/recommendation_rules.json", import.meta.url)));
+const policy = createCompetitivePolicy(rules.competitive_viability);
 
 const effect = (id, name, target = "harmful", section = "Negative Effects") => ({ id, name, effect_on_target: target, game_section: section, relationships: { counters: [], cleanses: [] } });
 const ability = (id, name, damage, refs, text, kind = "command") => ({ id, name, kind, unlock: {}, exact_text: [text], normalized: { damage_types: damage, status_operation_refs: refs, effect_relations: [] } });
@@ -30,7 +34,7 @@ test("shared troop choice respects affinity and troop cycle", () => {
 
 test("formation recommendation covers explicit Fire mitigation and exports scenario", () => {
   const enemies = [{ dragon: "enemy", lane: "Vanguard", stars: 10, level: 50 }];
-  const result = recommendFormations(data, enemies, ["anti-fire", "a", "b"], "Shieldbearers");
+  const result = recommendFormations(data, enemies, ["anti-fire", "a", "b"], "Shieldbearers", "pvp", policy);
   assert.ok(result.recommendations[0].covered.includes("damage:Fire Damage"));
   assert.match(combatExplorerQuery(result.recommendations[0], enemies, "Cavalry"), /a2=anti-fire|a1=anti-fire|a3=anti-fire/);
 });
@@ -38,9 +42,9 @@ test("formation recommendation covers explicit Fire mitigation and exports scena
 test("owned progression controls eligibility and is preserved in Combat export", () => {
   antiFire.abilities[0].unlock = { level: 30 };
   const enemies = [{ dragon: "enemy", lane: "Vanguard", stars: 10, level: 50 }];
-  const low = recommendFormations(data, enemies, [{ slug: "anti-fire", owned: true, level: 20, stars: 4 }, { slug: "a", owned: true, level: 20, stars: 4 }, { slug: "b", owned: true, level: 20, stars: 4 }], "Shieldbearers");
+  const low = recommendFormations(data, enemies, [{ slug: "anti-fire", owned: true, level: 20, stars: 4 }, { slug: "a", owned: true, level: 20, stars: 4 }, { slug: "b", owned: true, level: 20, stars: 4 }], "Shieldbearers", "pvp", policy);
   assert.equal(low.recommendations[0].covered.includes("damage:Fire Damage"), false);
-  const ready = recommendFormations(data, enemies, [{ slug: "anti-fire", owned: true, level: 35, stars: 6 }, { slug: "a", owned: true, level: 20, stars: 4 }, { slug: "b", owned: true, level: 20, stars: 4 }], "Shieldbearers");
+  const ready = recommendFormations(data, enemies, [{ slug: "anti-fire", owned: true, level: 35, stars: 6 }, { slug: "a", owned: true, level: 20, stars: 4 }, { slug: "b", owned: true, level: 20, stars: 4 }], "Shieldbearers", "pvp", policy);
   const query = combatExplorerQuery(ready.recommendations[0], enemies, "Cavalry");
   assert.match(query, /a[123]l=35/);
   assert.match(query, /a[123]s=6/);
@@ -57,7 +61,7 @@ test("an increased damage-received clause is never classified as mitigation", as
 
 test("Vanguard-only counter evidence controls the selected lane", () => {
   const enemies = [{ dragon: "enemy", lane: "Vanguard", stars: 10, level: 50 }];
-  const result = recommendFormations(data, enemies, ["anti-fire", "a", "b"], "Shieldbearers");
+  const result = recommendFormations(data, enemies, ["anti-fire", "a", "b"], "Shieldbearers", "pvp", policy);
   const pick = result.recommendations[0].formation.find(item => item.dragon.slug === "anti-fire");
   assert.equal(pick.lane, "Vanguard");
   assert.ok(pick.covered.includes("damage:Fire Damage"));
@@ -179,7 +183,7 @@ test("repository matchup fixtures return legal, distinct, explainable formations
   const fixtures = JSON.parse(fs.readFileSync(new URL("./matchup-fixtures/core-matchups.json", import.meta.url), "utf8"));
   const observedCategories = new Set();
   for (const fixture of fixtures) {
-    const result = recommendFormations(realData, fixture.enemies, fixture.owned, fixture.enemyTroop, fixture.objective);
+    const result = recommendFormations(realData, fixture.enemies, fixture.owned, fixture.enemyTroop, fixture.objective, policy);
     result.threats.forEach(threat => observedCategories.add(threat.category));
     assert.equal(result.recommendations.length, 3, fixture.name);
     assert.equal(new Set(result.recommendations.map(item => item.signature)).size, 3, fixture.name);
@@ -268,7 +272,7 @@ test("partial enemy formations lower confidence without inventing threats", () =
 test("side-by-side comparison exposes material formation differences", () => {
   const enemies = [{ dragon: "enemy", lane: "Vanguard", stars: 10, level: 50 }];
   const local = { ...data, dragons: [...data.dragons, dragon("c", "C", [], ["Spearmen"])] };
-  const result = recommendFormations(local, enemies, ["anti-fire", "a", "b", "c"], "Shieldbearers");
+  const result = recommendFormations(local, enemies, ["anti-fire", "a", "b", "c"], "Shieldbearers", "pvp", policy);
   const comparison = compareRecommendations(result.recommendations[0], result.recommendations[1]);
   assert.ok(comparison.left_only_dragons.length > 0);
   assert.equal(typeof comparison.score_delta, "number");
@@ -308,4 +312,38 @@ test("conditional parsing keeps produced effects out of prerequisites", () => {
   assert.match(recoveryConditions[0].exact_text, /Prey received Recovery/);
   const baitedKill = conditionsFor("Baited Kill").find(item => item.status_id === "effect:recovery");
   assert.equal(baitedKill.subject, "enemy");
+});
+
+test("PvP searches past the first three tactical suggestions and separates exclusions", () => {
+  const db = JSON.parse(fs.readFileSync(new URL("../../game-data-encyclopedia/public/data/encyclopedia.json", import.meta.url)));
+  const input = JSON.parse(fs.readFileSync(new URL("../../shared-data-foundation/tests/endgame-counter.json", import.meta.url)));
+  const owned = input.roster.map(({ dragon, ...entry }) => ({ ...entry, slug: dragon, owned: true }));
+  const run = (roster, objective = "pvp", rules = policy) =>
+    recommendFormations(db, input.enemy.formation, roster, input.enemy.troop_type, objective, rules);
+  const mixed = run(owned);
+  assert.equal(mixed.competitive.resolved, "endgame");
+  assert.equal(mixed.confidence.level, "high");
+  assert.deepEqual(mixed.recommendations.map(item => item.signature),
+    ["dragon_generic_kalspire|dragon_generic_malachite|dragon_iconic_seasmoke"]);
+  assert.equal(mixed.recommendations[0].troop.troop, "Cavalry");
+  assert.equal(mixed.excluded.length, 3);
+  assert.ok(mixed.excluded.every(item => !item.eligibility.qualified && item.eligibility.unsupported_rare_dragons.length));
+  const eight = run(owned.slice(0, 8));
+  assert.equal(eight.competitive.resolved, "unrestricted");
+  assert.equal(eight.recommendations.length, 3);
+  assert.equal(run(owned, "pvp", null).eligibilityUnavailable, true);
+  assert.equal(run(owned, "pvp", null).recommendations.length, 0);
+  assert.throws(() => createCompetitivePolicy({}), /Invalid competitive/);
+  assert.equal(run(owned, "poi", null).recommendations.length, 3);
+  assert.equal(run(owned, "defender", null).recommendations.length, 3);
+
+  const rares = ["Arrax", "Shimmer", "Bevlorin", "Antares", "Vesper", "Nyrena", "Arulix", "Jagadrix", "Solstryker"];
+  const entries = names => names.map(name => ({ ...owned[0], slug: db.dragons.find(d => d.name === name).slug }));
+  const blocked = run(entries(rares));
+  assert.deepEqual(blocked.recommendations, []);
+  assert.equal(blocked.excluded.length, 3);
+  const exceptions = run(entries([...rares.slice(0, 6), "Thunderstrike", "Shadowrend", "Velar"]));
+  assert.equal(exceptions.recommendations.length, 1);
+  const siege = policy.competitiveViability({ ...blocked.excluded[0], troop: { troop: "Siege" } }, { competitive: blocked.competitive });
+  assert.ok(siege.qualified && siege.siege_exception_applied);
 });

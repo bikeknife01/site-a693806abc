@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { createCompetitivePolicy } from "../shared-data-foundation/src/competitive-policy.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,7 +32,7 @@ const DRAGONS_ARMY_UPGRADES = JSON.parse(fs.readFileSync(GAME_MECHANICS_PATH, "u
 const DRAGONS_ARMY_TIERS = ["I", "II", "III", "IV"];
 const RECOMMENDATION_RULES = JSON.parse(fs.readFileSync(RECOMMENDATION_RULES_PATH, "utf8"));
 const COMPETITIVE_POLICY = RECOMMENDATION_RULES.competitive_viability;
-const REVIEWED_RARE_EXCEPTIONS = new Set(COMPETITIVE_POLICY.reviewed_rare_exceptions.map(item => item.dragon_slug));
+const { competitiveContext, competitiveViability } = createCompetitivePolicy(COMPETITIVE_POLICY);
 
 const unique = values => [...new Set(values)];
 const sum = values => values.reduce((total, value) => total + value, 0);
@@ -158,28 +159,6 @@ function capacitySensitiveObjective(objective) {
 
 function troopPreservationObjective(objective) {
   return ["troop_preservation", "preserve_troops", "minimize_troop_loss", "minimise_troop_loss"].includes(String(objective).toLowerCase().replaceAll("-", "_").replaceAll(" ", "_"));
-}
-
-function competitiveContext(input, roster, objective) {
-  const requested = String(input.competitive_context || COMPETITIVE_POLICY.default_context).toLowerCase();
-  if (!["auto", "endgame", "unrestricted"].includes(requested)) throw new Error("competitive_context must be auto, endgame, or unrestricted.");
-  const threshold = COMPETITIVE_POLICY.auto_endgame_threshold;
-  const matureDragonCount = roster.filter(entry => entry.level >= threshold.minimum_level && entry.stars >= threshold.minimum_star_rank).length;
-  const resolved = requested === "auto"
-    ? matureDragonCount >= threshold.minimum_owned_dragons_at_or_above_threshold ? "endgame" : "unrestricted"
-    : requested;
-  return {
-    requested,
-    resolved,
-    inference: requested === "auto" ? {
-      mature_dragon_count: matureDragonCount,
-      minimum_owned_dragons: threshold.minimum_owned_dragons_at_or_above_threshold,
-      minimum_level: threshold.minimum_level,
-      minimum_star_rank: threshold.minimum_star_rank,
-    } : null,
-    allow_unproven_rare: Boolean(input.allow_unproven_rare),
-    siege_scoped: ["poi", "siege"].includes(String(objective).toLowerCase().replaceAll("-", "_").replaceAll(" ", "_")),
-  };
 }
 
 export function validatePlannerInput(data, input) {
@@ -500,26 +479,6 @@ function objectiveAssessment(data, result, objective, coverageCounts = null, pre
     amplification_quality: quality.amplification,
     preservation_quality: preservationValue,
     components: quality.components,
-  };
-}
-
-function competitiveViability(result, context) {
-  const rare = result.formation.filter(pick => pick.dragon.rarity_tier === "Rare");
-  const reviewed = rare.filter(pick => REVIEWED_RARE_EXCEPTIONS.has(pick.dragon.slug));
-  const unsupported = rare.filter(pick => !REVIEWED_RARE_EXCEPTIONS.has(pick.dragon.slug));
-  const siegeException = context.competitive.siege_scoped || result.troop.troop === "Siege";
-  const gateActive = context.competitive.resolved === "endgame" && !context.competitive.allow_unproven_rare && !siegeException;
-  const qualified = !gateActive || unsupported.length === 0;
-  return {
-    qualified,
-    context: context.competitive.resolved,
-    requested_context: context.competitive.requested,
-    gate_applied: gateActive,
-    allow_unproven_rare: context.competitive.allow_unproven_rare,
-    siege_exception_applied: siegeException && rare.length > 0,
-    reviewed_rare_exceptions: reviewed.map(pick => pick.dragon.name),
-    unsupported_rare_dragons: unsupported.map(pick => pick.dragon.name),
-    reason: qualified ? unsupported.length ? "Rare use is permitted by the selected context or explicit override." : "No unsupported Rare dragon is used." : `Endgame ordinary-combat policy does not qualify: ${unsupported.map(pick => pick.dragon.name).join(", ")}.`,
   };
 }
 
@@ -1959,7 +1918,7 @@ export function renderPortfolioMarkdown(result) {
     const candidate = item.candidate;
     if (grouped) return `| ${item.priority} | ${markdownCell(item.portfolio_group.label)} | ${markdownCell(candidate.id)} | ${markdownCell(candidate.formation.left_flank)} | ${markdownCell(candidate.formation.vanguard)} | ${markdownCell(candidate.formation.right_flank)} | ${markdownCell(candidate.formation.troop_type)} | ${item.constraint_attestation.positive_affinity_count_observed} | ${item.constraint_attestation.minimum_dragon_level_observed} | ${candidate.metrics.competitive_viability.qualified ? "Qualified" : "Not qualified"} | ${markdownCell(candidate.metrics.modeled_team_capacity)} | ${item.group_candidate_rank} |`;
     return `| ${item.priority} | ${markdownCell(candidate.id)} | ${markdownCell(candidate.formation.left_flank)} | ${markdownCell(candidate.formation.vanguard)} | ${markdownCell(candidate.formation.right_flank)} | ${markdownCell(candidate.formation.troop_type)} | ${candidate.metrics.competitive_viability.qualified ? "Qualified" : "Not qualified"} | ${candidate.expert_prior ? "Expert-recommended" : "Generated"} | ${markdownCell(candidate.metrics.troop_preservation.tier_label)} (${markdownCell(candidate.metrics.troop_preservation.score)}) | ${markdownCell(candidate.metrics.modeled_team_capacity)} | ${item.global_candidate_rank} |`;
-  }), "", `Allocation audit: total rank cost **${result.allocation_attestation.selected.total_rank_cost}**; selection basis **${result.allocation_attestation.selection_basis}**; greedy selection used: **false**; exhaustive candidate pool used: **true**${grouped ? "; group constraints enforced: **true**" : ""}.`);
+  }), "", `Allocation audit: total rank cost **${result.allocation_attestation.selected.total_rank_cost}** (sum of each ${grouped ? "group" : "global"} rank minus one, so rank 1 costs 0); selection basis **${result.allocation_attestation.selection_basis}**; greedy selection used: **false**; exhaustive candidate pool used: **true**${grouped ? "; group constraints enforced: **true**" : ""}.`);
   for (const item of result.selected_formations) {
     const candidate = item.candidate;
     lines.push("", `## Priority ${item.priority}: ${candidate.id}`, "", `Shared troop: **${candidate.formation.troop_type}**`, "", formatFormationTable(candidate));

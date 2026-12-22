@@ -1,5 +1,26 @@
 # Observed implementation
 
+## Counter eligibility and portfolio costs on top of 0d0d850
+
+The [Counter guide](../../projects/counter-picking-assistant/README.md#pvp-eligibility)
+owns the PvP behavior. The [shared case](../../projects/shared-data-foundation/tests/endgame-counter.json)
+previously returned three unsupported tactical trios. The engine and planner tests
+now preserve the eligible Malachite, Seasmoke and Kalspire Cavalry trio.
+The planner CLI reproduced both the original single-case JSON and the
+[three-army example](../../projects/recommendation-planner/README.md) JSON.
+Portfolio Markdown now explains the unchanged zero-based cost.
+
+A fresh local copy restricted to Pages inputs built all four static tools and
+published four Atlas seasons to a scratch directory. A simulated DOM exercised
+the built Counter app, including an observation for the eligible trio, a roster
+with no eligible option and missing rules. No live browser or deployment check.
+
+## December 21 Atlas and Commander evidence at 0d0d850
+
+[Season 4](../../projects/strategic-atlas-overlays/README.md) became the default.
+The [dated review](../../wiki/client-updates/2026-12-21.md) limits Aemond availability
+to the player report for server 628 that season. Commander scoring stays excluded.
+
 ## 2026-12-16 · Retrofit checks
 
 Copilot CLI skipped [add-dragon](../../.agents/skills/add-dragon/SKILL.md)

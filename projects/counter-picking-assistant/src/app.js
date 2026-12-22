@@ -1,9 +1,18 @@
-import { LANES, TROOPS, combatExplorerQuery, compareRecommendations, recommendFormations } from "./engine.mjs?v=counter-5";
+import { LANES, TROOPS, combatExplorerQuery, compareRecommendations, recommendFormations } from "./engine.mjs?v=counter-6";
 import { habitSummary, loadProfile, mountProfileManager, rosterEntries, saveProfile } from "./player-profile.mjs";
 import { OUTCOMES, loadObservations, observationsJson, saveObservation } from "./observations.mjs";
 
 import { configuredAbility, configuredAbilityLink, loadClientAbilities } from "./client-abilities.mjs";
 
+import { createCompetitivePolicy } from "./competitive-policy.mjs";
+
+async function loadPolicy() {
+  const response = await fetch("data/recommendation_rules.json", { cache: "no-cache" });
+  if (!response.ok) throw new Error("Eligibility rules unavailable");
+  return createCompetitivePolicy((await response.json()).competitive_viability);
+}
+
+let policy;
 let data;
 let catalog;
 let dragons;
@@ -12,12 +21,13 @@ const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&a
 const dragonLink = slug => `../encyclopedia/#/dragons/${encodeURIComponent(slug)}`;
 
 async function init() {
-  [data, catalog] = await Promise.all([
+  [data, catalog, policy] = await Promise.all([
     fetch("data/encyclopedia.json").then(response => {
       if (!response.ok) throw new Error(`Dataset ${response.status}`);
       return response.json();
     }),
     loadClientAbilities(),
+    loadPolicy().catch(() => null),
   ]);
   dragons = data.dragons.filter(item => item.lifecycle !== "staged").sort((a, b) => a.name.localeCompare(b.name));
   profile = loadProfile(dragons);
@@ -45,7 +55,8 @@ function render() {
   const enemies = enemySlots();
   const owned = rosterEntries(profile);
   const enemyTroop = document.querySelector("#enemy-troop").value;
-  const result = recommendFormations(data, enemies, owned, enemyTroop, document.querySelector("#objective").value);
+  const objective = document.querySelector("#objective").value;
+  const result = recommendFormations(data, enemies, owned, enemyTroop, objective, policy);
   document.querySelector("#summary").textContent = `${result.threats.length} modeled threats · ${owned.length} owned dragons · ${result.confidence.level} input confidence`;
   document.querySelector("#confidence").innerHTML = `<strong>${esc(result.confidence.level.toUpperCase())} INPUT CONFIDENCE</strong><span>${esc(result.confidence.note)}${result.confidence.missing.length ? ` Missing: ${esc(result.confidence.missing.join("; "))}.` : ""}</span>`;
   document.querySelector("#threats").innerHTML = result.threats.map(threat => {
@@ -56,9 +67,24 @@ function render() {
     }).join("; ");
     return `<span class="threat" title="${esc(detail)}">${esc(threat.name)} · ${esc([...new Set(threat.sources.map(item => item.dragon))].join(", "))}</span>`;
   }).join("");
-  document.querySelector("#recommendations").innerHTML = result.recommendations.length ? result.recommendations.map((item, index) => recommendationCard(item, index, enemies)).join("") : `<p class="muted">Select at least three available dragons. If the roster is narrow, the assistant will report only formations it can legally assemble.</p>`;
+  document.querySelector("#recommendations").innerHTML = renderResults(result, enemies);
   renderComparison(result);
-  renderObservationLog(result, enemies, enemyTroop);
+  renderObservationLog(result, enemies, enemyTroop, objective);
+}
+
+function renderResults(result, enemies) {
+  if (result.eligibilityUnavailable) return '<p role="alert">PvP eligibility rules unavailable. Reload before choosing a counter.</p>';
+  if (!result.competitive && !result.recommendations.length) return '<p class="muted">Select at least three available dragons.</p>';
+  const scope = result.competitive
+    ? `<p><strong>PvP eligibility · ${esc(result.competitive.resolved)}</strong> · Based on the selected roster and progression, including profile defaults. This check covers Rare eligibility only. Expert formations, Power and Commanders are outside this check.</p>`
+    : "";
+  const cards = result.recommendations.map((item, index) => recommendationCard(item, index, enemies)).join("");
+  const excluded = result.excluded?.length
+    ? `<details class="analysis"><summary>Excluded tactical options (${result.excluded.length} shown)</summary><ul>${result.excluded.map(item =>
+      `<li>${item.formation.map(pick => esc(pick.dragon.name)).join(" · ")} — ${esc(item.troop.troop)}. ${esc(item.eligibility.reason)}</li>`
+    ).join("")}</ul></details>`
+    : "";
+  return scope + (cards || '<p role="alert">No eligible PvP counter in this roster.</p>') + excluded;
 }
 
 function renderComparison(result) {
@@ -78,7 +104,7 @@ function renderComparison(result) {
   host.querySelectorAll("[data-compare]").forEach(select => select.addEventListener("change", update)); update();
 }
 
-function renderObservationLog(result, enemies, enemyTroop) {
+function renderObservationLog(result, enemies, enemyTroop, objective) {
   const host = document.querySelector("#observations");
   const observations = loadObservations();
   const options = result.recommendations.map((item, index) => `<option value="${index}">${index + 1}. ${esc(item.formation.map(pick => pick.dragon.name).join(" · "))}</option>`).join("");
@@ -86,7 +112,7 @@ function renderObservationLog(result, enemies, enemyTroop) {
   host.querySelector("#observed-save").addEventListener("click", () => {
     const recommendation = result.recommendations[Number(host.querySelector("#observed-formation").value)];
     const saved = saveObservation({
-      objective: document.querySelector("#objective").value, enemy_troop: enemyTroop, enemy_formation: enemies,
+      objective, enemy_troop: enemyTroop, enemy_formation: enemies,
       recommended_signature: recommendation.signature,
       recommended_formation: recommendation.formation.map(item => ({ lane: item.lane, dragon: item.dragon.slug })),
       recommended_troop: recommendation.troop.troop, outcome: host.querySelector("#observed-outcome").value,

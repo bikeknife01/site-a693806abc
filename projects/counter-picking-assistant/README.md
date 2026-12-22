@@ -23,6 +23,26 @@ recommendations without a separate reviewed calibration change.
 It does not predict wins, invent damage totals, or collapse all contexts into a universal
 dragon tier score.
 
+## PvP eligibility
+
+The [shared policy](../shared-data-foundation/src/competitive-policy.mjs) reads
+[competitive viability](../../data/recommendation_rules.json) for both Counter and
+the planner. Counter resolves context from the entire selected active roster, including
+assumed progression. Check your profile before relying on it. The engine requires
+the bound policy as its sixth argument for PvP. A missing or invalid policy blocks
+PvP suggestions. Defender and POI scoring stay independent.
+
+Counter keeps tactical order within eligible trios. It shows up to three eligible
+cards and separately lists up to three excluded higher-ranked options with reasons.
+Only eligible cards feed comparisons and new observations. Input confidence describes
+enemy information. For expert priors, Power comparison, strategic qualification or
+disjoint deployments use the [planner](../recommendation-planner/README.md).
+Neither workflow scores Commanders.
+
+The [nine-dragon regression](../shared-data-foundation/tests/endgame-counter.json)
+is also a saved planner CLI input. The first three tactical options fail the endgame
+Rare rule. Malachite, Seasmoke and Kalspire must remain available as Cavalry.
+
 ## Build and test
 
 Counter ability links open the

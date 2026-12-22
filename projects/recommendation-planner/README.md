@@ -133,6 +133,11 @@ node projects/recommendation-planner/recommend.mjs --input portfolio.json --form
 node projects/recommendation-planner/recommend.mjs --input portfolio.json --format markdown --output portfolio-report.md
 ```
 
+Displayed ranks start at 1. For every selected, expert and alternative portfolio,
+`total_rank_cost` is the sum of `rank - 1` for each formation. Use each group's own
+rank in a constrained portfolio and global ranks otherwise. Ranks 1, 11 and 33
+cost 0 + 10 + 32 = 42. This is an allocation cost, not a combat score.
+
 Portfolio Markdown is generated from the validated structured result. It includes the
 candidate IDs and ranks, allocation attestation, preservation evidence, capacity basis,
 risks, evidence locators, common-baseline dispositions, and strongest alternative
