@@ -35,10 +35,17 @@
       "key": "hooks.PreToolUse",
       "applied_value_hash": "e87626026ea4cd516193b8d4f64c94adb0a9b0c74f6ad1f2797e59d41161db88",
       "entry": "orchestration_gate.py"
+    },
+    {
+      "file": ".claude/settings.json",
+      "key": "hooks.PostModelSwitch",
+      "applied_value_hash": "35505afad42242476698e1f9f2e064ca79ff7b0be28277757f1c9ed15dcbd6a8",
+      "entry": "model_switch_reminder"
     }
   ],
   "residual_targets": [],
   "residual_settings": [],
   "retrofit": true,
-  "orchestration": true
+  "orchestration": true,
+  "model_switch_reminder": true
 }
